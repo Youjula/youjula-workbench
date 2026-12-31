@@ -209,7 +209,7 @@ export async function assertExpandedDialogGeometry(page, expectedKind) {
  */
 export async function ensurePluginReadyAndDismissModals(
   page,
-  commandId = "youjula-workbench:open-youjula-workbench",
+  commandId = "youjula-workbench:open-workbench",
 ) {
   const trustLabels = [
     "信任仓库作者并启用插件",

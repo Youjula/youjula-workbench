@@ -393,7 +393,7 @@ export function SeamlessTextarea({
     const syncHeight = () => {
       const el = f.ref.current;
       if (!el) return;
-      el.style.height = "0px";
+      el.style.removeProperty("height");
       el.style.height = `${Math.max(el.scrollHeight, 18)}px`;
     };
     syncHeight();

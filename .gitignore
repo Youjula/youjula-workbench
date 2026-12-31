@@ -8,6 +8,7 @@
 !/LICENSE
 !/manifest.json
 !/versions.json
+!/tsconfig.json
 !/.gitattributes
 
 # Only reviewed community files and workflows are shared.

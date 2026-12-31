@@ -44,7 +44,7 @@ try {
   `], { windowsHide: true });
   await page.waitForFunction(() => innerWidth >= screen.availWidth - 24 && innerHeight >= screen.availHeight - 48);
   await ensurePluginReadyAndDismissModals(page);
-  await page.evaluate(() => app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"));
+  await page.evaluate(() => app.commands.executeCommandById("youjula-workbench:open-workbench"));
   const root = page.locator(".youjula-workbench-root");
   const shot = filename => root.screenshot({ path: resolve(work, filename + ".png") });
   await root.locator(".yj-empty-guide").waitFor();

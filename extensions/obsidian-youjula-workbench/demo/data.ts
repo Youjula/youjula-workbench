@@ -236,7 +236,7 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
     getTrackedSourceIdByPath: (path) => store.getSourceIdByPath(path),
     async renderMarkdown(text, container) {
       const block = document.createElement("div");
-      block.style.whiteSpace = "pre-wrap";
+      block.className = "yj-demo-plain-markdown";
       block.textContent = text;
       container.replaceChildren(block);
       return () => block.remove();

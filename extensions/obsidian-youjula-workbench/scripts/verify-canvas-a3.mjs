@@ -204,7 +204,7 @@ try {
   await page.waitForTimeout(250);
 
   await page.evaluate(() =>
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"),
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench"),
   );
 
   const wbRoot = page.locator(".youjula-workbench-root");

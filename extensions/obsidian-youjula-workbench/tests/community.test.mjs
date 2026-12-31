@@ -14,6 +14,12 @@ const boards = ["lunar-podcast", "design-studio", "product-launch", "research", 
 test("Obsidian discovery metadata matches the packaged plugin and current compatibility entry", () => {
   const manifest = json(resolve(plugin, "manifest.json"));
   assert.deepEqual(json(resolve(repo, "manifest.json")), manifest);
+  assert.doesNotMatch(manifest.id, /obsidian/i);
+  assert.equal(manifest.isDesktopOnly, true);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(manifest.description.length >= 10 && manifest.description.length <= 250);
+  assert.doesNotMatch(manifest.description, /obsidian|\bplugin\b/i);
+  assert.ok(manifest.description.endsWith("."));
   assert.equal(json(resolve(repo, "versions.json"))[manifest.version], manifest.minAppVersion);
   for (const name of ["README.md", "README.zh-CN.md"]) {
     assert.ok(text(resolve(repo, name)).includes(manifest.minAppVersion));

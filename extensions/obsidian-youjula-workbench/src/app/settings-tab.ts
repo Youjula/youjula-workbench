@@ -37,7 +37,7 @@ export class YoujulaWorkbenchSettingTab extends PluginSettingTab {
           this.display();
         }));
 
-    containerEl.createEl("h2", { text: uiText("Youjula 工作台 · 存储与目录设置") });
+    new Setting(containerEl).setName(uiText("Youjula 工作台 · 存储与目录设置")).setHeading();
 
     new Setting(containerEl)
       .setName(uiText("画板笔记根目录"))
@@ -105,7 +105,7 @@ export class YoujulaWorkbenchSettingTab extends PluginSettingTab {
         uiText("画布排版、连线与操作账本保存在插件私有后台目录（{}/plugins/{}/state.json），不会出现在左侧笔记文件树中。", this.app.vault.configDir, this.hostPlugin.manifest.id),
       );
 
-    containerEl.createEl("h2", { text: uiText("外观与时间轴偏好") });
+    new Setting(containerEl).setName(uiText("外观与时间轴偏好")).setHeading();
 
     new Setting(containerEl)
       .setName(uiText("主题强调色相（Hue）"))
@@ -185,7 +185,7 @@ export class YoujulaWorkbenchSettingTab extends PluginSettingTab {
           }),
       );
 
-    containerEl.createEl("h2", { text: uiText("AI 控制台与模型连接") });
+    new Setting(containerEl).setName(uiText("AI 控制台与模型连接")).setHeading();
 
     new Setting(containerEl)
       .setName(uiText("AI 接口、预设与模型配置"))

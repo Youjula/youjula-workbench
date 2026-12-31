@@ -504,7 +504,7 @@ try {
   });
   await rPage.waitForTimeout(250);
   await rPage.evaluate(() => {
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench");
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench");
   });
   const wbRoot = rPage.locator(".youjula-workbench-root");
   await wbRoot.waitFor({ state: "visible", timeout: 15000 });

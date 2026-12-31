@@ -250,3 +250,5 @@
   .yj-link-samples small, .yj-link-samples strong, .yj-link-sample-action { margin: 2px 0 2px 10px; }
   .yj-link-picker form button { padding: 0 11px; }
 }
+
+.yj-demo-plain-markdown { white-space: pre-wrap; }

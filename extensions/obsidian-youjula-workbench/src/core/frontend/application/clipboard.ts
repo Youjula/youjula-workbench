@@ -2,9 +2,8 @@
 import { markdownToRichHtml } from "../../shared/domain/noteRichText";
 
 export function plainTextFromMarkdown(md: string): string {
-  const div = document.createElement("div");
-  div.innerHTML = markdownToRichHtml(md);
-  return (div.innerText || div.textContent || "").trim();
+  const doc = new DOMParser().parseFromString(markdownToRichHtml(md), "text/html");
+  return (doc.body.textContent ?? "").trim();
 }
 
 export async function writeClipboardText(value: string): Promise<void> {

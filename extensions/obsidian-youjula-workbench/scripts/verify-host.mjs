@@ -102,7 +102,7 @@ try {
   const trustDeadline = Date.now() + 15000;
   while (Date.now() < trustDeadline) {
     const hasCommand = await page.evaluate(() =>
-      Boolean(window.app?.commands?.commands?.["youjula-workbench:open-youjula-workbench"]),
+      Boolean(window.app?.commands?.commands?.["youjula-workbench:open-workbench"]),
     );
     if (hasCommand) break;
     let clicked = false;
@@ -122,7 +122,7 @@ try {
   }
 
   await page.waitForFunction(
-    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-youjula-workbench"]),
+    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-workbench"]),
     null,
     { timeout: 15000 },
   );
@@ -150,11 +150,17 @@ try {
     }
   }
 
+  const commandIds = await page.evaluate(() => Object.keys(window.app.commands.commands)
+    .filter(id => id.startsWith("youjula-workbench:")));
+  assert.ok(commandIds.length >= 4);
+  assert.ok(commandIds.every(id => !id.split(":")[1].includes("youjula-workbench")),
+    "Obsidian prefixes each plugin command ID automatically");
+
   // Open the Youjula Workbench ItemView via command palette ID.
   const openedWorkbench = await page.evaluate(() =>
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"),
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench"),
   );
-  assert.equal(openedWorkbench, true, "Expected open-youjula-workbench command to execute");
+  assert.equal(openedWorkbench, true, "Expected open-workbench command to execute");
 
   const rootLocator = page.locator(".youjula-workbench-root");
   await rootLocator.waitFor({ state: "visible", timeout: 15000 });
@@ -195,7 +201,7 @@ try {
   }, true);
   await page.evaluate(async () => {
     await window.app.plugins.plugins["youjula-workbench"].store.flushPendingSave();
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench");
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench");
   });
   await page
     .locator(".youjula-workbench-root .react-flow__node")
@@ -665,14 +671,14 @@ try {
     await window.app.plugins.enablePlugin("youjula-workbench");
   });
   await page.waitForFunction(
-    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-youjula-workbench"]),
+    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-workbench"]),
     null,
     { timeout: 15000 },
   );
   const reopenedWorkbench = await page.evaluate(() =>
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"),
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench"),
   );
-  assert.equal(reopenedWorkbench, true, "Expected open-youjula-workbench command after re-enable");
+  assert.equal(reopenedWorkbench, true, "Expected open-workbench command after re-enable");
   await rootLocator.waitFor({ state: "visible", timeout: 15000 });
   await rootLocator.getByText("GitHub Obsidian API 手动重命名").waitFor({ state: "visible", timeout: 15000 });
   await rootLocator.getByText("离线回退手工标题 · Stage 3").waitFor({ state: "visible", timeout: 15000 });

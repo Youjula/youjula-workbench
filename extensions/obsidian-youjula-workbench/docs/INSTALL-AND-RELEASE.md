@@ -1,20 +1,20 @@
 # Youjula Workbench Obsidian 插件 · 安装、升级、回滚与双轨使用说明
 
-> **适用版本**：`v1.2.1`（桌面端 Obsidian `>= 1.12.3`）
-> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.1) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.1/`
+> **适用版本**：`v1.2.2`（桌面端 Obsidian `>= 1.12.3`）
+> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.2) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.2/`
 
 ---
 
 ## 1. 发布包内容（仅 3 个运行文件 + 校验清单）
 
-在 GitHub Release 的 **Assets** 中选择 `youjula-workbench-v1.2.1.zip`。ZIP 只包含插件目录和三份运行文件。校验清单与发布信息在同一页单独下载。本地执行 `npm run release-pack` 生成的目录如下。
+在 GitHub Release 的 **Assets** 中选择 `youjula-workbench-v1.2.2.zip`。ZIP 只包含插件目录和三份运行文件。校验清单与发布信息在同一页单独下载。本地执行 `npm run release-pack` 生成的目录如下。
 
 ```text
-dist/release/youjula-workbench-v1.2.1/
+dist/release/youjula-workbench-v1.2.2/
   youjula-workbench/
     main.js               # 打包后的插件逻辑
     styles.css            # 作用域样式表（.youjula-* / .yj-*）
-    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.1）
+    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.2）
   SHA256SUMS.txt          # 三文件 SHA-256 校验值
   release-manifest.json   # 版本、Git 提交与 发布包扫描摘要
 ```
@@ -50,6 +50,9 @@ dist/release/youjula-workbench-v1.2.1/
 桌面版可在空白画板或顶部画板菜单点击「打开示例画板」，从播客、产品、设计、研究和旅行中选择一个。选择后才会创建对应的独立画板、Markdown 笔记和本地封面。再选同一场景会回到原板，保留改名、编辑和视角。旧版「月球来信」保留原内容。可通过画板菜单删除示例，按提示选择是否保留笔记。
 
 ### 平滑升级
+
+从 1.2.1 及更早版本升级后，如曾手动绑定「打开 Youjula 工作台」，请在「设置 → 快捷键」重新绑定。该命令的完整 ID 已改为 `youjula-workbench:open-workbench`。
+
 1. 建议先按第 2 节完成一次冷备。
 2. **仅覆盖** `<Vault>/.obsidian/plugins/youjula-workbench/` 下的 `main.js`、`styles.css`、`manifest.json`（**切勿删除**同目录下的 `data.json`、`state.json`、`view-state.json` 与 `discussions/`）。
 3. 在 Obsidian 命令面板执行 **`Reload app without saving`（重新加载应用（不保存））**（勿使用不存在的 `Ctrl+R`），或在第三方插件设置里开关一次插件。
@@ -84,4 +87,4 @@ dist/release/youjula-workbench-v1.2.1/
 
 在插件目录使用 Node.js 24。执行 `npm ci`、`npm run build:demo`、`node scripts/check-demo.mjs` 可构建并检查公开文件。执行 `npm run verify:demo` 会启动临时本机静态站点，用独立 Chromium 或 Chrome 实测。将站点 URL 放在 `npm run verify:demo --` 后可验证线上部署。
 
-[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.1`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。
+[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.2`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。

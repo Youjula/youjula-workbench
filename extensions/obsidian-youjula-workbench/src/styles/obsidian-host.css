@@ -675,6 +675,13 @@ body.yj-workbench-active .status-bar {
   outline-color: rgba(167, 139, 250, 0.56);
 }
 
+/* Keep dimensions available for positioning when the selection returns. */
+.youjula-workbench-root .youjula-multi-toolbar[data-offscreen="true"],
+.youjula-workbench-root .link-tools[data-offscreen="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Floating multi-select action pill tracked above selection bounds via transform. */
 .youjula-workbench-root .youjula-multi-toolbar {
   position: absolute;

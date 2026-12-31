@@ -62,14 +62,19 @@ Requires **Obsidian desktop 1.12.3+**. You can [try the public demo](https://you
 
 The interface follows Obsidian by default. Choose English or 简体中文 in **Canvas settings** or plugin settings. Changing the language leaves your notes and filenames untouched.
 
-<details>
-<summary><strong>What stays in my vault? What goes online?</strong></summary>
+If you assigned a hotkey to **Open Youjula Workbench** in 1.2.1 or earlier, reassign it in **Settings → Hotkeys** after updating to 1.2.2. The command ID changed. Your notes and boards are unaffected.
 
-Notes and attachments live in `Youjula Workbench/` by default and remain readable after uninstalling. Back up the plugin folder too. Layouts, settings and conversations live there. Keep `data.json` private as it may contain keys if Obsidian’s secret storage is unavailable.
+## Privacy, network access and external tools
 
-Desktop link previews contact the destination site. If you use an AI provider, review the selected notes, excerpts and images before sending them. External AI briefs can also include local file paths. [Security and reporting](SECURITY.md)
+Workbench is free. Creating boards, editing notes and drafting Markdown work offline without an account. The plugin has no ads or telemetry.
 
-</details>
+- **Local data.** Notes and attachments live under `Youjula Workbench/` by default. Layouts, settings and conversations live in the plugin folder. Back up both. Keep `data.json` private because it may contain keys if Obsidian’s secret storage is unavailable.
+- **Files outside your vault.** When you select, drop or paste an external file, Workbench reads it to import an attachment or cover. The separate backup commands read or write the directories you specify when you run them.
+- **Link previews.** Adding or refreshing a web link can contact its website, redirects and image hosts to retrieve a title, cover or readable text. For supported links, Workbench may use the site’s own API or oEmbed endpoint (YouTube, Vimeo, Spotify, SoundCloud, X, TikTok, Bilibili, Douyin or Xiaohongshu/RedNote). Douyin previews may load the page in an isolated, hidden browser window.
+- **Optional AI.** The provider you configure can receive prompts, selected notes, linked content, document excerpts or images for drafting and discussion. Options include DeepSeek, OpenAI, OpenRouter, Ollama, LM Studio, Hermes Gateway and custom endpoints. The optional Gemini screening feature sends candidate text to Google. Providers may require an account, API key or payment. Review the context before sending. Briefs copied for external tools can include local paths.
+- **Optional Hermes CLI.** Selecting this mode lets Workbench check and run a separately installed executable outside the vault. It passes text through standard input. The tool runs with your user permissions and may contact services configured in Hermes.
+
+[Security and reporting](SECURITY.md)
 
 ## Build and contribute
 

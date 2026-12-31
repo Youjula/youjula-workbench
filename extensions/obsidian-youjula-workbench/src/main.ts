@@ -306,7 +306,7 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
     syncStatusBar();
 
     const shortcuts = [
-      ["open-youjula-workbench", "打开 Youjula 工作台", () => void this.activateView(), "layout-grid"],
+      ["open-workbench", "打开 Youjula 工作台", () => void this.activateView(), "layout-grid"],
       ["open-youjula-console", "打开 Youjula AI 控制台", () => void this.activateView(true)],
       ["open-youjula-timeline", "打开 Youjula 时间轴", () => void this.activateTimelineView(), "calendar-clock"],
       ["quick-capture-timeline", "快速记录一条时间轴闪念", () => void this.activateTimelineView(true)],

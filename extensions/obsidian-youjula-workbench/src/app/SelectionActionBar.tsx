@@ -136,10 +136,7 @@ export function SelectionActionBar({
       }
 
       if (!selRect) {
-        if (barEl.style.visibility !== "hidden") {
-          barEl.style.visibility = "hidden";
-          barEl.style.pointerEvents = "none";
-        }
+        if (!barEl.dataset.offscreen) barEl.dataset.offscreen = "true";
         return;
       }
 
@@ -149,10 +146,7 @@ export function SelectionActionBar({
         selRect.bottom < canvasRect.top + 8 ||
         selRect.top > canvasRect.bottom - 8;
       if (offscreen) {
-        if (barEl.style.visibility !== "hidden") {
-          barEl.style.visibility = "hidden";
-          barEl.style.pointerEvents = "none";
-        }
+        if (!barEl.dataset.offscreen) barEl.dataset.offscreen = "true";
         return;
       }
 
@@ -168,10 +162,7 @@ export function SelectionActionBar({
       const maxTop = Math.max(minTop, canvasRect.bottom - barH - 72);
       const top = Math.max(minTop, Math.min(preferredTop, maxTop));
 
-      if (barEl.style.visibility === "hidden") {
-        barEl.style.visibility = "";
-        barEl.style.pointerEvents = "";
-      }
+      if (barEl.dataset.offscreen) delete barEl.dataset.offscreen;
       barEl.style.transform = `translate3d(${Math.round(left - rootRect.left)}px, ${Math.round(top - rootRect.top)}px, 0)`;
     };
 

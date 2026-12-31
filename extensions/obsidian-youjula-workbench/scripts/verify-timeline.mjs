@@ -117,7 +117,7 @@ try {
 
   // Ensure workbench board is seeded before opening Timeline.
   await page.evaluate(() =>
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"),
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench"),
   );
   await page.locator(".youjula-workbench-root .react-flow__node").first().waitFor({
     state: "visible",

@@ -52,8 +52,6 @@ export function LinkToolsHost({
         : true;
       if (anchor && !inView && !editingInput) {
         if (el.dataset.offscreen !== "true") {
-          el.style.visibility = "hidden";
-          el.style.pointerEvents = "none";
           el.dataset.offscreen = "true";
         }
         return;
@@ -74,9 +72,7 @@ export function LinkToolsHost({
           top = anchor.top - r.height - 56;
         }
       }
-      if (el.dataset.offscreen === "true" || el.style.visibility === "hidden") {
-        el.style.visibility = "";
-        el.style.pointerEvents = "";
+      if (el.dataset.offscreen === "true") {
         delete el.dataset.offscreen;
       }
       const dx = Math.round((left - baseLeft) * 100) / 100;

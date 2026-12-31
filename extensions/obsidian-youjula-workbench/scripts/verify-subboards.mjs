@@ -137,7 +137,7 @@ try {
       window.resizeTo(1480, 920);
     } catch {}
     return window.app.commands.executeCommandById(
-      "youjula-workbench:open-youjula-workbench",
+      "youjula-workbench:open-workbench",
     );
   });
 

@@ -160,7 +160,7 @@ try {
   const trustDeadline = Date.now() + 15000;
   while (Date.now() < trustDeadline) {
     const hasCommand = await page.evaluate(() =>
-      Boolean(window.app?.commands?.commands?.["youjula-workbench:open-youjula-workbench"]),
+      Boolean(window.app?.commands?.commands?.["youjula-workbench:open-workbench"]),
     );
     if (hasCommand) break;
     let clicked = false;
@@ -180,7 +180,7 @@ try {
   }
 
   await page.waitForFunction(
-    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-youjula-workbench"]),
+    () => Boolean(window.app?.commands?.commands?.["youjula-workbench:open-workbench"]),
     null,
     { timeout: 15000 },
   );
@@ -209,7 +209,7 @@ try {
 
   // Open Youjula Workbench cleanly.
   const opened = await page.evaluate(() =>
-    window.app.commands.executeCommandById("youjula-workbench:open-youjula-workbench"),
+    window.app.commands.executeCommandById("youjula-workbench:open-workbench"),
   );
   assert.equal(opened, true);
 
