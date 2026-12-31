@@ -1,0 +1,424 @@
+/* Form 1: 1:1 Center-Axis Morphing Frosted Instrument Capsule + DAW Take Pill & Top-Edge Shimmer */
+
+/* Morph transition: smoothly yield resting 30px node-toolbar & multi-toolbar while Form 1 capsule is active */
+.youjula-workbench-root .canvas-region[data-inline-ai-open="true"] .node-toolbar,
+.youjula-workbench-root .canvas-region[data-inline-ai-open="true"] .youjula-multi-toolbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.youjula-workbench-root .yj-inline-ai-anchor {
+  position: absolute;
+  z-index: var(--yj-z-inline-ai, 155);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+  pointer-events: none;
+}
+
+/* Borderless typographic whisper on canvas air — zero yellow/red alert boxes */
+.youjula-workbench-root .yj-inline-ai-whisper {
+  pointer-events: auto;
+  max-width: min(440px, calc(100vw - 40px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-inline-ai-whisper.is-err {
+  color: var(--yj-status-danger-fg);
+}
+
+.youjula-workbench-root .yj-inline-ai-whisper button {
+  border: none;
+  background: transparent;
+  color: var(--yj-text-secondary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.youjula-workbench-root .yj-inline-ai-whisper button:hover {
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-inline-ai-whisper button:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Main 36px Neutral High-Clarity Frosted Capsule (no double purple border fighting card selection ring) */
+.youjula-workbench-root .yj-inline-ai-capsule {
+  pointer-events: auto;
+  height: 36px;
+  width: min(404px, calc(100vw - 48px));
+  padding: 0 6px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  border: 1px solid rgba(15, 23, 42, 0.105);
+  box-shadow:
+    0 16px 34px -8px rgba(15, 23, 42, 0.14),
+    0 4px 10px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: yjCapsuleMorphIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-dark .youjula-workbench-root .yj-inline-ai-capsule {
+  background: rgba(31, 34, 42, 0.95);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 18px 38px -6px rgba(0, 0, 0, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+@keyframes yjCapsuleMorphIn {
+  from {
+    opacity: 0.72;
+    transform: scaleX(0.76) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1) translateY(0);
+  }
+}
+
+.youjula-workbench-root .yj-inline-ai-spark {
+  color: var(--yj-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-inline-ai-spark.is-streaming {
+  animation: yjSparkBreath 1.1s ease-in-out infinite;
+}
+
+@keyframes yjSparkBreath {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.38; }
+}
+
+.youjula-workbench-root .yj-inline-ai-capsule input.yj-inline-ai-input,
+.youjula-workbench-root .yj-inline-ai-capsule input.yj-inline-ai-input:hover,
+.youjula-workbench-root .yj-inline-ai-capsule input.yj-inline-ai-input:focus,
+.youjula-workbench-root .yj-inline-ai-capsule input.yj-inline-ai-input:active {
+  flex: 1 1 auto;
+  min-width: 84px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--yj-text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-inline-ai-input::placeholder {
+  color: var(--yj-text-muted);
+  opacity: 0.74;
+}
+
+.youjula-workbench-root .yj-inline-ai-input:focus-visible {
+  outline: none;
+}
+
+.youjula-workbench-root .yj-inline-ai-live {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--yj-text-secondary);
+}
+
+/* Hairline-separated whisper-quiet ghost verbs (auto-vanish on first keystroke) */
+.youjula-workbench-root .yj-inline-ai-ghosts {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding-left: 6px;
+  border-left: 1px solid var(--yj-border-hair);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-inline-ai-gverb {
+  height: 24px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--yj-text-secondary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-inline-ai-gverb:hover:not(:disabled) {
+  color: var(--yj-text);
+  background: var(--yj-bg-hover);
+}
+
+.youjula-workbench-root .yj-inline-ai-gverb:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.youjula-workbench-root .yj-inline-ai-gverb:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+/* Crisp 24px High-Contrast Charcoal Circular Return / Stop Button */
+.youjula-workbench-root .yj-inline-ai-enter {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--yj-btn-dark);
+  color: var(--yj-btn-dark-text, #ffffff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.theme-dark .youjula-workbench-root .yj-inline-ai-enter {
+  color: #09090b;
+}
+
+.youjula-workbench-root .yj-inline-ai-enter:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.youjula-workbench-root .yj-inline-ai-enter.is-idle,
+.youjula-workbench-root .yj-inline-ai-enter:disabled {
+  opacity: 0.26;
+  cursor: default;
+}
+
+.youjula-workbench-root .yj-inline-ai-enter.is-stop {
+  background: rgba(220, 38, 38, 0.14);
+  color: #dc2626;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.theme-dark .youjula-workbench-root .yj-inline-ai-enter.is-stop {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+.youjula-workbench-root .yj-inline-ai-enter:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+}
+
+/* Quiet DAW v2/v1 Take switch & Paste-Split pill inside 30px .node-toolbar ONLY when selected */
+.youjula-workbench-root .node-toolbar button.yj-toolbar-take-btn {
+  width: auto;
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .node-toolbar button.yj-toolbar-take-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.youjula-workbench-root .node-toolbar button.yj-toolbar-take-btn:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  opacity: 0.84;
+}
+
+/* Subtle 900ms top-edge signature sweep when AI updates/spawns a card (zero permanent face badges!) */
+.youjula-workbench-root .card[data-yj-ai-shimmer="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--yj-edge-start),
+    var(--yj-edge-end),
+    transparent
+  );
+  pointer-events: none;
+  z-index: 5;
+  animation: yjAiCardSweep 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes yjAiCardSweep {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* Scheme C Highlight #1: Group Frame Header Quiet Monochrome AI Quick Actions */
+.youjula-workbench-root .card.frame .frame-header {
+  container: yj-frame / inline-size;
+  gap: 6px;
+}
+
+.youjula-workbench-root .card.frame .frame-header > .frame-title {
+  flex: 1;
+  display: block;
+  color: inherit;
+  font: inherit;
+}
+
+/* Hidden shortcuts still take space in a flex row. Keep their accessible names
+   while reserving only icon widths on smaller groups. */
+@container yj-frame (max-width: 540px) {
+  .youjula-workbench-root .frame-header .yj-frame-ai-btn {
+    width: 24px;
+    padding: 0;
+    justify-content: center;
+  }
+  .youjula-workbench-root .frame-header .yj-frame-ai-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .youjula-workbench-root .frame-header > .yj-frame-kind-label { display: none; }
+}
+@container yj-frame (max-width: 225px) {
+  .youjula-workbench-root .frame-header > .yj-frame-ai-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translateY(-100%);
+    padding: 4px;
+    border-radius: var(--yj-radius-control);
+    background: var(--yj-bg-card);
+  }
+}
+
+.youjula-workbench-root .yj-frame-ai-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.youjula-workbench-root .card.frame:hover .yj-frame-ai-actions,
+.youjula-workbench-root .card.frame.selected .yj-frame-ai-actions,
+.youjula-workbench-root .yj-frame-ai-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .card.frame .frame-header > .yj-frame-kind-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .card.frame .frame-header > .yj-frame-ai-actions + .yj-frame-kind-label {
+  margin-left: 4px;
+}
+
+.youjula-workbench-root .yj-frame-ai-btn {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--yj-border-hair);
+  background: color-mix(in srgb, var(--yj-bg-card) 86%, transparent);
+  color: var(--yj-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-frame-ai-btn svg {
+  color: var(--yj-accent);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-frame-ai-btn:hover:not(:disabled) {
+  color: var(--yj-text);
+  border-color: var(--yj-accent-border);
+  background: var(--yj-bg-card);
+}
+
+.youjula-workbench-root .yj-frame-ai-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.youjula-workbench-root .yj-frame-ai-btn:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .canvas-region[data-inline-ai-open="true"] .node-toolbar,
+  .youjula-workbench-root .canvas-region[data-inline-ai-open="true"] .youjula-multi-toolbar,
+  .youjula-workbench-root .yj-inline-ai-capsule,
+  .youjula-workbench-root .yj-inline-ai-spark.is-streaming,
+  .youjula-workbench-root .yj-inline-ai-gverb,
+  .youjula-workbench-root .yj-inline-ai-enter,
+  .youjula-workbench-root .yj-frame-ai-actions,
+  .youjula-workbench-root .yj-frame-ai-btn,
+  .youjula-workbench-root .card[data-yj-ai-shimmer="true"]::before {
+    transition: none;
+    animation: none;
+  }
+}

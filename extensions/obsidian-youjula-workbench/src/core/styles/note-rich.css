@@ -1,0 +1,737 @@
+/* =========================================================
+   Batch 3C: WYSIWYG NoteCard & Left-Edge Formatting Toolbar
+========================================================= */
+.youjula-workbench-root .card.note {
+  display: flex;
+  flex-direction: column;
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  border-color: var(--yj-border-hair);
+}
+
+.youjula-workbench-root .card.note > header {
+  position: relative;
+  flex-shrink: 0;
+  height: auto;
+  min-height: 0;
+  padding: 15px var(--yj-space-4) 6px;
+  color: var(--yj-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  border: 0;
+  background: transparent;
+}
+
+.youjula-workbench-root .card.note > header .yj-card-title-wrap > svg,
+.youjula-workbench-root .card.note > header .yj-card-kind-tag {
+  display: none;
+}
+
+.youjula-workbench-root .card.note > header span.yj-note-header-meta {
+  position: absolute;
+  top: 11px;
+  right: var(--yj-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  padding-left: var(--yj-space-1);
+  border-radius: 6px;
+  background: var(--yj-bg-card);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.youjula-workbench-root .card.note:hover > header span.yj-note-header-meta,
+.youjula-workbench-root .card.note:focus-within > header span.yj-note-header-meta,
+.youjula-workbench-root .react-flow__node.selected .card.note > header span.yj-note-header-meta,
+.youjula-workbench-root .card.note > header span.yj-note-header-meta:has(.is-done) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .card.note > header[data-default-title="true"] {
+  display: none;
+}
+
+.youjula-workbench-root .card.note > header[data-default-title="true"] ~ .note-body,
+.youjula-workbench-root .card.note > header[data-default-title="true"] ~ .yj-note-editor-wrap .yj-note-scroll-area,
+.youjula-workbench-root .card.note > header[data-default-title="true"] ~ .yj-note-editor-wrap .yj-note-source-textarea {
+  padding-top: 14px;
+}
+
+.youjula-workbench-root .card.note > header[data-default-title="true"] + .yj-live-sync-strip {
+  border-radius: calc(var(--yj-radius-card) - 1px) calc(var(--yj-radius-card) - 1px) 0 0;
+}
+
+.youjula-workbench-root .card.note > header .yj-note-agent-btn:where(:not(.is-done)) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.youjula-workbench-root .card.note:hover > header .yj-note-agent-btn,
+.youjula-workbench-root .card.note:focus-within > header .yj-note-agent-btn,
+.youjula-workbench-root .react-flow__node.selected .card.note > header .yj-note-agent-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .card.note .yj-live-sync-strip.is-sync-pulse {
+  outline: 1.5px solid var(--yj-status-done-fg);
+  outline-offset: -1.5px;
+}
+
+.theme-dark .youjula-workbench-root .node-dialog {
+  background: var(--yj-bg-card, #1d1f24);
+  border-color: var(--yj-border, rgba(255, 255, 255, 0.14));
+  color: var(--yj-text, #f4f4f5);
+}
+
+.theme-dark .youjula-workbench-root .node-dialog > p {
+  color: var(--yj-text-muted, #a1a1aa);
+}
+
+.theme-dark .youjula-workbench-root .node-dialog > header button {
+  color: var(--yj-text-secondary, #d4d4d8);
+}
+
+.youjula-workbench-root .card.note .note-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin-bottom: var(--yj-space-5);
+  padding: 2px var(--yj-space-4) 6px;
+  white-space: normal;
+  overflow: auto;
+}
+
+.youjula-workbench-root .yj-note-placeholder {
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-note-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 0 16px 16px;
+}
+
+.youjula-workbench-root .yj-note-scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px var(--yj-space-4) 6px;
+}
+
+.youjula-workbench-root .card.note .yj-note-scroll-area {
+  margin-bottom: var(--yj-space-5);
+}
+
+.youjula-workbench-root .yj-note-dialog-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yj-space-3);
+  margin: 0 22px 22px;
+}
+
+.youjula-workbench-root .yj-note-dialog-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--yj-space-4) 18px;
+  border: 1px solid var(--yj-border-hair);
+  border-radius: 14px;
+  background: var(--yj-bg-card);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-dialog-scroll {
+  border-color: var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-note-tiptap,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror {
+  height: 100%;
+  min-height: 100%;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.youjula-workbench-root .yj-note-dialog-scroll:has(.ProseMirror:focus-visible),
+.youjula-workbench-root .yj-note-dialog-scroll:focus-within {
+  outline: 2px solid var(--yj-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+/* Shared rich-text typography across View & Edit modes */
+.youjula-workbench-root .yj-note-rich-view,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror {
+  font-size: 13.5px;
+  line-height: 1.66;
+  color: var(--yj-text-body, var(--yj-text));
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.youjula-workbench-root .yj-note-rich-view > :first-child,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+.youjula-workbench-root .yj-note-rich-view > :last-child,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
+.youjula-workbench-root .yj-note-rich-view p,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror p {
+  margin: 0 0 8px;
+}
+
+.youjula-workbench-root .yj-note-rich-view strong,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror strong {
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-note-rich-view h1,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror h1 {
+  margin: 14px 0 5px;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-note-rich-view h2,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror h2 {
+  margin: 13px 0 4px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-note-rich-view h3,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror h3 {
+  margin: 11px 0 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-note-rich-view ul,
+.youjula-workbench-root .yj-note-rich-view ol,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ol {
+  margin: 4px 0 6px;
+  padding-left: 20px;
+}
+
+.youjula-workbench-root .yj-note-rich-view li p,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror li p {
+  margin: 0;
+}
+
+.youjula-workbench-root .yj-note-rich-view li + li,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror li + li {
+  margin-top: 2px;
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"],
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 2px;
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label input[type="checkbox"],
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border-radius: 4.5px;
+  border: 1.5px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label input[type="checkbox"]:checked,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
+  background: var(--yj-accent);
+  border-color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1.5px;
+  width: 4px;
+  height: 7.5px;
+  border: solid var(--yj-btn-dark-text);
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(42deg);
+}
+
+.youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > div,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-note-rich-view blockquote,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror blockquote {
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-left: 3px solid var(--yj-accent, #4f46e5);
+  background: var(--yj-bg-subtle, #f4f4f5);
+  border-radius: 0 6px 6px 0;
+  color: var(--yj-text-secondary, #52525b);
+}
+
+.youjula-workbench-root .yj-note-rich-view code,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--yj-bg-subtle, #f4f4f5);
+  font-family: var(--yj-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.youjula-workbench-root .yj-note-rich-view pre,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror pre {
+  margin: 6px 0;
+  padding: var(--yj-space-2) 10px;
+  border-radius: 8px;
+  background: var(--yj-bg-subtle);
+  border: 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.youjula-workbench-root .yj-note-rich-view pre code,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.youjula-workbench-root .yj-note-rich-view mark,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror mark {
+  padding: 0 3px;
+  border-radius: 3px;
+  color: #18181b !important;
+}
+
+.youjula-workbench-root .yj-note-rich-view a,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror a {
+  color: var(--yj-accent, #4f46e5);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-note-rich-view hr,
+.youjula-workbench-root .yj-note-tiptap .ProseMirror hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--yj-rule-soft);
+}
+
+/* Vertical Left-Edge Formatting Toolbar */
+.youjula-workbench-root .yj-note-toolbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 38px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: var(--yj-glass-control);
+  border: 1px solid var(--yj-glass-border);
+  box-shadow: var(--yj-shadow-panel);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-note-popover-portal {
+  position: absolute;
+  z-index: var(--yj-z-popover, 120);
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .yj-note-popover-portal .yj-note-popover {
+  position: static;
+}
+
+.youjula-workbench-root .yj-note-toolbar--portal {
+  position: absolute;
+  z-index: var(--yj-z-picker, 65);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-toolbar {
+  background: var(--yj-glass-control);
+  border-color: var(--yj-glass-border);
+}
+
+.youjula-workbench-root .yj-nt-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--yj-text-secondary, #52525b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.youjula-workbench-root .yj-nt-btn:hover {
+  background: rgba(9, 9, 11, 0.06);
+  color: var(--yj-text, #111827);
+}
+
+.theme-dark .youjula-workbench-root .yj-nt-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+}
+
+.youjula-workbench-root .yj-nt-btn.active {
+  background: var(--yj-accent-soft, rgba(79, 70, 229, 0.14));
+  color: var(--yj-accent, #4f46e5);
+}
+
+.youjula-workbench-root .yj-nt-sep {
+  width: 20px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--yj-border-hair, rgba(0, 0, 0, 0.1));
+}
+
+/* Text style & Link Popovers */
+.youjula-workbench-root .yj-note-popover {
+  position: absolute;
+  top: 0;
+  width: 220px;
+  padding: 10px var(--yj-space-3);
+  border-radius: 13px;
+  background: var(--yj-bg-card);
+  border: 1px solid var(--yj-border-subtle);
+  box-shadow: var(--yj-shadow-panel);
+  z-index: var(--yj-z-popover-rich, 70);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-note-popover.side-left {
+  right: calc(100% + 8px);
+}
+
+.youjula-workbench-root .yj-note-popover.side-right {
+  left: calc(100% + 8px);
+}
+
+.youjula-workbench-root .yj-np-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-np-block-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--yj-space-1);
+}
+
+.youjula-workbench-root .yj-np-block-btn {
+  height: 26px;
+  padding: 0 var(--yj-space-2);
+  border-radius: 7px;
+  border: 0;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-np-block-btn.active {
+  box-shadow: inset 0 0 0 1px var(--yj-accent-border);
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-np-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.youjula-workbench-root .yj-np-swatch {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--yj-text) 14%, transparent);
+  cursor: pointer;
+  position: relative;
+}
+
+.youjula-workbench-root .yj-np-swatch.is-reset {
+  background: var(--yj-bg-subtle, #f4f4f5);
+  border-style: dashed;
+}
+
+.youjula-workbench-root .yj-np-swatch.active {
+  outline: 2px solid var(--yj-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.youjula-workbench-root .yj-np-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.youjula-workbench-root .yj-np-link-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--yj-border, #d4d4d8);
+  background: var(--yj-bg-subtle, #f4f4f5);
+  color: var(--yj-text, #111827);
+  font-size: 12px;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-np-link-input:focus {
+  border-color: var(--yj-accent, #4f46e5);
+}
+
+.youjula-workbench-root .yj-np-link-input:focus-visible {
+  outline: 2px solid var(--yj-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.youjula-workbench-root .yj-np-link-err {
+  font-size: 11px;
+  color: var(--yj-status-err, #b91c1c);
+}
+
+.youjula-workbench-root .yj-np-link-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-np-link-apply,
+.youjula-workbench-root .yj-np-link-remove {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-np-link-apply {
+  border: none;
+  background: var(--yj-accent);
+  color: var(--yj-btn-dark-text);
+}
+
+.youjula-workbench-root .yj-np-link-remove {
+  border: 0;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+/* Native Markdown Tables inside NoteCard / Expanded Note / Preview */
+.youjula-workbench-root .yj-note-rich-view .yj-note-table-wrap {
+  max-width: 100%;
+  margin: 6px 0 2px;
+  overflow-x: auto;
+  border: 1px solid var(--yj-rule-soft);
+  border-radius: 10px;
+  background: var(--yj-bg-card);
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table th,
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table td {
+  padding: var(--yj-space-2) var(--yj-space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--yj-rule-soft);
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table th {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table td {
+  max-width: 240px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--yj-bg-subtle) 55%, transparent);
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table td code,
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table td.yj-ta-right,
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table td.yj-ta-center {
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table thead th {
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.1px;
+  color: var(--yj-text-secondary);
+  background: var(--yj-bg-subtle);
+  border-bottom: 1px solid var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table .yj-ta-left {
+  text-align: left;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table .yj-ta-center {
+  text-align: center;
+}
+
+.youjula-workbench-root .yj-note-rich-view table.yj-note-table .yj-ta-right {
+  text-align: right;
+}
+
+/* Lossless Markdown source editor fallback when NoteCard contains a table */
+.youjula-workbench-root .yj-note-source-dialog {
+  flex-direction: column;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-note-source-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--yj-space-3);
+  border: 0;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-note-source-dialog .yj-note-source-bar {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.youjula-workbench-root .yj-note-source-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  padding: 2px var(--yj-space-4) 6px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--yj-text);
+  font-family: var(--yj-font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 1.62;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.youjula-workbench-root .card.note .yj-note-source-textarea {
+  margin-bottom: var(--yj-space-5);
+}
+
+.youjula-workbench-root .yj-note-source-dialog .yj-note-source-textarea {
+  padding: 14px var(--yj-space-4);
+  border: 1px solid var(--yj-border-hair);
+  border-radius: 14px;
+  background: var(--yj-bg-card);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-source-dialog .yj-note-source-textarea {
+  border-color: var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-note-source-dialog .yj-note-source-textarea:focus-visible {
+  outline: var(--yj-focus-ring);
+  outline-offset: -1px;
+  border-color: var(--yj-accent-border);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card.note > header span.yj-note-header-meta,
+  .youjula-workbench-root .card.note > header .yj-note-agent-btn,
+  .youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label input[type="checkbox"],
+  .youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"],
+  .youjula-workbench-root .yj-nt-btn {
+    transition: none;
+    animation: none;
+  }
+}

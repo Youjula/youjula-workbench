@@ -1,0 +1,43 @@
+name: Workbench checks
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extensions/obsidian-youjula-workbench
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run typecheck
+      - run: npm test
+      - name: Check the desktop build, licenses and import boundaries
+        run: npm run build && npm run check-arch
+      - name: Check the three plugin files
+        run: npm run release-pack -- --skip-build
+      - name: Validate the static demo without publishing
+        run: npm run build:demo && node scripts/check-demo.mjs
+      - name: Exercise the demo in Chrome
+        run: npm run verify:demo
+        env:
+          YJ_BROWSER_CHANNEL: chrome

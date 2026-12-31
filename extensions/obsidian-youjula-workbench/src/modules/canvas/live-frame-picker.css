@@ -1,0 +1,345 @@
+/* Docked Vault Live-File Picker (.yj-live-picker, strictly scoped to .youjula-workbench-root) */
+.youjula-workbench-root .yj-live-picker {
+  position: absolute;
+  z-index: var(--yj-z-picker, 65);
+  width: min(404px, calc(100% - 94px));
+  max-height: min(510px, calc(100% - 96px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  color: var(--yj-text);
+  box-shadow: var(--yj-shadow-panel);
+  overflow: hidden;
+}
+
+.youjula-workbench-root .yj-live-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-live-picker-title-wrap svg {
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-live-picker-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-live-picker-close:hover {
+  background: var(--yj-bg-hover);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-live-picker-sub {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--yj-text-muted);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-filter {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-glass-section);
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-live-picker-filter.is-active {
+  background: var(--yj-accent-soft);
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-live-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-muted);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-search svg,
+.youjula-workbench-root .yj-live-picker-item-icon svg,
+.youjula-workbench-root .yj-live-picker-quick-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--yj-text);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-live-picker-search:has(input:focus-visible) {
+  border-color: var(--yj-accent);
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+.youjula-workbench-root .yj-live-picker-list {
+  flex: 1;
+  min-height: 100px;
+  max-height: 248px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.youjula-workbench-root .yj-live-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--yj-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-live-picker-item:hover,
+.youjula-workbench-root .yj-live-picker-item.is-active {
+  background: var(--yj-bg-subtle);
+  border-color: var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-live-picker-item-icon {
+  color: var(--yj-accent);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.youjula-workbench-root .yj-live-picker-item-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-live-picker-item-dir {
+  font-size: 11px;
+  color: var(--yj-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-live-picker-item-mounted {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-item-ext {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--yj-bg-hover);
+  color: var(--yj-text-muted);
+  font-family: var(--yj-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-live-picker-footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--yj-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-live-picker-quick-btn {
+  flex: 1;
+  min-width: 140px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-live-picker-quick-btn:hover {
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-live-picker-quick-btn.is-accent {
+  flex: 1 1 100%;
+  background: var(--yj-accent-soft);
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-row {
+  display: flex;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 12px;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-input:focus-visible {
+  border-color: var(--yj-accent);
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-submit {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--yj-accent);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.youjula-workbench-root .yj-live-picker-placeholder-exts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.youjula-workbench-root .yj-live-picker-ext-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-muted);
+  font-family: var(--yj-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-live-picker-ext-pill.is-active {
+  background: var(--yj-accent-soft);
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-live-picker-ext-cancel {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}

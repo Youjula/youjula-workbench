@@ -1,0 +1,194 @@
+.youjula-workbench-root .console {
+  position: absolute;
+  z-index: 30;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-panel-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-panel-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.youjula-workbench-root .console.left,
+.youjula-workbench-root .console.right {
+  border-radius: 0;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.1),
+    inset 0 1px rgba(255, 255, 255, 0.8);
+}
+.youjula-workbench-root .console.ghost {
+  opacity: 0.3;
+}
+.youjula-workbench-root .console.ghost:hover {
+  opacity: 1;
+}
+.youjula-workbench-root .dock-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+.youjula-workbench-root .dock-resize.left {
+  right: -4px;
+}
+.youjula-workbench-root .dock-resize.right {
+  left: -4px;
+}
+.youjula-workbench-root .welcome {
+  position: absolute;
+  left: 30%;
+  top: 35%;
+  padding: 32px;
+  border-radius: 20px;
+  z-index: 20;
+}
+.youjula-workbench-root .welcome button {
+  background: var(--accent);
+  color: white;
+  margin-right: 12px;
+}
+.youjula-workbench-root .welcome p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.youjula-workbench-root .error-banner {
+  left: 20px;
+  right: 20px;
+  bottom: 12px;
+  z-index: var(--yj-z-banner, 100);
+  background: #fff4ed;
+  border: 1px solid #fb923c;
+  padding: 12px 20px;
+  border-radius: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+}
+.youjula-workbench-root .error-banner span {
+  flex: 1;
+}
+.youjula-workbench-root .view-trigger {
+  padding: 8px 12px;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+}
+.youjula-workbench-root .view-trigger svg:first-child {
+  width: 18px;
+  height: 18px;
+}
+.youjula-workbench-root .view-trigger svg:last-child {
+  width: 14px;
+  height: 14px;
+}
+.youjula-workbench-root .view-trigger.open,
+.youjula-workbench-root .view-trigger.open:hover {
+  background: var(--text);
+  color: var(--canvas);
+  border-color: var(--text);
+}
+.youjula-workbench-root .view-trigger.open svg:last-child {
+  transform: rotate(180deg);
+}
+.youjula-workbench-root .view-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 12px;
+  width: 256px;
+  background: var(--glass-menu);
+  backdrop-filter: blur(24px);
+  border: 1px solid #d4d4d880;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px #00000040;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+.youjula-workbench-root .view-section {
+  padding: 12px;
+  background: #e4e4e74d;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+.youjula-workbench-root .view-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+}
+.youjula-workbench-root .view-section-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.youjula-workbench-root .view-section-heading .focus-label {
+  color: var(--accent);
+}
+.youjula-workbench-root .view-section p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.youjula-workbench-root .focus-switch {
+  width: 40px;
+  height: 20px;
+  border-radius: 9999px;
+  position: relative;
+  padding: 0;
+  background: #71717a4d;
+}
+.youjula-workbench-root .focus-switch.on,
+.youjula-workbench-root .focus-switch.on:hover {
+  background: var(--accent);
+}
+.youjula-workbench-root .focus-switch > span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+}
+.youjula-workbench-root .focus-switch.on > span {
+  transform: translateX(20px);
+}
+.youjula-workbench-root .view-section input {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  appearance: none;
+  background: #71717a4d;
+  border-radius: 8px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.youjula-workbench-root .view-layers {
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.youjula-workbench-root .view-layers-title {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  opacity: 0.5;
+  color: var(--muted);
+}

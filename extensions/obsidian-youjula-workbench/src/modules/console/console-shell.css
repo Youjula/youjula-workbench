@@ -1,0 +1,188 @@
+/* Scoped styles for Stage 4B 03 Command Console + V3 Card-Native Chat */
+
+.youjula-workbench-root .console.yj-cmd-console {
+  background: var(--yj-bg-card);
+  border: 1px solid var(--yj-border-hair);
+  color: var(--yj-text);
+  font-family: var(--yj-font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  padding: 0;
+  gap: 0;
+  z-index: var(--yj-z-console-bg, 68);
+  box-shadow: var(--yj-shadow-panel);
+  user-select: text;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.is-focused {
+  z-index: var(--yj-z-console-fg, 74);
+}
+
+.youjula-workbench-root .console.yj-cmd-console.right {
+  border-radius: 0;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  padding-bottom: var(--yj-space-6);
+  box-shadow: -8px 0 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+.youjula-workbench-root .console.yj-cmd-console.left {
+  border-radius: 0;
+  border-top: none;
+  border-left: none;
+  border-bottom: none;
+  box-shadow: 8px 0 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+.youjula-workbench-root .console.yj-cmd-console.float {
+  border-radius: var(--yj-radius-card);
+  background: var(--yj-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.youjula-workbench-root .console.yj-cmd-console.ghost {
+  opacity: 0.26;
+  transition: opacity 0.16s ease;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.ghost:not(.ghost-just-on):hover,
+.youjula-workbench-root .console.yj-cmd-console.ghost:focus-within {
+  opacity: 0.96;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.float.yj-drag-passthrough {
+  pointer-events: none;
+  opacity: 0.25;
+  transition: opacity 0.14s ease;
+}
+
+/* Single-Row 03 Command Header */
+.youjula-workbench-root .yj-cmd-header {
+  container: yj-console-header / inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  height: 48px;
+  padding: 0 var(--yj-space-3);
+  border-bottom: 1px solid var(--yj-rule-soft);
+  background: var(--yj-bg-card);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.float .yj-cmd-header {
+  cursor: grab;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.float .yj-cmd-header.dragging {
+  cursor: grabbing;
+}
+
+.youjula-workbench-root .yj-cmd-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-cmd-tab {
+  height: 28px;
+  padding: 0 var(--yj-space-2);
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yj-space-1);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.youjula-workbench-root .yj-cmd-tab:hover {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-cmd-tab-label {
+  display: none;
+}
+
+.youjula-workbench-root .yj-cmd-tab.active {
+  padding: 0 10px;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-cmd-tab.active .yj-cmd-tab-label {
+  display: inline;
+}
+
+@container yj-console-header (max-width: 370px) {
+  .youjula-workbench-root .yj-cmd-tab,
+  .youjula-workbench-root .yj-cmd-tab.active {
+    padding-inline: 5px;
+  }
+  .youjula-workbench-root .yj-cmd-tab.active .yj-cmd-tab-label {
+    display: none;
+  }
+}
+
+.youjula-workbench-root .yj-win-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-win-sep {
+  width: 1px;
+  height: 13px;
+  background: var(--yj-rule-soft);
+  margin: 0 var(--yj-space-1);
+}
+
+.youjula-workbench-root .yj-win-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.youjula-workbench-root .yj-win-btn:hover {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-win-btn.active {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .console.yj-cmd-console.ghost,
+  .youjula-workbench-root .console.yj-cmd-console.float.yj-drag-passthrough,
+  .youjula-workbench-root .yj-cmd-tab {
+    transition: none;
+    animation: none;
+  }
+}

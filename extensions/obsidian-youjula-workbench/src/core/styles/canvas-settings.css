@@ -1,0 +1,164 @@
+.youjula-workbench-root .settings-trigger {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-settings);
+}
+.youjula-workbench-root .settings-trigger svg {
+  width: 22px;
+  height: 22px;
+}
+.youjula-workbench-root .settings-trigger.open {
+  background: var(--text);
+  color: var(--bg);
+}
+.youjula-workbench-root .settings-trigger.open svg {
+  width: 20px;
+  height: 20px;
+}
+.youjula-workbench-root .settings-panel {
+  position: absolute;
+  left: 0;
+  bottom: 64px;
+  width: 300px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--glass-menu);
+  backdrop-filter: blur(24px);
+  padding: 0;
+}
+.youjula-workbench-root .settings-section {
+  padding: 16px;
+}
+.youjula-workbench-root .settings-section + .settings-section {
+  border-top: 1px solid var(--border);
+}
+.youjula-workbench-root .settings-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.youjula-workbench-root .settings-toggles button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.youjula-workbench-root .settings-toggles svg {
+  width: 14px;
+  height: 14px;
+}
+.youjula-workbench-root .settings-toggles .grid-toggle[aria-pressed="true"] {
+  color: #6366f1;
+  background: #6366f11a;
+  border-color: #6366f14d;
+}
+.youjula-workbench-root .settings-toggles .snap-toggle[aria-pressed="true"] {
+  color: #10b981;
+  background: #10b9811a;
+  border-color: #10b9814d;
+}
+.youjula-workbench-root .settings-panel h3 {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.youjula-workbench-root .settings-panel h3 svg {
+  width: 10px;
+  height: 10px;
+}
+.youjula-workbench-root .settings-panel h3 span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.youjula-workbench-root .settings-paths {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.youjula-workbench-root .settings-paths button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.youjula-workbench-root .settings-paths button svg {
+  width: 16px;
+  height: 16px;
+}
+.youjula-workbench-root .settings-paths button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #6366f180;
+  background: #6366f11a;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.14);
+}
+.youjula-workbench-root .settings-segment {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #00000006;
+}
+.youjula-workbench-root .settings-segment button {
+  flex: 1;
+  padding: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  justify-content: center;
+}
+.youjula-workbench-root .settings-segment button[aria-pressed="true"] {
+  background: var(--glass);
+  color: var(--text);
+  box-shadow: 0 1px 3px #0002;
+}
+.youjula-workbench-root .settings-stroke {
+  margin-top: 12px;
+}
+.youjula-workbench-root .settings-panel p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.youjula-workbench-root .settings-scope {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.youjula-workbench-root .settings-scope p {
+  margin: 0 0 8px;
+}
+.youjula-workbench-root .settings-scope > div {
+  display: flex;
+  gap: 8px;
+}
+.youjula-workbench-root .settings-scope button {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.youjula-workbench-root .settings-panel button:focus-visible,
+.youjula-workbench-root .settings-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

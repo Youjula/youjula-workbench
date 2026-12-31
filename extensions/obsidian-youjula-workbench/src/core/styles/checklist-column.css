@@ -1,0 +1,675 @@
+/* =====================================================================
+   PHASE 3B CHECKLIST CARD & COLUMN CONTAINER (SCOPED TO .youjula-workbench-root)
+   ===================================================================== */
+.youjula-workbench-root .card.checklist {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 10px;
+  gap: var(--yj-space-2);
+  overflow: visible;
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  border-color: var(--yj-border-hair);
+}
+
+.youjula-workbench-root .yj-checklist-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-checklist-card.is-sync-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--yj-status-done-fg);
+  pointer-events: none;
+}
+
+.youjula-workbench-root .yj-checklist-card.is-expanded {
+  max-height: 100%;
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  border: 1px solid var(--yj-border-hair);
+  border-radius: 14px;
+  padding: var(--yj-space-3) var(--yj-space-4);
+  margin: 0 22px 22px;
+}
+
+.theme-dark .youjula-workbench-root .yj-checklist-card.is-expanded {
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  border-color: var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header,
+.youjula-workbench-root .yj-checklist-card.is-expanded header.yj-checklist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+  letter-spacing: normal;
+  flex-shrink: 0;
+}
+
+/* Default-named checklist hides header cleanly in all states (rename/AI handoff live on NodeToolbar & expanded dialog) */
+.youjula-workbench-root .card.checklist > .yj-checklist-card[data-default-title="true"] > header.yj-checklist-header {
+  display: none;
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header .yj-live-action-btn:where(:not(.is-done)) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.youjula-workbench-root .card.checklist:hover header.yj-checklist-header .yj-live-action-btn,
+.youjula-workbench-root .card.checklist:focus-within header.yj-checklist-header .yj-live-action-btn,
+.youjula-workbench-root .react-flow__node.selected .card.checklist header.yj-checklist-header .yj-live-action-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header span.yj-checklist-title-wrap,
+.youjula-workbench-root .yj-checklist-card.is-expanded header.yj-checklist-header span.yj-checklist-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 3px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-checklist-title-wrap svg {
+  display: none;
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header span.yj-checklist-title,
+.youjula-workbench-root .yj-checklist-card.is-expanded header.yj-checklist-header span.yj-checklist-title {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.youjula-workbench-root .yj-checklist-title-input {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--yj-accent);
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-checklist-title-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.youjula-workbench-root :where(.yj-checklist-header) .yj-checklist-title-btn {
+  opacity: 0;
+}
+
+.youjula-workbench-root .yj-checklist-header:hover .yj-checklist-title-btn,
+.youjula-workbench-root .yj-checklist-header:focus-within .yj-checklist-title-btn,
+.youjula-workbench-root .yj-checklist-title-btn:focus-visible {
+  opacity: 1;
+}
+
+.youjula-workbench-root .yj-checklist-title-btn:hover {
+  background: var(--yj-bg-hover);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-checklist-progress {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-muted);
+  font-family: var(--yj-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-checklist-rows {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-1);
+  padding-right: 2px;
+}
+
+.youjula-workbench-root .yj-checklist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+  padding: 3px var(--yj-space-1);
+  border-radius: 7px;
+  transition: background-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-checklist-row:hover {
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root .yj-checklist-box {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border-radius: 4.5px;
+  border: 1.5px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  color: var(--yj-btn-dark-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-checklist-box svg,
+.youjula-workbench-root .yj-checklist-del svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-checklist-box.checked {
+  background: var(--yj-accent);
+  border-color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-checklist-box:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.youjula-workbench-root .yj-checklist-item-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--yj-text-body, var(--yj-text));
+  font-size: 12.5px;
+  line-height: 1.44;
+  padding: 1px 2px;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-checklist-item-input:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.youjula-workbench-root .yj-checklist-item-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--yj-text-body, var(--yj-text));
+  font-size: 12.5px;
+  line-height: 1.44;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-checklist-row.is-done .yj-checklist-item-input,
+.youjula-workbench-root .yj-checklist-row.is-done .yj-checklist-item-text {
+  text-decoration: line-through;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-checklist-del {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.youjula-workbench-root .yj-checklist-row:hover .yj-checklist-del,
+.youjula-workbench-root .yj-checklist-row:focus-within .yj-checklist-del {
+  opacity: 1;
+}
+
+.youjula-workbench-root .yj-checklist-del:hover {
+  background: var(--yj-status-danger-bg);
+  color: var(--yj-status-danger-fg);
+}
+
+.youjula-workbench-root .yj-checklist-note-line {
+  padding: 2px 4px;
+  font-size: 11.5px;
+  color: var(--yj-text-muted);
+  white-space: pre-wrap;
+}
+
+.youjula-workbench-root .yj-checklist-empty {
+  padding: 10px 4px;
+  font-size: 11.5px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-checklist-add {
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  cursor: pointer;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.youjula-workbench-root .card.checklist > .yj-checklist-card:not([data-empty="true"]) .yj-checklist-add {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.youjula-workbench-root .card.checklist:hover > .yj-checklist-card:not([data-empty="true"]) .yj-checklist-add,
+.youjula-workbench-root .card.checklist:focus-within > .yj-checklist-card:not([data-empty="true"]) .yj-checklist-add,
+.youjula-workbench-root .react-flow__node.selected .card.checklist > .yj-checklist-card:not([data-empty="true"]) .yj-checklist-add {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.youjula-workbench-root .yj-checklist-add svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-checklist-add:hover {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+/* Column container styling (M2 soft-rounded white paper sheet, centered 2-line header, hover-only actions) */
+.youjula-workbench-root .yj-column-frame:not(.frame-drop-target):not(.frame-drop-leaving) .card.frame {
+  border: 1px solid var(--yj-border-hair);
+  border-radius: 14px;
+  background: var(--yj-bg-card);
+}
+
+.youjula-workbench-root .yj-column-frame:not(.frame-drop-target):not(.frame-drop-leaving) .card.frame:not(.selected) {
+  box-shadow: var(--yj-shadow-ambient);
+}
+
+.youjula-workbench-root .yj-column-frame .card.frame:not(.selected) .frame-header {
+  box-shadow: none;
+}
+
+.youjula-workbench-root .yj-column-frame .card.frame .frame-header {
+  position: relative;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  color: var(--yj-text);
+  font-weight: 600;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+.theme-dark .youjula-workbench-root .yj-column-frame:not(.frame-drop-target):not(.frame-drop-leaving) .card.frame {
+  border-color: var(--yj-border-subtle);
+  background: var(--yj-bg-card);
+}
+
+.theme-dark .youjula-workbench-root .yj-column-frame:not(.frame-drop-target):not(.frame-drop-leaving) .card.frame:not(.selected) {
+  box-shadow: var(--yj-shadow-ambient);
+}
+
+.theme-dark .youjula-workbench-root .yj-column-frame .card.frame .frame-header {
+  background: transparent;
+  color: var(--yj-text);
+  border-bottom: 0;
+}
+
+.youjula-workbench-root .yj-col-head-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-column-frame .frame-header .frame-title,
+.youjula-workbench-root .yj-column-frame .frame-header input {
+  width: auto;
+  max-width: 100%;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-column-frame .frame-header input {
+  width: auto;
+  min-width: 64px;
+  max-width: 100%;
+  field-sizing: content;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--yj-accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  line-height: 22px;
+}
+
+.youjula-workbench-root .yj-column-frame .frame-header input:focus,
+.youjula-workbench-root .yj-column-frame .frame-header input:focus-visible {
+  border: 0;
+  border-bottom: 2px solid var(--yj-accent-strong);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-col-count {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--yj-text-muted);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+  height: auto;
+}
+
+.youjula-workbench-root .yj-col-count::after {
+  content: " 项";
+}
+
+.youjula-workbench-root .yj-col-add {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.youjula-workbench-root .yj-column-frame .frame-header[data-empty="true"] .yj-col-add {
+  opacity: 0.72;
+}
+
+.youjula-workbench-root .yj-column-frame:hover .yj-col-add,
+.youjula-workbench-root .yj-column-frame:focus-within .yj-col-add,
+.youjula-workbench-root .yj-column-frame.selected .yj-col-add,
+.youjula-workbench-root .yj-column-frame .yj-col-add:focus-visible {
+  opacity: 1;
+}
+
+.youjula-workbench-root .yj-col-add:hover:not(:disabled) {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-col-add:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+}
+
+.youjula-workbench-root .yj-col-add:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Column member cards: flat 8px hairline sheets inside M2; revert automatically when dragged out */
+.youjula-workbench-root :where(.react-flow__node.yj-column-member) .card:where(:not(.cast)) {
+  border-radius: 8px;
+  border: 1px solid var(--yj-border-subtle);
+  transition: opacity 160ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.youjula-workbench-root :where(.react-flow__node.yj-column-member) .card:where(:not(.cast):not(.selected)) {
+  box-shadow: none;
+}
+
+.youjula-workbench-root :where(.react-flow__node.yj-column-member) .card:where(:not(.cast):not(.selected)):hover {
+  border-color: var(--yj-border);
+  box-shadow: none;
+}
+
+.youjula-workbench-root :where(.react-flow__node.yj-column-member.yj-col-peer-selected) .card {
+  opacity: 0.72;
+}
+
+.youjula-workbench-root .yj-col-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--yj-space-5) 14px;
+  font-size: 12px;
+  color: var(--yj-text-muted);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Frame & Column resizer alignment on 16px rounded corners */
+.youjula-workbench-root .react-flow__resize-control.line.yj-frame-resize-line {
+  border-color: transparent;
+  z-index: 3;
+}
+
+.youjula-workbench-root .react-flow__resize-control.line.yj-frame-resize-line.left,
+.youjula-workbench-root .react-flow__resize-control.line.yj-frame-resize-line.right {
+  width: 8px;
+  top: 12px;
+  height: calc(100% - 24px);
+}
+
+.youjula-workbench-root .react-flow__resize-control.line.yj-frame-resize-line.top,
+.youjula-workbench-root .react-flow__resize-control.line.yj-frame-resize-line.bottom {
+  height: 8px;
+  left: 12px;
+  width: calc(100% - 24px);
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: 4;
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle:hover {
+  background-color: transparent;
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle.top.left {
+  left: 4px;
+  top: 4px;
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle.top.right {
+  left: calc(100% - 4px);
+  top: 4px;
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle.bottom.left {
+  left: 4px;
+  top: calc(100% - 4px);
+}
+
+.youjula-workbench-root .react-flow__resize-control.handle.yj-frame-resize-handle.bottom.right {
+  left: calc(100% - 4px);
+  top: calc(100% - 4px);
+}
+
+/* =====================================================================
+   CHECKLIST PROGRESS BAR + LIVE FRAME CARDS
+   ===================================================================== */
+.youjula-workbench-root .yj-checklist-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-checklist-bar {
+  display: none;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--yj-border-hair);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-checklist-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--yj-accent);
+  transition: width 220ms ease;
+}
+
+.youjula-workbench-root .yj-checklist-sync-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  min-height: 22px;
+}
+
+.youjula-workbench-root .yj-checklist-sync-hint {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header span.yj-checklist-header-meta,
+.youjula-workbench-root .yj-checklist-card.is-expanded header.yj-checklist-header span.yj-checklist-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .card.checklist header.yj-checklist-header span.yj-checklist-progress,
+.youjula-workbench-root .yj-checklist-card.is-expanded header.yj-checklist-header span.yj-checklist-progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--yj-text-muted);
+  font-family: var(--yj-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: opacity 120ms ease;
+}
+
+.youjula-workbench-root .card.checklist > .yj-checklist-card:not([data-default-title="true"]) header.yj-checklist-header span.yj-checklist-progress {
+  opacity: 0;
+}
+
+.youjula-workbench-root .card.checklist:hover > .yj-checklist-card:not([data-default-title="true"]) header.yj-checklist-header span.yj-checklist-progress,
+.youjula-workbench-root .card.checklist:focus-within > .yj-checklist-card:not([data-default-title="true"]) header.yj-checklist-header span.yj-checklist-progress,
+.youjula-workbench-root .react-flow__node.selected .card.checklist > .yj-checklist-card:not([data-default-title="true"]) header.yj-checklist-header span.yj-checklist-progress {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card.checklist header.yj-checklist-header .yj-live-action-btn,
+  .youjula-workbench-root .card.checklist header.yj-checklist-header span.yj-checklist-progress,
+  .youjula-workbench-root .yj-checklist-title-btn,
+  .youjula-workbench-root .yj-checklist-row,
+  .youjula-workbench-root .yj-checklist-box,
+  .youjula-workbench-root .yj-checklist-del,
+  .youjula-workbench-root .yj-checklist-add,
+  .youjula-workbench-root .yj-col-add,
+  .youjula-workbench-root .react-flow__node.yj-column-member .card:where(:not(.cast)),
+  .youjula-workbench-root .yj-checklist-bar-fill {
+    transition: none;
+    animation: none;
+  }
+}

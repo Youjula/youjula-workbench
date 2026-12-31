@@ -1,0 +1,82 @@
+.youjula-workbench-root {
+  --canvas: #ebedee;
+  --canvas-dot: #a1a1aa;
+  --card: #ffffff;
+  --accent: #4f46e5;
+  --text: #09090b;
+  --muted: #71717a;
+  --border: #d4d4d8;
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-control: rgba(235, 237, 238, 0.8);
+  --glass-settings: rgba(235, 237, 238, 0.6);
+  --glass-menu: rgba(235, 237, 238, 0.9);
+  --glass-control-blur: 12px;
+  --glass-menu-blur: 24px;
+  --glass-control-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+  --glass-panel-border: rgba(0, 0, 0, 0.05);
+  --glass-panel-shadow: 0 8px 32px #0000005c, inset 0 1px #ffffff1a;
+  --edge-start: #6366f1;
+  --edge-end: #ec4899;
+  --edge-selected: #818cf8;
+  --card-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+}
+.youjula-workbench-root * {
+  box-sizing: border-box;
+}
+.youjula-workbench-root {
+  margin: 0;
+}
+.youjula-workbench-root > main {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.youjula-workbench-root button,
+.youjula-workbench-root input,
+.youjula-workbench-root textarea,
+.youjula-workbench-root select {
+  font: inherit;
+}
+.youjula-workbench-root button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+}
+.youjula-workbench-root button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.youjula-workbench-root button:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+.youjula-workbench-root button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+.youjula-workbench-root button:focus-visible,
+.youjula-workbench-root input:focus-visible,
+.youjula-workbench-root textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.youjula-workbench-root .active {
+  color: var(--accent);
+  background: #4f46e512;
+}
+.youjula-workbench-root .glass {
+  background: var(--glass-control);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(var(--glass-control-blur));
+  -webkit-backdrop-filter: blur(var(--glass-control-blur));
+  box-shadow: var(--glass-control-shadow);
+  color: var(--muted);
+}

@@ -1,0 +1,46 @@
+name: Bug report · 问题反馈
+description: Describe a problem in the desktop plugin or browser demo. 反馈桌面插件或网页体验版的问题。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 中文. Use sample data. Remove notes, private URLs, keys and personal paths from screenshots and logs.
+        请用示例数据，截图和日志请移除私人笔记、网址、密钥及本机路径。
+        [Security reporting instructions · 安全漏洞请按此说明报告](https://github.com/Youjula/youjula-workbench/blob/main/SECURITY.md)
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Where did it happen? · 使用版本
+      options:
+        - Obsidian desktop plugin · 桌面插件
+        - Browser demo · 在线体验
+        - Both · 两者都有
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment · 运行环境
+      description: Include Workbench version, OS, Obsidian or browser version, and UI language. 请写明工作台、系统、宿主或浏览器版本及界面语言。
+      placeholder: Workbench 1.2.0, Windows 11, Obsidian 1.12.3, 简体中文
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Start from a blank or sample board if possible. 尽量从空白画板或示例画板开始。
+      placeholder: |
+        1. Open Moon Mail / 打开《月球来信》
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results · 期望与实际结果
+      placeholder: |
+        Expected / 期望
+        Actual / 实际
+    validations:
+      required: true

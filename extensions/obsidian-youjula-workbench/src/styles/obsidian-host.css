@@ -1,0 +1,720 @@
+/* Scoped host rules for Youjula Workbench inside Obsidian ItemView. */
+.workspace-leaf-content[data-type="youjula-workbench"] .view-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+body.yj-workbench-active {
+  --status-bar-height: 0px;
+}
+
+body.yj-workbench-active .status-bar {
+  display: none;
+}
+
+.youjula-workbench-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font: 14px Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  color: var(--yj-text, var(--text));
+  background: var(--yj-bg-canvas, var(--canvas));
+  user-select: none;
+}
+
+.youjula-workbench-root input,
+.youjula-workbench-root textarea,
+.youjula-workbench-root pre,
+.youjula-workbench-root .note-body,
+.youjula-workbench-root .link-copy,
+.youjula-workbench-root .markdown-body {
+  user-select: text;
+}
+
+/* Neutralize Obsidian global button/input/heading defaults inside our view. */
+.youjula-workbench-root button {
+  height: auto;
+  min-height: 0;
+  line-height: 1.2;
+  box-shadow: none;
+  font-weight: 500;
+  font-size: inherit;
+}
+
+.youjula-workbench-root input[type="text"],
+.youjula-workbench-root input[type="url"],
+.youjula-workbench-root input:not([type]),
+.youjula-workbench-root textarea {
+  height: auto;
+  box-shadow: none;
+}
+
+/* Keep description editor textarea comfortable inside the floating link toolbar. */
+.youjula-workbench-root .link-tools textarea.link-description-input {
+  width: 100%;
+  min-height: 76px;
+  padding: var(--yj-space-2) 10px;
+  border-radius: 6px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  color: var(--yj-text, var(--text));
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Ensure card titles wrap cleanly regardless of Obsidian theme strong rules. */
+.youjula-workbench-root .link-copy strong {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* Keep the workbench error toast visible inside the view container. */
+.youjula-workbench-root .error-banner {
+  position: absolute;
+}
+
+/* Keep floating card toolbars above the canvas MiniMap (z-index 28). */
+.youjula-workbench-root .react-flow__node-toolbar {
+  z-index: 35;
+}
+
+/* Electron / Chromium GPU compositing: promote viewport only during active movement
+   so vector card text re-rasterizes crisply on zoom settle instead of staying bitmap-blurry. */
+.youjula-workbench-root .canvas-region[data-yj-moving="true"] .react-flow__viewport {
+  will-change: transform;
+}
+
+.youjula-workbench-root .react-flow__node {
+  contain: layout style;
+}
+
+/* A card being dragged (free card or column/frame member) floats above every static
+   frame and card (CANVAS_NODE_Z: frames <= 19, cards 20) but stays below node toolbars,
+   HUD, menus, popovers and the drag ghost. Overrides React Flow's inline z-index. */
+.youjula-workbench-root .react-flow__node.react-flow__node-card.dragging {
+  z-index: var(--yj-z-node-drag, 30) !important;
+}
+
+/* Chromium's native <audio controls>/<video controls> shadow DOM and <iframe>
+   swallow pointerup/mouseup (even at window capture), so a drag, resize or
+   cross-region drop released over one never ends. While a canvas gesture is
+   live (data-yj-gesture-active, or any node still .dragging) they stop
+   hit-testing; at rest their controls behave normally. */
+.youjula-workbench-root .canvas[data-yj-gesture-active="true"] .react-flow__nodes :is(audio, video, iframe),
+.youjula-workbench-root .canvas-region[data-yj-gesture-active="true"] .react-flow__nodes :is(audio, video, iframe),
+.youjula-workbench-root .react-flow__nodes:has(> .react-flow__node.dragging) :is(audio, video, iframe) {
+  pointer-events: none !important;
+}
+
+.youjula-workbench-root .card {
+  -webkit-font-smoothing: antialiased;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card {
+  border-color: rgba(113, 113, 122, 0.36);
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card header,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .link-copy strong {
+  color: var(--yj-text, var(--text));
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .link-status,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .note-body small {
+  opacity: 0.45;
+}
+
+@keyframes yj-delay-feedback {
+  0%,
+  85% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.youjula-workbench-root .card[data-save-state="unconfirmed"] .node-feedback {
+  opacity: 0;
+  animation: yj-delay-feedback 600ms linear forwards;
+}
+
+/* Unified Level 2 frosted glass pill for top node toolbar */
+.youjula-workbench-root .node-toolbar {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 3px 4px;
+  gap: 1px;
+  margin-bottom: -6px;
+  border-radius: 999px;
+  background: var(--yj-glass-control, rgba(255, 255, 255, 0.72));
+  border: 1px solid var(--yj-glass-border, rgba(255, 255, 255, 0.85));
+  box-shadow:
+    var(--yj-glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
+    var(--yj-shadow-glass-ctrl, 0 8px 24px -4px rgba(0, 0, 0, 0.08));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-dark .youjula-workbench-root .node-toolbar {
+  background: var(--yj-glass-control, rgba(24, 24, 27, 0.78));
+  border-color: var(--yj-glass-border, rgba(255, 255, 255, 0.1));
+}
+
+.youjula-workbench-root .node-toolbar::after {
+  display: none;
+}
+
+.youjula-workbench-root .node-toolbar button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--yj-text-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.youjula-workbench-root .node-toolbar .node-action:first-child button {
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .node-toolbar button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--yj-text-primary);
+}
+
+.theme-dark .youjula-workbench-root .node-toolbar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--yj-text-primary);
+}
+
+.youjula-workbench-root .node-toolbar button:disabled {
+  opacity: 0.36;
+}
+
+.youjula-workbench-root .node-toolbar button svg {
+  width: 13.5px;
+  height: 13.5px;
+}
+
+.youjula-workbench-root .node-toolbar .toolbar-separator {
+  height: 12px;
+  margin: 0 2px;
+  background: var(--yj-border, rgba(17, 24, 39, 0.12));
+}
+
+/* Scheme L1 Link Card frosted single-row glass pill + on-demand drawer */
+.youjula-workbench-root .link-tools {
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  color: var(--yj-text-primary);
+  font-size: 11.5px;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools {
+  width: auto;
+  max-width: calc(100% - 32px);
+  max-height: 35%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: var(--yj-space-2) var(--yj-space-4) var(--yj-space-4);
+}
+
+.youjula-workbench-root .yj-l1-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--yj-space-2);
+  margin-top: -4px;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools .yj-l1-wrap {
+  margin-top: 0;
+}
+
+.youjula-workbench-root .yj-l1-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1px;
+  height: 30px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 0 4px;
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-l1-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.youjula-workbench-root .yj-l1-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yj-space-1);
+  height: 24px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--yj-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.youjula-workbench-root .yj-l1-bar button svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.youjula-workbench-root .yj-l1-bar button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--yj-text-primary);
+}
+
+.theme-dark .youjula-workbench-root .yj-l1-bar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--yj-text-primary);
+}
+
+.youjula-workbench-root .yj-l1-bar button[data-active="true"] {
+  background: var(--yj-accent-soft, rgba(79, 70, 229, 0.12));
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-l1-bar button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.youjula-workbench-root .yj-l1-sep {
+  width: 1px;
+  height: 12px;
+  margin: 0 2px;
+  flex-shrink: 0;
+  background: var(--yj-border, rgba(17, 24, 39, 0.12));
+}
+
+/* Zoom-tier responsive proportions: symmetrical icon-only pills at mid/far zoom */
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .node-toolbar {
+  height: 26px;
+  padding: 2px 3px;
+  margin-bottom: -8px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .node-toolbar button {
+  width: 22px;
+  height: 22px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .node-toolbar button svg {
+  width: 12.5px;
+  height: 12.5px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .node-toolbar .toolbar-separator {
+  height: 11px;
+  margin: 0 1px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-wrap {
+  margin-top: -5px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-bar {
+  height: 26px;
+  padding: 2px 3px;
+  gap: 1px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-label {
+  display: none;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-bar button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-bar button svg {
+  width: 12.5px;
+  height: 12.5px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="mid"] .yj-l1-sep {
+  height: 11px;
+  margin: 0 1px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .node-toolbar {
+  height: 24px;
+  padding: 2px 3px;
+  margin-bottom: -10px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .node-toolbar button {
+  width: 20px;
+  height: 20px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .node-toolbar button svg {
+  width: 11.5px;
+  height: 11.5px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .node-toolbar .toolbar-separator {
+  height: 10px;
+  margin: 0 1px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-wrap {
+  margin-top: -6px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-bar {
+  height: 24px;
+  padding: 2px 3px;
+  gap: 1px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-label {
+  display: none;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-bar button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-bar button svg {
+  width: 11.5px;
+  height: 11.5px;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .yj-l1-sep {
+  height: 10px;
+  margin: 0 1px;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools .yj-l1-bar {
+  height: 30px;
+  padding: 0 4px;
+  gap: 1px;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools .yj-l1-label {
+  display: inline;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools .yj-l1-bar button {
+  width: auto;
+  height: 24px;
+  padding: 0 7px;
+}
+
+.youjula-workbench-root .yj-l1-drawer {
+  width: min(352px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: var(--yj-radius-inner);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-2);
+  color: var(--yj-text-primary);
+}
+
+.youjula-workbench-root .yj-l1-drawer form {
+  margin-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-l1-drawer input,
+.youjula-workbench-root .yj-l1-drawer textarea.link-description-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--yj-border);
+  border-radius: var(--yj-radius-compact);
+  padding: 7px 10px;
+  background: var(--yj-bg-card);
+  color: var(--yj-text-primary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.youjula-workbench-root .yj-l1-drawer form button {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--yj-radius-compact);
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-l1-drawer form button[type="submit"] {
+  border-color: var(--yj-accent);
+  background: var(--yj-accent);
+  color: var(--yj-btn-dark-text);
+}
+
+.youjula-workbench-root .yj-l1-form-actions {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.youjula-workbench-root .yj-l1-details-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-l1-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-l1-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--yj-space-2);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-l1-status--ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--yj-status-ok);
+}
+
+.youjula-workbench-root .yj-l1-status--warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--yj-status-warn);
+}
+
+.youjula-workbench-root .yj-l1-status--err {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--yj-status-err);
+}
+
+.youjula-workbench-root .yj-l1-source {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-l1-url-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 9px;
+  border-radius: var(--yj-radius-compact);
+  border: 1px solid var(--yj-border-hair);
+  background: var(--yj-bg-subtle);
+}
+
+.theme-dark .youjula-workbench-root .yj-l1-url-row {
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root .yj-l1-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--yj-text-secondary);
+  background: transparent;
+  padding: 0;
+  user-select: all;
+}
+
+.youjula-workbench-root .yj-l1-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  height: 24px;
+  padding: 0 var(--yj-space-2);
+  border-radius: var(--yj-radius-compact);
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  color: var(--yj-text-primary);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-l1-copy-btn:hover:not(:disabled) {
+  border-color: var(--yj-accent);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-l1-meta {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--yj-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Neutralize Obsidian built-in .card padding/layout so workbench cards match design and auto-fit accurately. */
+.youjula-workbench-root .card {
+  padding: 0;
+  margin: 0;
+  display: block;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Smart auto-hide connection handles with ~30px ergonomic grab zone */
+.youjula-workbench-root .react-flow__handle:not(.boundary-port) {
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.youjula-workbench-root .react-flow__handle:not(.boundary-port)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--yj-bg-card);
+  border: 2px solid var(--yj-edge-start, var(--edge-start));
+  pointer-events: none;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.youjula-workbench-root .react-flow__handle.target:not(.boundary-port)::after {
+  border-color: var(--yj-edge-end, var(--edge-end));
+}
+
+.youjula-workbench-root .react-flow__handle.yj-handle-connected:not(.boundary-port),
+.youjula-workbench-root .react-flow__node.selected .react-flow__handle:not(.boundary-port),
+.youjula-workbench-root .react-flow__node:hover .react-flow__handle:not(.boundary-port),
+.youjula-workbench-root .canvas[data-yj-connecting="true"] .react-flow__node:hover .react-flow__handle:not(.boundary-port) {
+  opacity: 1;
+  pointer-events: all;
+  cursor: crosshair;
+}
+
+.youjula-workbench-root .react-flow__handle:not(.boundary-port):hover::after {
+  transform: translate(-50%, -50%) scale(1.38);
+  background: var(--yj-accent);
+  border-color: var(--yj-bg-card);
+}
+
+.youjula-workbench-root .react-flow__node.yj-wire-magnet .card {
+  outline: 2px solid var(--yj-edge-start, var(--edge-start));
+  box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.22);
+}
+
+.youjula-workbench-root .react-flow__nodesselection-rect {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 14px;
+  outline: 1.5px dashed rgba(var(--yj-accent-rgb, 79, 70, 229), 0.48);
+  outline-offset: 12px;
+}
+
+.youjula-workbench-root .react-flow__nodesselection-rect:focus,
+.youjula-workbench-root .react-flow__nodesselection-rect:focus-visible {
+  background: transparent !important;
+  outline: 1.5px dashed rgba(var(--yj-accent-rgb, 79, 70, 229), 0.56);
+  outline-offset: 12px;
+}
+
+.theme-dark .youjula-workbench-root .react-flow__nodesselection-rect {
+  outline-color: rgba(167, 139, 250, 0.56);
+}
+
+/* Floating multi-select action pill tracked above selection bounds via transform. */
+.youjula-workbench-root .youjula-multi-toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: auto;
+  transform: none;
+  z-index: 35;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .youjula-multi-toolbar span {
+  padding: 0 6px;
+  color: var(--yj-text, var(--text));
+  font-weight: 600;
+}
+
+.youjula-workbench-root .youjula-multi-toolbar button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  gap: var(--yj-space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card[data-save-state="unconfirmed"] .node-feedback {
+    opacity: 1;
+    animation: none;
+  }
+  .youjula-workbench-root .node-toolbar button,
+  .youjula-workbench-root .yj-l1-bar button,
+  .youjula-workbench-root .react-flow__handle:not(.boundary-port),
+  .youjula-workbench-root .react-flow__handle:not(.boundary-port)::after {
+    transition: none;
+  }
+}

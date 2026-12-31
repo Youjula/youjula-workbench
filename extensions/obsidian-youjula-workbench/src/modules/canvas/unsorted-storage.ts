@@ -1,0 +1,136 @@
+import { normalizeVaultRelPath } from "../../core/domain.ts";
+import type { AiOutputUnsortedItem } from "./canvas-paste.ts";
+import { normalizeUnsortedOrderKey, sortWithCustomOrder } from "./unsorted-order.ts";
+import type { TimelineEntry } from "../timeline/model.ts";
+
+export type UnsortedViewMode = "compact" | "card" | "grid";
+
+export function normalizeInboxPath(raw: string): string {
+  return (normalizeVaultRelPath(raw) || raw.trim()).toLowerCase();
+}
+
+export function loadInboxPathSet(key: string): Set<string> {
+  try {
+    const raw = globalThis.localStorage?.getItem(key);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    const out = new Set<string>();
+    for (const item of parsed) {
+      if (typeof item === "string") {
+        const norm = normalizeInboxPath(item);
+        if (norm) out.add(norm);
+      }
+    }
+    return out;
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveInboxPathSet(key: string, values: ReadonlySet<string>): void {
+  try {
+    const list = [...values].slice(0, 300);
+    if (list.length === 0) globalThis.localStorage?.removeItem(key);
+    else globalThis.localStorage?.setItem(key, JSON.stringify(list));
+  } catch {}
+}
+
+export function loadInboxOrder(key: string): string[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of parsed) {
+      if (typeof item !== "string") continue;
+      const norm = normalizeUnsortedOrderKey(item);
+      if (norm && !seen.has(norm)) {
+        seen.add(norm);
+        out.push(norm);
+        if (out.length >= 300) break;
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function saveInboxOrder(key: string, order: readonly string[]): void {
+  try {
+    const list = [...order].slice(0, 300);
+    if (list.length === 0) globalThis.localStorage?.removeItem(key);
+    else globalThis.localStorage?.setItem(key, JSON.stringify(list));
+  } catch {}
+}
+
+export function loadInboxViewMode(key: string): UnsortedViewMode {
+  try {
+    const raw = globalThis.localStorage?.getItem(key);
+    if (raw === "compact" || raw === "card" || raw === "grid") return raw;
+  } catch {}
+  return "card";
+}
+
+export function saveInboxViewMode(key: string, mode: UnsortedViewMode): void {
+  try {
+    globalThis.localStorage?.setItem(key, mode);
+  } catch {}
+}
+
+export type UnifiedUnsortedItem =
+  | {
+      itemKind: "entry";
+      id: string;
+      entry: TimelineEntry;
+      pinned: boolean;
+      sortTime: number;
+    }
+  | {
+      itemKind: "ai-output";
+      id: string;
+      item: AiOutputUnsortedItem;
+      pinned: boolean;
+      sortTime: number;
+    };
+
+/**
+ * Merge Vault `待整理` entries and unmounted `AI 产出` / stashed live-frame files
+ * into one unified list: newest-first by default, with manual `customOrder` applied
+ * across the entire list (no hidden pinned lock bucket).
+ */
+export function mergeUnifiedUnsortedItems(
+  entries: readonly TimelineEntry[],
+  aiItems: readonly AiOutputUnsortedItem[],
+  filter: "all" | "note" | "link" | "ai-output",
+  customOrder: readonly string[] = [],
+): UnifiedUnsortedItem[] {
+  const merged: UnifiedUnsortedItem[] = [];
+  if (filter !== "ai-output") {
+    for (const entry of entries) {
+      merged.push({
+        itemKind: "entry",
+        id: entry.id,
+        entry,
+        pinned: Boolean(entry.pinned),
+        sortTime: entry.timestampMs || 0,
+      });
+    }
+  }
+  if (filter === "all" || filter === "ai-output") {
+    for (const item of aiItems) {
+      merged.push({
+        itemKind: "ai-output",
+        id: item.id,
+        item,
+        pinned: false,
+        sortTime: item.mtime || 0,
+      });
+    }
+  }
+  merged.sort((a, b) => b.sortTime - a.sortTime);
+  return sortWithCustomOrder(merged, customOrder);
+}

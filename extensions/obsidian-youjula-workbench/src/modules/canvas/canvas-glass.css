@@ -1,0 +1,74 @@
+/* Scoped styles for Main Canvas A3 Floating Command Island + Frosted Glass Controls */
+
+.youjula-workbench-root {
+  --yj-glass-palette: rgba(244, 245, 247, 0.8);
+  --yj-glass-section: rgba(255, 255, 255, 0.58);
+  --yj-glass-border: rgba(212, 212, 216, 0.82);
+  --yj-glass-menu-border: rgba(212, 212, 216, 0.65);
+  --yj-glass-highlight: rgba(255, 255, 255, 0.78);
+  --yj-shadow-glass-ctrl:
+    0 10px 15px -3px rgba(0, 0, 0, 0.09),
+    0 4px 6px -4px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--yj-glass-highlight);
+  --yj-shadow-glass-menu:
+    0 25px 50px -12px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 var(--yj-glass-highlight);
+  --yj-shadow-glass-palette:
+    0 12px 28px -6px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.theme-dark .youjula-workbench-root {
+  --yj-glass-palette: rgba(28, 30, 36, 0.8);
+  --yj-glass-section: rgba(255, 255, 255, 0.05);
+  --yj-glass-border: rgba(255, 255, 255, 0.12);
+  --yj-glass-menu-border: rgba(255, 255, 255, 0.13);
+  --yj-glass-highlight: rgba(255, 255, 255, 0.08);
+  --yj-shadow-glass-ctrl:
+    0 12px 28px -6px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 var(--yj-glass-highlight);
+  --yj-shadow-glass-menu:
+    0 24px 52px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 var(--yj-glass-highlight);
+  --yj-shadow-glass-palette:
+    0 16px 36px -8px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 var(--yj-glass-highlight);
+}
+
+.youjula-workbench-root .yj-glass {
+  background: var(--yj-glass-control);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--yj-glass-border);
+  box-shadow: var(--yj-shadow-glass-ctrl);
+}
+
+.youjula-workbench-root .yj-glass-menu {
+  background: var(--yj-glass-menu);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--yj-glass-menu-border);
+  box-shadow: var(--yj-shadow-glass-menu);
+}
+
+.youjula-workbench-root .yj-glass-palette {
+  background: var(--yj-glass-palette);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--yj-glass-border);
+  box-shadow: var(--yj-shadow-glass-palette);
+}
+
+/* Silence legacy static bottom watermark & unused settings overlay */
+.youjula-workbench-root .image-import-hint {
+  display: none !important;
+}
+
+/* Multi-select bar upgraded to frosted glass */
+.youjula-workbench-root .youjula-multi-toolbar {
+  background: var(--yj-glass-control);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--yj-glass-border);
+  box-shadow: var(--yj-shadow-glass-ctrl);
+}

@@ -1,0 +1,691 @@
+/* =========================================================
+   03 Command Settings Tab (系统)
+========================================================= */
+.youjula-workbench-root .yj-sys-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root .yj-sys-well {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.youjula-workbench-root .yj-sys-well.yj-set-well {
+  background: var(--yj-bg-card);
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.youjula-workbench-root .yj-set-health {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 10px;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-set-health.is-ok {
+  background: var(--yj-status-done-bg);
+  color: var(--yj-status-done-fg);
+}
+
+.youjula-workbench-root .yj-set-health.is-warn {
+  background: var(--yj-status-warn-bg);
+  color: var(--yj-status-warn-fg);
+}
+
+.youjula-workbench-root .yj-set-health-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-health.is-ok .yj-hero-status {
+  color: var(--yj-status-done-fg);
+}
+
+.youjula-workbench-root .yj-set-health.is-warn .yj-hero-status {
+  color: var(--yj-status-warn-fg);
+}
+
+.youjula-workbench-root .yj-btn-test.yj-set-health-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-set-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--yj-text-muted);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-set-dot.is-ok,
+.youjula-workbench-root .yj-set-dot.is-muted-ok {
+  background: var(--yj-status-ok);
+}
+
+.youjula-workbench-root .yj-set-dot.is-warn {
+  background: var(--yj-status-warn);
+}
+
+.youjula-workbench-root .yj-set-list {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.youjula-workbench-root .yj-set-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 6px;
+  border: none;
+  border-bottom: 1px solid var(--yj-border-subtle);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--yj-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.youjula-workbench-root .yj-set-item:last-child {
+  border-bottom: none;
+}
+
+.youjula-workbench-root .yj-set-item:hover {
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root .yj-set-item:focus-visible {
+  outline: 1.5px solid var(--yj-accent);
+  outline-offset: -1px;
+}
+
+.youjula-workbench-root .yj-set-item-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-item-ico {
+  color: var(--yj-text-secondary);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-set-item-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-item-t {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-set-item-s {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.youjula-workbench-root .yj-set-item-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--yj-text-muted);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-set-sub {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.youjula-workbench-root .yj-set-sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-set-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yj-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.youjula-workbench-root .yj-set-back:hover {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-set-back:focus-visible {
+  outline: 1.5px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+.youjula-workbench-root .yj-set-sub-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-set-subform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.youjula-workbench-root .yj-set-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-combo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--yj-border-subtle);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.youjula-workbench-root .yj-set-icon-btn:hover:not(:disabled) {
+  background: var(--yj-bg-hover);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-set-icon-btn:focus-visible {
+  outline: 1.5px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+.youjula-workbench-root .yj-set-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-set-toggle-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-set-inline-probe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--yj-border-subtle);
+}
+
+.youjula-workbench-root .yj-set-inline-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--yj-status-done-fg);
+}
+
+.youjula-workbench-root .yj-set-foot {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-top: 1px solid var(--yj-border-subtle);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.youjula-workbench-root .tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.youjula-workbench-root .yj-hero-status {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.youjula-workbench-root .yj-hero-status.warn {
+  color: var(--yj-status-warn-fg);
+}
+
+.youjula-workbench-root .yj-btn-test {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: none;
+  background: var(--yj-btn-dark);
+  color: var(--yj-btn-dark-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root button.yj-btn-test:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-btn-test:hover:not(:disabled) {
+  background: var(--yj-btn-dark-hover);
+}
+
+.youjula-workbench-root .yj-seg-control {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--yj-bg-subtle);
+  border: 1px solid var(--yj-border-hair);
+  gap: 2px;
+}
+
+.youjula-workbench-root .yj-seg-btn {
+  height: 27px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yj-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root button.yj-seg-btn.active,
+.youjula-workbench-root button.yj-seg-btn.active:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-seg-btn.active,
+.theme-dark .youjula-workbench-root button.yj-seg-btn.active:hover:not(:disabled) {
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
+.youjula-workbench-root .yj-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.youjula-workbench-root .yj-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-field-hint {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-field-hint.yj-field-warn {
+  color: var(--yj-status-warn-fg);
+}
+
+.youjula-workbench-root .yj-select-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.youjula-workbench-root .yj-select-chev {
+  position: absolute;
+  right: 9px;
+  color: var(--yj-text-muted);
+  pointer-events: none;
+}
+
+.youjula-workbench-root .yj-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.youjula-workbench-root input.yj-input,
+.youjula-workbench-root select.yj-select {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--yj-border-subtle);
+  background-color: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.youjula-workbench-root select.yj-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root input.yj-input.has-eye {
+  padding-right: 34px;
+}
+
+.youjula-workbench-root input.yj-input:focus-visible,
+.youjula-workbench-root select.yj-select:focus-visible {
+  background-color: var(--yj-bg-card);
+  border-color: var(--yj-accent);
+  outline: 1.5px solid var(--yj-accent-border);
+  outline-offset: 0;
+}
+
+.youjula-workbench-root select.yj-select option {
+  background-color: var(--yj-bg-card);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-eye-btn {
+  position: absolute;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--yj-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.youjula-workbench-root .yj-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  background: var(--yj-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.youjula-workbench-root .yj-switch.on {
+  background: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: transform 0.16s ease;
+}
+
+.youjula-workbench-root .yj-btn-test:focus-visible,
+.youjula-workbench-root .yj-seg-btn:focus-visible,
+.youjula-workbench-root .yj-eye-btn:focus-visible,
+.youjula-workbench-root .yj-switch:focus-visible {
+  outline: 1.5px solid var(--yj-accent);
+  outline-offset: 1px;
+}
+
+.youjula-workbench-root .yj-switch.on::after {
+  transform: translateX(16px);
+}
+
+.youjula-workbench-root .yj-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--yj-bg-subtle);
+  border: 1px solid var(--yj-border-hair);
+  color: var(--yj-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-decision-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.youjula-workbench-root .yj-decision-status > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.youjula-workbench-root .yj-decision-status.is-pending {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-decision-status.is-ok {
+  background: var(--yj-status-done-bg);
+  color: var(--yj-status-done-fg);
+}
+
+.youjula-workbench-root .yj-decision-status.is-err {
+  background: var(--yj-status-danger-bg);
+  color: var(--yj-status-danger-fg);
+}
+
+.youjula-workbench-root .yj-path-box {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  background: var(--yj-bg-subtle);
+  padding: 7px 10px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+/* Citation Card Top Accent & Pulse Highlight */
+@keyframes yjNodePulse {
+  0% {
+    outline: 2px solid hsla(var(--yj-hue), 85%, 60%, 0.72);
+    outline-offset: 1px;
+  }
+  50% {
+    outline: 3px solid hsla(var(--yj-hue), 85%, 60%, 0.45);
+    outline-offset: 6px;
+    box-shadow: 0 6px 18px -4px hsla(var(--yj-hue), 85%, 60%, 0.28);
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+  }
+}
+
+/* Preserve float corner clipping inside inner containers without clipping external resize handles */
+.youjula-workbench-root .console.yj-cmd-console.float > .yj-cmd-header {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console.float > :not(header):not(.resize):not(.dock-resize) {
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  overflow: hidden;
+}
+
+/* 8-direction resize handles (float) & purple guide dock resize (left/right) */
+.youjula-workbench-root .console.yj-cmd-console .resize {
+  position: absolute;
+  z-index: var(--yj-z-drawer, 60);
+  touch-action: none;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.n,
+.youjula-workbench-root .console.yj-cmd-console .resize.s {
+  left: 14px;
+  right: 14px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.n {
+  top: -3px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.s {
+  bottom: -3px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.e,
+.youjula-workbench-root .console.yj-cmd-console .resize.w {
+  top: 14px;
+  bottom: 14px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.e {
+  right: -3px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.w {
+  left: -3px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.ne,
+.youjula-workbench-root .console.yj-cmd-console .resize.se,
+.youjula-workbench-root .console.yj-cmd-console .resize.sw,
+.youjula-workbench-root .console.yj-cmd-console .resize.nw {
+  width: 16px;
+  height: 16px;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.ne {
+  right: -3px;
+  top: -3px;
+  cursor: nesw-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.se {
+  right: -3px;
+  bottom: -3px;
+  cursor: nwse-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.sw {
+  left: -3px;
+  bottom: -3px;
+  cursor: nesw-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .resize.nw {
+  left: -3px;
+  top: -3px;
+  cursor: nwse-resize;
+}
+
+.youjula-workbench-root .console.yj-cmd-console .dock-resize:hover {
+  background: rgba(99, 102, 241, 0.35);
+}
+
+.youjula-workbench-root .react-flow__node.yj-node-pulse .card {
+  border-color: var(--yj-accent);
+  animation: yjNodePulse 1.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .yj-switch::after,
+  .youjula-workbench-root .yj-set-item,
+  .youjula-workbench-root .yj-set-back,
+  .youjula-workbench-root .yj-set-icon-btn,
+  .youjula-workbench-root .yj-combo-chev svg,
+  .youjula-workbench-root input.yj-input,
+  .youjula-workbench-root select.yj-select,
+  .youjula-workbench-root .react-flow__node.yj-node-pulse .card {
+    transition: none;
+    animation: none;
+  }
+}

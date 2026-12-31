@@ -1,0 +1,552 @@
+/* =========================================================
+   Batch 3D: Multi-Thread Bar, Markdown Body, Model Presets
+========================================================= */
+.youjula-workbench-root .yj-thread-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  min-height: 36px;
+  padding: 5px var(--yj-space-3);
+  border-bottom: 1px solid var(--yj-rule-soft);
+  background: var(--yj-bg-card);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-thread-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+  min-width: 0;
+  max-width: calc(100% - 88px);
+  height: 25px;
+  padding: 0 var(--yj-space-2);
+  border-radius: 7px;
+  border: 0;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-thread-trigger:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-thread-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.youjula-workbench-root .yj-thread-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-thread-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--yj-bg-card);
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.youjula-workbench-root .yj-thread-rename-input {
+  flex: 1;
+  min-width: 0;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--yj-accent);
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.youjula-workbench-root .yj-thread-rename-input:focus-visible {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+}
+
+.youjula-workbench-root .yj-thread-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-thread-menu {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(100% + 4px);
+  z-index: 50;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--yj-bg-card);
+  border: 1px solid var(--yj-border);
+  border-radius: 11px;
+  box-shadow: var(--yj-shadow-panel);
+  padding: var(--yj-space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-1);
+}
+
+.youjula-workbench-root .yj-thread-item {
+  width: 100%;
+  padding: 6px var(--yj-space-2);
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--yj-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  text-align: left;
+}
+
+.youjula-workbench-root .yj-thread-item:hover {
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root .yj-thread-item.active {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-thread-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-1);
+}
+
+.youjula-workbench-root .yj-thread-item-title {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-thread-item-meta {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-interrupted-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yj-status-warn-bg);
+  color: var(--yj-status-warn-fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-streaming-body {
+  padding: 10px var(--yj-space-3) var(--yj-space-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-cn-md {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.youjula-workbench-root .yj-cn-md > :first-child {
+  margin-top: 0;
+}
+
+.youjula-workbench-root .yj-cn-md > :last-child {
+  margin-bottom: 0;
+}
+
+.youjula-workbench-root .yj-cn-md p {
+  margin: 0 0 6px;
+}
+
+.youjula-workbench-root .yj-cn-md h1,
+.youjula-workbench-root .yj-cn-md h2,
+.youjula-workbench-root .yj-cn-md h3,
+.youjula-workbench-root .yj-cn-md h4 {
+  margin: 8px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-cn-md ul,
+.youjula-workbench-root .yj-cn-md ol {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+}
+
+.youjula-workbench-root .yj-cn-md ul.yj-md-task-list {
+  list-style: none;
+  padding-left: 2px;
+}
+
+.youjula-workbench-root .yj-cn-md li.yj-md-task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.youjula-workbench-root .yj-cn-md li.yj-md-task-item > input[type="checkbox"] {
+  margin: 3px 0 0;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-cn-md li + li {
+  margin-top: 2px;
+}
+
+.youjula-workbench-root .yj-cn-md blockquote {
+  margin: 6px 0;
+  padding: 4px 9px;
+  border-left: 2.5px solid var(--yj-accent-border);
+  background: var(--yj-bg-subtle);
+  border-radius: 0 6px 6px 0;
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-cn-md code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--yj-bg-subtle);
+  font-family: var(--yj-font-mono);
+  font-size: 11.5px;
+}
+
+.youjula-workbench-root .yj-cn-md pre {
+  margin: 6px 0;
+  padding: var(--yj-space-2) 10px;
+  border-radius: 7px;
+  background: var(--yj-bg-subtle);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.youjula-workbench-root .yj-cn-md pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.youjula-workbench-root .yj-cn-md a {
+  color: var(--yj-accent);
+  text-decoration: underline;
+}
+
+.youjula-workbench-root .yj-btn-split {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-btn-split:hover {
+  background: color-mix(in srgb, var(--yj-accent) 16%, transparent);
+}
+
+.youjula-workbench-root .yj-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.youjula-workbench-root .yj-preset-chip {
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root button.yj-preset-chip:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-preset-chip:hover:not(:disabled) {
+  color: var(--yj-text);
+  background: var(--yj-bg-hover);
+}
+
+.youjula-workbench-root button.yj-preset-chip.active,
+.youjula-workbench-root button.yj-preset-chip.active:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-preset-chip.active,
+.theme-dark .youjula-workbench-root button.yj-preset-chip.active:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-combo-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.youjula-workbench-root .yj-combo-chev svg {
+  transition: transform 140ms ease;
+}
+
+.youjula-workbench-root .yj-combo-chev.is-open svg {
+  transform: rotate(180deg);
+}
+
+.youjula-workbench-root .yj-combo-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  box-shadow: var(--yj-shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.youjula-workbench-root button.yj-combo-opt {
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yj-text);
+  font-size: 12px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root button.yj-combo-opt.is-active,
+.youjula-workbench-root button.yj-combo-opt:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-combo-opt.is-active,
+.theme-dark .youjula-workbench-root button.yj-combo-opt:hover:not(:disabled) {
+  background: var(--yj-bg-subtle);
+}
+
+.youjula-workbench-root button.yj-combo-opt.is-selected,
+.youjula-workbench-root button.yj-combo-opt.is-selected.is-active,
+.theme-dark .youjula-workbench-root button.yj-combo-opt.is-selected,
+.theme-dark .youjula-workbench-root button.yj-combo-opt.is-selected.is-active {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root button.yj-combo-opt:focus-visible,
+.youjula-workbench-root button.yj-combo-fetch-btn:focus-visible {
+  outline: 1.5px solid var(--yj-accent);
+  outline-offset: -1px;
+}
+
+.youjula-workbench-root .yj-combo-opt-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-combo-check {
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-combo-empty {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root button.yj-combo-fetch-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root button.yj-combo-fetch-btn:hover:not(:disabled),
+.theme-dark .youjula-workbench-root button.yj-combo-fetch-btn:hover:not(:disabled) {
+  background: var(--yj-bg-hover);
+}
+
+.youjula-workbench-root .yj-model-status {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-btn-refresh-models {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+@keyframes yjSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.youjula-workbench-root .yj-spin {
+  animation: yjSpin 0.9s linear infinite;
+}
+
+/* Step 4: Clean conversational chat cards, drag-to-canvas, zero-switch scope, @ mention */
+.youjula-workbench-root .yj-cn-prose-body {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--yj-text);
+  padding: 2px 2px 4px;
+  user-select: text;
+}
+
+.youjula-workbench-root .yj-cn-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--yj-text-faint);
+  cursor: grab;
+  margin-right: 1px;
+}
+
+.youjula-workbench-root .yj-cn-ai-card[draggable="true"]:active .yj-cn-drag-handle {
+  cursor: grabbing;
+}
+
+.youjula-workbench-root .yj-cn-foot-actions .yj-btn-xs.active {
+  background: var(--yj-accent-soft);
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-scope-pill.selected {
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-scope-pill.board {
+  color: var(--yj-text-muted);
+  font-weight: 500;
+}
+
+.youjula-workbench-root .yj-scope-clear-btn {
+  height: 20px;
+  padding: 0 var(--yj-space-2);
+  border-radius: 999px;
+  border: 0;
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-scope-clear-btn:hover {
+  color: var(--yj-text);
+  background: var(--yj-bg-hover);
+}
+
+.youjula-workbench-root .yj-img-count-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 var(--yj-space-2);
+  border-radius: 999px;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-mention-popover {
+  padding: var(--yj-space-1);
+}
+
+.youjula-workbench-root .yj-mention-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  padding: 6px var(--yj-space-2);
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--yj-text);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-mention-row:hover,
+.youjula-workbench-root .yj-mention-row.active {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-mention-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.youjula-workbench-root .yj-cn-proposal-apply.is-placed {
+  background: var(--yj-status-done-bg);
+  color: var(--yj-status-done-fg);
+  border-color: color-mix(in srgb, var(--yj-status-done-fg) 26%, transparent);
+}
+
+.youjula-workbench-root .yj-cn-proposal-apply.is-placed:hover {
+  border-color: var(--yj-status-done-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .yj-spin {
+    transition: none;
+    animation: none;
+  }
+}

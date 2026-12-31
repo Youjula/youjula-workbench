@@ -1,0 +1,562 @@
+/* =====================================================================
+   A3 TOP-CENTER UNIFIED FROSTED COMMAND ISLAND
+===================================================================== */
+.youjula-workbench-root .yj-a3-island {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translate3d(-50%, 0, 0);
+  height: 40px;
+  max-width: calc(100% - 28px);
+  padding: 0 6px 0 8px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 48;
+  color: var(--yj-text);
+  transition: left 160ms ease, max-width 160ms ease;
+}
+
+.youjula-workbench-root .canvas-region.yj-compact .yj-a3-island {
+  left: calc(50% - 44px);
+  max-width: calc(100% - 116px);
+}
+
+.youjula-workbench-root .canvas-region.yj-narrow .yj-a3-island {
+  left: 12px;
+  transform: none;
+  max-width: calc(100% - 116px);
+}
+
+.youjula-workbench-root .canvas-region[data-unsorted-open="true"] .yj-a3-island,
+.youjula-workbench-root .canvas-region.yj-compact[data-unsorted-open="true"] .yj-a3-island {
+  left: calc((100% - var(--yj-unsorted-rail-w, 368px)) / 2);
+  max-width: calc(100% - var(--yj-unsorted-rail-w, 368px) - 24px);
+}
+
+.youjula-workbench-root .canvas-region.yj-narrow[data-unsorted-open="true"] .yj-a3-island {
+  left: 12px;
+  transform: none;
+  max-width: calc(100% - var(--yj-unsorted-rail-w, 300px) - 24px);
+}
+
+.youjula-workbench-root .yj-island-div {
+  width: 1px;
+  height: 18px;
+  background: var(--yj-border);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-a3-board-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-text);
+  max-width: 210px;
+}
+
+.youjula-workbench-root .yj-a3-board-btn:hover {
+  background: var(--yj-glass-section);
+}
+
+.youjula-workbench-root .yj-board-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--yj-accent);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-a3-board-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youjula-workbench-root .yj-island-btn,
+.youjula-workbench-root .yj-hud-trigger {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-text-secondary);
+  white-space: nowrap;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.youjula-workbench-root .yj-hud-icon {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+.youjula-workbench-root .yj-a3-island .settings-trigger {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--yj-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.youjula-workbench-root .yj-a3-island .settings-trigger svg {
+  width: 15px;
+  height: 15px;
+}
+
+.youjula-workbench-root .yj-island-btn:hover,
+.youjula-workbench-root .yj-hud-trigger:hover,
+.youjula-workbench-root .yj-a3-island .settings-trigger:hover {
+  background: var(--yj-glass-section);
+  color: var(--yj-text);
+  box-shadow: none;
+}
+
+.youjula-workbench-root .yj-a3-island .settings-trigger.open {
+  background: var(--yj-accent-soft, rgba(79, 70, 229, 0.12));
+  color: var(--yj-accent, #4f46e5);
+  box-shadow: none;
+}
+
+/* Inverted high-contrast active state preserved from shell.css & canvas-settings.css */
+.youjula-workbench-root .yj-hud-trigger.open {
+  background: var(--yj-text) !important;
+  color: var(--yj-bg-canvas) !important;
+  border-color: var(--yj-text) !important;
+}
+
+.youjula-workbench-root .yj-unsorted-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.youjula-workbench-root .yj-hud-trigger.open .yj-unsorted-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--yj-bg-canvas);
+}
+
+@keyframes yjBadgeBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+.youjula-workbench-root .yj-unsorted-badge.bump {
+  animation: yjBadgeBump 300ms ease;
+}
+
+.youjula-workbench-root .yj-ai-island-btn {
+  color: var(--yj-accent);
+}
+
+/* Fixed U1 Top-Right HUD (`新回执` Hot Pill + Cold `待整理` Capsule) */
+.youjula-workbench-root .yj-top-right-hud {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: var(--yj-z-hud, 48);
+}
+
+.youjula-workbench-root .yj-hot-receipt-pill {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-accent);
+  border-color: var(--yj-accent-border);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.youjula-workbench-root .yj-hot-receipt-pill:hover {
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .yj-hot-receipt-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--yj-accent);
+  color: var(--yj-on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+}
+
+.youjula-workbench-root .yj-unsorted-trigger-fixed {
+  position: relative;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yj-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.youjula-workbench-root .yj-unsorted-trigger-fixed:hover {
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-unsorted-trigger-fixed[data-drop-ready="true"] {
+  border-style: dashed;
+  border-color: var(--yj-accent-border);
+  color: var(--yj-accent);
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .yj-unsorted-trigger-fixed[data-drop-blocked="true"] {
+  border-style: dashed;
+  border-color: var(--yj-status-warn, #b45309) !important;
+  color: var(--yj-status-warn-fg, #9a6700) !important;
+  background: var(--yj-status-warn-bg, #fefce8) !important;
+}
+
+/* Drop-receive highlight when dragging a canvas card onto 待整理 pill or tray */
+.youjula-workbench-root .yj-drop-receive {
+  outline: 2px solid var(--yj-accent);
+  outline-offset: 2px;
+  box-shadow: var(--yj-shadow-glass-menu) !important;
+}
+
+/* =====================================================================
+   POPOVERS ANCHORED UNDER TOP ISLAND
+===================================================================== */
+.youjula-workbench-root .yj-pop-board {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: min(356px, calc(100vw - 24px));
+  height: auto;
+  min-height: 0;
+  max-height: min(520px, calc(100vh - 104px));
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: var(--yj-z-popover, 120);
+}
+
+.youjula-workbench-root .yj-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-pop-create-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-pop-create-btn:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .yj-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: min(320px, calc(100vh - 220px));
+  overflow-y: auto;
+}
+
+.youjula-workbench-root .yj-board-opt {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--yj-text-secondary);
+  text-align: left;
+}
+
+.youjula-workbench-root .yj-board-opt:hover {
+  background: var(--yj-glass-section);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-board-opt.active {
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+  font-weight: 600;
+}
+
+.youjula-workbench-root .yj-pop-sep {
+  height: 1px;
+  background: var(--yj-border);
+  opacity: 0.65;
+  margin: 2px 0;
+}
+
+/* Override original .view-menu & .settings-panel positions under top island */
+.youjula-workbench-root .yj-a3-island .view-menu {
+  left: auto;
+  right: 36px;
+  top: 48px;
+  margin-top: 0;
+  height: auto;
+  min-height: 0;
+  max-height: min(560px, calc(100vh - 96px));
+  overflow-y: auto;
+  gap: 8px;
+  padding: 12px;
+  width: 268px;
+  z-index: var(--yj-z-popover, 120);
+  background: var(--yj-glass-menu);
+  border-color: var(--yj-glass-menu-border);
+  box-shadow: var(--yj-shadow-glass-menu);
+}
+
+.youjula-workbench-root .yj-a3-island .view-section {
+  background: var(--yj-glass-section);
+  padding: 9px 11px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-a3-island .view-section p {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.youjula-workbench-root .yj-a3-island .view-layers {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.youjula-workbench-root .yj-layers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+
+.youjula-workbench-root .yj-layers-show-all {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yj-accent);
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-layers-show-all:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.youjula-workbench-root .yj-layers-show-all:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .yj-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 9px;
+  background: var(--yj-glass-section);
+  border: 1px solid var(--yj-border-subtle);
+  color: var(--yj-text);
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.youjula-workbench-root .yj-layer-row.hidden {
+  background: transparent;
+  border-color: transparent;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-layer-row.empty {
+  opacity: 0.65;
+}
+
+.youjula-workbench-root .yj-layer-toggle {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-layer-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.youjula-workbench-root .yj-layer-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(113, 113, 122, 0.14);
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-layer-solo {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yj-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-layer-solo:hover {
+  background: var(--yj-bg-hover);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-layer-solo.active {
+  background: var(--yj-accent);
+  color: var(--yj-on-accent);
+}
+
+.youjula-workbench-root .yj-a3-island .settings-panel {
+  left: auto;
+  right: 0;
+  top: 48px;
+  bottom: auto;
+  height: auto;
+  min-height: 0;
+  max-height: min(520px, calc(100vh - 104px));
+  overflow-y: auto;
+  z-index: var(--yj-z-popover, 120);
+  background: var(--yj-bg-card);
+  background: linear-gradient(var(--yj-glass-menu), var(--yj-glass-menu)), var(--yj-bg-card);
+  border: 1px solid var(--yj-glass-menu-border);
+  box-shadow: var(--yj-shadow-glass-menu);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-a3-island .settings-toggles button {
+  background: var(--yj-glass-section);
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-a3-island .settings-segment {
+  background: rgba(127, 127, 138, 0.12);
+}
+
+.youjula-workbench-root .yj-a3-island .settings-segment button[aria-pressed="true"] {
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-settings-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.youjula-workbench-root .yj-settings-actions button {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--yj-glass-section);
+  border: 1px solid var(--yj-border);
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-settings-actions button:hover {
+  color: var(--yj-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .yj-a3-island,
+  .youjula-workbench-root .yj-island-btn,
+  .youjula-workbench-root .yj-hud-trigger,
+  .youjula-workbench-root .yj-unsorted-badge.bump,
+  .youjula-workbench-root .yj-unsorted-trigger-fixed,
+  .youjula-workbench-root .yj-layer-row {
+    transition: none;
+    animation: none;
+  }
+}
+
+.youjula-workbench-root:lang(en) .frame-drop-target .card.frame::after {
+  content: "Release to add to group";
+}
+.youjula-workbench-root:lang(en) .frame-drop-leaving .card.frame::after {
+  content: "Release to remove from group";
+}
+.youjula-workbench-root:lang(en) .yj-col-count::after {
+  content: " items";
+}
+.youjula-workbench-root .yj-language-row .settings-segment { margin-top: 8px; }
+.youjula-workbench-root .yj-language-row button { white-space: nowrap; }

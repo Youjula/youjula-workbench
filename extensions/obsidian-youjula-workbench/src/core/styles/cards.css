@@ -1,0 +1,796 @@
+.youjula-workbench-root .canvas-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.youjula-workbench-root .canvas {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.youjula-workbench-root .react-flow__node {
+  border: 0;
+  background: transparent;
+}
+.youjula-workbench-root .card {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--yj-radius-card, 16px);
+  background: var(--yj-bg-card, var(--card));
+  box-shadow: var(
+    --yj-shadow-ambient,
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -6px rgba(15, 23, 42, 0.06)
+  );
+  border: 1px solid var(--yj-border-hair, rgba(15, 23, 42, 0.06));
+  position: relative;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))):hover {
+  border-color: var(--yj-border, #d4d4d8);
+  box-shadow: var(
+    --yj-shadow-hover,
+    0 4px 12px rgba(15, 23, 42, 0.06),
+    0 14px 32px -8px rgba(15, 23, 42, 0.1)
+  );
+}
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card:hover,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card.selected,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card.image .image-reader img,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card.video > .media-reader .yj-video-frame {
+  box-shadow: none;
+}
+.youjula-workbench-root .card:where(.note, .checklist) :where(.note-body, .yj-note-scroll-area, .yj-checklist-rows) {
+  transition: opacity 180ms ease;
+}
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card:where(.note, .checklist):not(.selected):not(:hover):not(:focus-within) :where(.note-body, .yj-note-scroll-area, .yj-checklist-rows) {
+  opacity: 0.32;
+}
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card.note:not(.selected):not(:hover):not(:focus-within) > header[data-default-title="true"] ~ .note-body,
+.youjula-workbench-root .canvas-region[data-yj-zoom-tier="far"] .card.note:not(.selected):not(:hover):not(:focus-within) > header[data-default-title="true"] ~ .yj-note-editor-wrap .yj-note-scroll-area {
+  opacity: 0.68;
+}
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card:where(.note, .checklist) :where(.note-body, .yj-note-scroll-area, .yj-checklist-rows) {
+    transition: none;
+  }
+}
+.youjula-workbench-root .card.frame {
+  background: rgba(99, 102, 241, 0.035);
+  border: 1px dashed #a5a4c8;
+  box-shadow: none;
+}
+.youjula-workbench-root .card.frame .frame-header {
+  cursor: grab;
+  gap: var(--yj-space-3);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--yj-text);
+  background: color-mix(in srgb, var(--yj-bg-subtle) 86%, transparent);
+  border-bottom: 0;
+  border-radius: var(--yj-radius-card) var(--yj-radius-card) 0 0;
+}
+.youjula-workbench-root .frame-header input,
+.youjula-workbench-root .frame-header .frame-title {
+  min-width: 0;
+  width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.youjula-workbench-root .copy-preview {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 1001;
+}
+.youjula-workbench-root .copy-preview .card {
+  border: 2px dashed var(--yj-edge-start);
+}
+.youjula-workbench-root .copy-preview-label {
+  position: absolute;
+  top: -25px;
+  right: var(--yj-space-2);
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--yj-accent) 10%, var(--yj-bg-card));
+  color: var(--yj-accent-strong);
+  font-size: 11px;
+}
+.youjula-workbench-root .frame-drop-target .card.frame {
+  border: 2px solid var(--yj-edge-start);
+  background: var(--yj-accent-soft);
+}
+.youjula-workbench-root .frame-drop-target .card.frame::after,
+.youjula-workbench-root .frame-drop-leaving .card.frame::after {
+  content: "松手加入 · 卡片中心进入标题栏下方";
+  position: absolute;
+  top: 50px;
+  left: var(--yj-space-3);
+  color: var(--yj-accent-strong);
+  font-size: 11px;
+  pointer-events: none;
+}
+.youjula-workbench-root .frame-drop-leaving .card.frame::after {
+  content: "松手移出分组";
+}
+.youjula-workbench-root .drag-feedback {
+  position: absolute;
+  top: 80px;
+  left: var(--yj-space-6);
+  z-index: 20;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--yj-accent) 10%, var(--yj-bg-card));
+  color: var(--yj-accent-strong);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.youjula-workbench-root .frame-header > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--yj-text-muted);
+}
+.youjula-workbench-root .card.image {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--yj-radius-media, 10px);
+}
+.youjula-workbench-root .image-reader {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.youjula-workbench-root .image-reader.is-fallback {
+  background: var(--yj-bg-card, var(--card));
+  border: 1px solid var(--yj-border-hair, rgba(15, 23, 42, 0.08));
+  border-radius: var(--yj-radius-media, 10px);
+  box-shadow: var(--yj-shadow-ambient);
+  overflow: hidden;
+}
+.youjula-workbench-root .image-reader img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: var(--yj-radius-media, 10px);
+  border: 1px solid var(--yj-border-hair, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 10px 24px -10px rgba(15, 23, 42, 0.14);
+  user-select: none;
+}
+.youjula-workbench-root .image-message {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yj-space-2);
+  padding: var(--yj-space-3);
+  font-size: 12px;
+  color: var(--yj-text-secondary);
+  text-align: center;
+  overflow: auto;
+}
+.youjula-workbench-root .image-fallback-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+}
+.youjula-workbench-root .image-fallback-actions button {
+  padding: 5px 10px;
+  border-radius: var(--yj-radius-control, 8px);
+  border: 1px solid var(--yj-border);
+  background: var(--yj-bg-card);
+  color: var(--yj-text-secondary);
+  font-size: 11px;
+}
+.youjula-workbench-root .image-download {
+  font-size: 11px;
+  color: var(--yj-text-secondary);
+  transition: color 140ms ease;
+}
+.youjula-workbench-root .image-import-hint {
+  position: absolute;
+  bottom: var(--yj-space-3);
+  left: var(--yj-space-5);
+  z-index: 4;
+  pointer-events: none;
+  font-size: 11px;
+  color: var(--yj-text-muted);
+}
+.youjula-workbench-root .link-content {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  border-radius: calc(var(--yj-radius-card) - 1px);
+  background: var(--yj-bg-card);
+}
+.youjula-workbench-root .link-scroll {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.youjula-workbench-root .link-natural {
+  width: 100%;
+}
+.youjula-workbench-root .link-copy {
+  padding: var(--yj-space-4) 18px var(--yj-space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yj-space-2);
+}
+.youjula-workbench-root .link-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--yj-space-1);
+  background: var(--yj-bg-subtle);
+}
+.youjula-workbench-root .link-gallery:empty {
+  display: none;
+}
+.youjula-workbench-root .link-gallery.single {
+  grid-template-columns: 1fr;
+}
+.youjula-workbench-root .link-gallery img {
+  display: block;
+  width: 100%;
+  height: 164px;
+  max-height: 164px;
+  object-fit: contain;
+  user-select: none;
+}
+.youjula-workbench-root .link-gallery.single img {
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+.youjula-workbench-root .link-gallery small {
+  padding: var(--yj-space-4);
+  color: var(--yj-text-muted);
+}
+.youjula-workbench-root .link-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  transition: color 140ms ease;
+}
+.youjula-workbench-root .card:hover .link-source,
+.youjula-workbench-root .card:focus-within .link-source,
+.youjula-workbench-root .react-flow__node.selected .card .link-source {
+  color: var(--yj-text-secondary);
+}
+.youjula-workbench-root .link-source svg {
+  flex-shrink: 0;
+}
+.youjula-workbench-root .link-author {
+  color: var(--yj-text-muted, var(--muted));
+  font-size: 11px;
+}
+.youjula-workbench-root .link-copy strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+.youjula-workbench-root .link-description p {
+  margin: 0;
+  color: var(--yj-text-muted, #71717a);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.youjula-workbench-root .link-description p.expanded {
+  display: block;
+  overflow: visible;
+}
+.youjula-workbench-root .link-description-toggle {
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  padding: var(--yj-space-1) 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.youjula-workbench-root .link-status {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--yj-text-muted, var(--muted));
+  white-space: normal;
+}
+.youjula-workbench-root .link-status.failed,
+.youjula-workbench-root .link-tool-error {
+  color: var(--yj-status-warn-fg, #9a6700);
+}
+.youjula-workbench-root .link-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--yj-space-3) 18px var(--yj-space-4);
+  background: var(--yj-bg-card);
+}
+.youjula-workbench-root .link-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--yj-space-2) var(--yj-space-3);
+  border-radius: var(--yj-radius-compact);
+  background: var(--yj-btn-dark);
+  color: var(--yj-btn-dark-text);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color 140ms ease;
+}
+.youjula-workbench-root .link-footer a:hover {
+  background: var(--yj-btn-dark-hover, #3f3f46);
+}
+.youjula-workbench-root .link-footer a:focus-visible {
+  outline: 2px solid var(--yj-accent, var(--accent));
+  outline-offset: 3px;
+}
+.youjula-workbench-root .link-tools {
+  overscroll-behavior: contain;
+}
+.youjula-workbench-root .link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--yj-space-1);
+  align-items: center;
+}
+.youjula-workbench-root .link-actions button,
+.youjula-workbench-root .link-fit {
+  gap: var(--yj-space-1);
+  padding: 7px;
+  border-radius: var(--yj-radius-pill);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.youjula-workbench-root .link-actions button svg,
+.youjula-workbench-root .link-fit svg {
+  width: 14px;
+  height: 14px;
+}
+.youjula-workbench-root .link-tools form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--yj-space-2);
+}
+.youjula-workbench-root .link-tools input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--yj-border);
+  border-radius: 6px;
+  padding: var(--yj-space-2);
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+}
+.youjula-workbench-root .link-tools small {
+  color: var(--muted);
+  display: block;
+  line-height: 1.6;
+}
+.youjula-workbench-root .link-details {
+  margin-top: 6px;
+  border-top: 1px solid var(--yj-border-subtle, #e4e4e7);
+  padding-top: 7px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.youjula-workbench-root .link-details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.youjula-workbench-root .link-details p {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.youjula-workbench-root .link-tool-error {
+  margin: 6px;
+  overflow-wrap: anywhere;
+}
+.youjula-workbench-root .card.selected {
+  outline: var(--yj-selected-width) solid var(--yj-selected-ring);
+  outline-offset: 0;
+  box-shadow:
+    var(--yj-selected-halo),
+    var(--yj-shadow-ambient, var(--card-shadow));
+}
+.youjula-workbench-root .card.image.selected,
+.youjula-workbench-root .card.video.selected {
+  box-shadow: var(--yj-selected-halo);
+}
+.youjula-workbench-root .card header {
+  height: 48px;
+  padding: 2px var(--yj-space-4) 0;
+  border-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.1px;
+  color: var(--yj-text-secondary);
+}
+.youjula-workbench-root .card header span {
+  display: flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+}
+.youjula-workbench-root .card :where(header small, .yj-card-kind-tag) {
+  display: none;
+}
+.youjula-workbench-root .card header .yj-card-title-wrap,
+.youjula-workbench-root .yj-card-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.youjula-workbench-root .yj-card-title-wrap > svg {
+  flex-shrink: 0;
+}
+.youjula-workbench-root .card header span.yj-card-title-text,
+.youjula-workbench-root .yj-card-title-text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.youjula-workbench-root .yj-cast-title-wrap {
+  margin: var(--yj-space-3) 0;
+}
+.youjula-workbench-root .yj-cast-title-wrap h2.yj-card-title-text {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.youjula-workbench-root .yj-card-title-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--yj-accent);
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  font: inherit;
+}
+.youjula-workbench-root .yj-card-title-input[aria-invalid="true"] {
+  border-color: var(--yj-err, #dc2626);
+}
+.youjula-workbench-root .yj-card-title-error {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--yj-err, #dc2626);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.youjula-workbench-root .yj-cast-title-wrap .yj-card-title-input {
+  font:
+    900 24px/1.15 "Playfair Display",
+    serif;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(167, 139, 250, 0.72);
+}
+.youjula-workbench-root .yj-card-title-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--yj-text-muted, #71717a);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.youjula-workbench-root :where(.card header, .cast-caption) .yj-card-title-btn {
+  opacity: 0;
+}
+.youjula-workbench-root .card header:hover .yj-card-title-btn,
+.youjula-workbench-root .card header:focus-within .yj-card-title-btn,
+.youjula-workbench-root .cast-caption:hover .yj-card-title-btn,
+.youjula-workbench-root .cast-caption:focus-within .yj-card-title-btn,
+.youjula-workbench-root .yj-card-title-btn:focus-visible {
+  opacity: 1;
+}
+.youjula-workbench-root .yj-card-title-btn:hover {
+  background: var(--yj-accent-soft, rgba(99, 102, 241, 0.12));
+  color: var(--yj-accent, #4f46e5);
+}
+.youjula-workbench-root .yj-cast-title-wrap .yj-card-title-btn {
+  color: rgba(255, 255, 255, 0.7);
+}
+.youjula-workbench-root .yj-cast-title-wrap .yj-card-title-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.youjula-workbench-root .note-body {
+  padding: var(--yj-space-4);
+  font-size: 14px;
+  line-height: 24px;
+  white-space: pre-wrap;
+  cursor: text;
+  max-height: calc(100% - 64px);
+  overflow: auto;
+}
+/* Keep editing focus on the card, not a second inset textarea ring. */
+.youjula-workbench-root .card.note:focus-within {
+  outline: 2px solid var(--yj-accent, var(--accent));
+}
+.youjula-workbench-root .card-version {
+  display: none;
+  position: absolute;
+  bottom: var(--yj-space-1);
+  right: var(--yj-space-3);
+  padding: 1px 6px;
+  border-radius: var(--yj-radius-pill);
+  background: color-mix(in srgb, var(--yj-accent) 10%, var(--yj-bg-card));
+  font-family: var(--yj-font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--yj-accent);
+  font-weight: 500;
+  pointer-events: none;
+}
+.youjula-workbench-root .card-version.is-dirty,
+.youjula-workbench-root .card-version[data-dirty="true"] {
+  display: inline-flex;
+  align-items: center;
+}
+.youjula-workbench-root .card :where(.note-body, .link-scroll, .yj-note-scroll-area, .yj-checklist-rows, .yj-live-body, .media-reader, .document-reader, .yj-doc-table-wrap, .yj-note-table-wrap) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--yj-text-faint, #a1a1aa) 45%, transparent) transparent;
+}
+.youjula-workbench-root .card :where(.note-body, .link-scroll, .yj-note-scroll-area, .yj-checklist-rows, .yj-live-body, .media-reader, .document-reader, .yj-doc-table-wrap, .yj-note-table-wrap)::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.youjula-workbench-root .card :where(.note-body, .link-scroll, .yj-note-scroll-area, .yj-checklist-rows, .yj-live-body, .media-reader, .document-reader, .yj-doc-table-wrap, .yj-note-table-wrap)::-webkit-scrollbar-track {
+  background: transparent;
+}
+.youjula-workbench-root .card :where(.note-body, .link-scroll, .yj-note-scroll-area, .yj-checklist-rows, .yj-live-body, .media-reader, .document-reader, .yj-doc-table-wrap, .yj-note-table-wrap)::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--yj-text-faint, #a1a1aa) 42%, transparent);
+  border-radius: 999px;
+}
+.youjula-workbench-root .card :where(.note-body, .link-scroll, .yj-note-scroll-area, .yj-checklist-rows, .yj-live-body, .media-reader, .document-reader, .yj-doc-table-wrap, .yj-note-table-wrap)::-webkit-scrollbar-thumb:hover {
+  background: var(--yj-text-muted, #71717a);
+}
+.youjula-workbench-root .card.cast {
+  background: #09090b;
+  color: white;
+  border-color: #27272a;
+}
+.youjula-workbench-root .portrait {
+  height: 59%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3f3f46;
+  background: #18181b;
+  border-radius: 16px 16px 0 0;
+}
+.youjula-workbench-root .cast-caption {
+  padding: var(--yj-space-5);
+  height: 41%;
+  min-height: 0;
+  overflow: auto;
+}
+.youjula-workbench-root .cast-caption small {
+  font-size: 11px;
+  color: #fff;
+  background: #4f46e5;
+  letter-spacing: 2px;
+}
+.youjula-workbench-root .cast-caption h2 {
+  font:
+    900 36px/0.9 "Playfair Display",
+    serif;
+  letter-spacing: -0.9px;
+  margin: var(--yj-space-3) 0;
+}
+.youjula-workbench-root .cast-caption p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+.youjula-workbench-root .node-toolbar {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.youjula-workbench-root .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--yj-bg-card);
+  border: 2px solid var(--edge-start);
+}
+.youjula-workbench-root .react-flow__handle.target {
+  border-color: var(--edge-end);
+}
+.youjula-workbench-root .react-flow__handle.boundary-port {
+  /* Geometry-only handles remain invisible; visible endpoints use the edge palette. */
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  border: 0;
+}
+.youjula-workbench-root .node-resize {
+  width: 16px !important;
+  height: 16px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.youjula-workbench-root .react-flow__minimap {
+  background: var(--yj-bg-card);
+}
+.youjula-workbench-root .react-flow__selection {
+  border: 1px solid var(--yj-accent-border);
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .context-menu {
+  position: absolute;
+  z-index: 50;
+  background: var(--yj-bg-card);
+  padding: var(--yj-space-2) 0;
+  width: 200px;
+  max-width: calc(100% - var(--yj-space-4));
+  max-height: calc(100% - var(--yj-space-4));
+  overflow: auto;
+  border: 1px solid var(--yj-border);
+  border-radius: var(--yj-radius-card);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22);
+  display: grid;
+}
+.youjula-workbench-root .context-menu strong {
+  padding: var(--yj-space-2) var(--yj-space-4);
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.youjula-workbench-root .context-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--yj-space-3);
+  min-height: 36px;
+  padding: 10px var(--yj-space-4);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--yj-text-secondary);
+  border-radius: 0;
+  text-align: left;
+}
+.youjula-workbench-root .context-menu button:not(:disabled):hover {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-accent);
+}
+.youjula-workbench-root .context-menu button:disabled {
+  opacity: 1;
+  color: var(--yj-text-faint);
+  cursor: not-allowed;
+}
+.youjula-workbench-root .context-menu button svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.youjula-workbench-root .context-separator {
+  height: 1px;
+  margin: var(--yj-space-1) 0;
+  background: var(--yj-border-subtle);
+}
+.youjula-workbench-root .context-menu strong + .context-separator {
+  margin-top: 0;
+}
+.youjula-workbench-root .react-flow__attribution {
+  font-size: 9px;
+  padding: 2px 6px;
+  background: transparent;
+  opacity: 0.42;
+}
+.youjula-workbench-root .react-flow__attribution:hover {
+  opacity: 0.9;
+}
+.youjula-workbench-root .react-flow__attribution a {
+  color: var(--yj-text-muted);
+}
+.youjula-workbench-root .node-toolbar {
+  width: max-content;
+}
+.youjula-workbench-root .node-menu-action {
+  display: grid;
+}
+.youjula-workbench-root .node-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.youjula-workbench-root .node-feedback {
+  position: absolute;
+  top: calc(100% + var(--yj-space-1));
+  left: var(--yj-space-2);
+  max-width: calc(100% - var(--yj-space-4));
+  font-size: 11px;
+  color: var(--yj-text-muted);
+  background: var(--yj-bg-card);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.youjula-workbench-root .node-feedback:empty {
+  display: none;
+}
+.youjula-workbench-root .toolbar-separator {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: color-mix(in srgb, var(--yj-border) 50%, transparent);
+}
+
+.youjula-workbench-root .node-toolbar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: -1px;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--glass-control);
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.05));
+}
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card,
+  .youjula-workbench-root .card-version,
+  .youjula-workbench-root .card :where(header small, .yj-card-kind-tag),
+  .youjula-workbench-root .link-source,
+  .youjula-workbench-root .image-download,
+  .youjula-workbench-root .link-footer a,
+  .youjula-workbench-root .yj-card-title-btn {
+    transition-duration: 0.01ms !important;
+  }
+}

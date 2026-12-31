@@ -1,0 +1,21 @@
+/* Bundled Youjula Workbench CSS (scoped to .youjula-workbench-root / .youjula-timeline-root) */
+@import "../core/styles/xyflow-scoped.css";
+@import "../core/styles/tokens.css";
+@import "../core/styles/cards.css";
+@import "../core/styles/node-dialog.css";
+@import "../core/styles/note-rich.css";
+@import "../core/styles/checklist-column.css";
+@import "../core/styles/live-frame.css";
+@import "../core/styles/cockpit.css";
+@import "../core/styles/cockpit-editor.css";
+@import "../core/styles/media-doc.css";
+@import "../core/styles/shell.css";
+@import "../core/styles/home.css";
+@import "../core/styles/canvas-settings.css";
+@import "./youjula-tokens.css";
+@import "./obsidian-host.css";
+@import "../modules/timeline/timeline.css";
+@import "../modules/console/console.css";
+@import "../modules/canvas/canvas-a3.css";
+@import "../modules/canvas/cockpit-digest.css";
+@import "./obsidian-dark.css";

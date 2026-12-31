@@ -1,0 +1,414 @@
+/* Tiered container-relative NodeExpansion & LinkEntry dialog styles (R5) */
+
+.youjula-workbench-root .node-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--yj-z-dialog-overlay, 90);
+  background: rgba(24, 24, 27, 0.48);
+}
+
+.youjula-workbench-root .node-dialog {
+  position: absolute;
+  z-index: var(--yj-z-dialog, 91);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(840px, calc(100% - var(--yj-space-9)));
+  height: min(760px, calc(100% - var(--yj-space-9)));
+  max-width: calc(100% - var(--yj-space-7));
+  max-height: calc(100% - var(--yj-space-7));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--yj-border);
+  border-radius: 20px;
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  box-shadow: var(--yj-shadow-panel);
+}
+
+/* Tier 1: Wide structured workspace */
+.youjula-workbench-root .node-dialog[data-expand-kind="document"],
+.youjula-workbench-root .node-dialog[data-expand-kind="live-frame"],
+.youjula-workbench-root .node-dialog[data-expand-kind="image"],
+.youjula-workbench-root .node-dialog[data-expand-kind="link"] {
+  width: min(1180px, calc(100% - var(--yj-space-8)));
+  height: min(860px, calc(100% - var(--yj-space-8)));
+}
+
+.youjula-workbench-root .node-dialog[data-expand-kind="document"][data-expand-format="csv"],
+.youjula-workbench-root .node-dialog[data-expand-kind="document"][data-expand-format="tsv"],
+.youjula-workbench-root .node-dialog[data-expand-kind="document"][data-expand-format="pdf"],
+.youjula-workbench-root .node-dialog[data-expand-kind="live-frame"][data-expand-format="svg"],
+.youjula-workbench-root .node-dialog[data-expand-kind="live-frame"][data-expand-format="html"],
+.youjula-workbench-root .node-dialog[data-expand-kind="image"] {
+  width: min(1320px, calc(100% - var(--yj-space-7)));
+}
+
+/* Tier 2: Focus writing / list */
+.youjula-workbench-root .node-dialog[data-expand-kind="note"],
+.youjula-workbench-root .node-dialog[data-expand-kind="checklist"],
+.youjula-workbench-root .node-dialog[data-expand-kind="citation"],
+.youjula-workbench-root .node-dialog[data-expand-kind="cast"],
+.youjula-workbench-root .node-dialog[data-expand-kind="readonly-text"] {
+  width: min(840px, calc(100% - var(--yj-space-9)));
+  height: min(760px, calc(100% - var(--yj-space-9)));
+}
+
+/* Tier 3: Media (compact audio sheet & wide video theatre) */
+.youjula-workbench-root .node-dialog[data-expand-kind="audio"] {
+  width: min(560px, calc(100% - var(--yj-space-9)));
+  height: auto;
+  max-height: calc(100% - var(--yj-space-10));
+}
+
+.youjula-workbench-root .node-dialog[data-expand-kind="video"] {
+  width: min(1040px, calc(100% - var(--yj-space-8)));
+  height: min(740px, calc(100% - var(--yj-space-8)));
+}
+
+/* Slim ~48px single-bar header */
+.youjula-workbench-root .node-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yj-space-3);
+  height: 48px;
+  min-height: 48px;
+  padding: 0 14px 0 var(--yj-space-5);
+  border-bottom: 1px solid var(--yj-rule-soft);
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-dialog-title-area {
+  display: flex;
+  align-items: center;
+  gap: var(--yj-space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.youjula-workbench-root .node-dialog > header h2,
+.youjula-workbench-root .node-dialog > header .yj-dialog-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-width: 0;
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.youjula-workbench-root .node-dialog > header .yj-dialog-title-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.youjula-workbench-root .node-dialog > header .yj-dialog-title-wrap .yj-card-title-btn {
+  opacity: 0;
+}
+
+.youjula-workbench-root .node-dialog > header:hover .yj-dialog-title-wrap .yj-card-title-btn,
+.youjula-workbench-root .node-dialog > header:focus-within .yj-dialog-title-wrap .yj-card-title-btn,
+.youjula-workbench-root .node-dialog > header .yj-dialog-title-wrap .yj-card-title-btn:focus-visible {
+  opacity: 1;
+}
+
+.youjula-workbench-root .yj-dialog-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  padding: 2px var(--yj-space-2);
+  border-radius: var(--yj-radius-pill);
+  background: var(--yj-bg-subtle);
+  border: 0;
+  color: var(--yj-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-dialog-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.youjula-workbench-root .yj-dialog-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--yj-radius-control);
+  border: 1px solid var(--yj-border-hair);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-dialog-action-btn:hover:not(:disabled) {
+  border-color: var(--yj-accent-border);
+  background: var(--yj-accent-soft);
+  color: var(--yj-accent);
+}
+
+.youjula-workbench-root .node-dialog > header .yj-dialog-close-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--yj-radius-pill);
+  color: var(--yj-text-secondary);
+}
+
+.youjula-workbench-root .yj-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.youjula-workbench-root .yj-dialog-notice {
+  margin: var(--yj-space-2) var(--yj-space-5) 0;
+  padding: 6px var(--yj-space-3);
+  border-radius: var(--yj-radius-control);
+  background: var(--yj-status-warn-bg);
+  border: 0;
+  color: var(--yj-status-warn-fg);
+  font-size: 12px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+/* Body spacing inside slim-header dialog */
+.youjula-workbench-root .node-dialog .expanded-text,
+.youjula-workbench-root .expanded-text {
+  width: auto;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  margin: var(--yj-space-4) var(--yj-space-5) var(--yj-space-5);
+  padding: var(--yj-space-5);
+  overflow: auto;
+  border: 0;
+  border-radius: var(--yj-radius-panel);
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+  white-space: pre-wrap;
+}
+
+.youjula-workbench-root .node-dialog .yj-note-dialog-editor {
+  margin: var(--yj-space-4) var(--yj-space-5) var(--yj-space-5);
+}
+
+.youjula-workbench-root .node-dialog .yj-checklist-card.is-expanded {
+  margin: var(--yj-space-4) var(--yj-space-5) var(--yj-space-5);
+}
+
+.youjula-workbench-root .node-dialog .yj-live-card.is-expanded {
+  padding: var(--yj-space-4) var(--yj-space-5) var(--yj-space-5);
+}
+
+.youjula-workbench-root .node-dialog .document-reader {
+  padding: var(--yj-space-4) var(--yj-space-5) var(--yj-space-4);
+}
+
+.youjula-workbench-root .node-dialog .expanded-media {
+  margin: var(--yj-space-3) var(--yj-space-4) var(--yj-space-4);
+}
+
+.youjula-workbench-root .node-dialog > .link-content {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.youjula-workbench-root .node-dialog .link-gallery.single img {
+  max-height: 360px;
+}
+
+.youjula-workbench-root .node-dialog > .link-tools {
+  flex-shrink: 0;
+}
+
+/* LinkEntry modal */
+.youjula-workbench-root .node-dialog.link-entry {
+  width: min(520px, calc(100% - var(--yj-space-7)));
+  height: auto;
+  max-height: calc(100% - var(--yj-space-7));
+}
+
+.youjula-workbench-root .node-dialog.link-entry > p {
+  margin: 0;
+  padding: var(--yj-space-3) var(--yj-space-5) var(--yj-space-2);
+  color: var(--yj-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.youjula-workbench-root .link-entry form {
+  padding: 0 var(--yj-space-5) var(--yj-space-5);
+  display: grid;
+  gap: var(--yj-space-3);
+}
+
+.youjula-workbench-root .link-entry input {
+  width: 100%;
+  padding: var(--yj-space-3);
+  border: 1px solid var(--yj-border);
+  border-radius: var(--yj-radius-control);
+}
+
+/* Expanded Image Reader */
+.youjula-workbench-root .image-reader.expanded-image {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--yj-space-4) var(--yj-space-5) var(--yj-space-4);
+  gap: 10px;
+}
+
+.youjula-workbench-root .yj-img-stage {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--yj-radius-panel);
+  border: 0;
+  background: var(--yj-bg-subtle);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.youjula-workbench-root .yj-img-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.youjula-workbench-root .yj-img-stage img {
+  max-width: 92%;
+  max-height: 92%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.06s linear;
+  pointer-events: none;
+}
+
+.youjula-workbench-root .yj-img-stage.is-dragging img {
+  transition: none;
+}
+
+.youjula-workbench-root .yj-img-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-img-hint {
+  font-size: 11.5px;
+  color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-img-tools-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--yj-space-2);
+}
+
+.youjula-workbench-root .yj-img-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  padding: 3px 6px;
+  border-radius: var(--yj-radius-control);
+  border: 0;
+  background: var(--yj-bg-subtle);
+  font-size: 11.5px;
+}
+
+.youjula-workbench-root .yj-img-zoom-group button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  padding: 3px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yj-text);
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-img-zoom-group button:hover {
+  background: var(--yj-bg-hover);
+}
+
+.youjula-workbench-root .yj-img-pct {
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--yj-text);
+}
+
+.youjula-workbench-root .yj-img-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yj-space-1);
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--yj-radius-control);
+  border: 1px solid var(--yj-border-hair);
+  background: var(--yj-bg-card);
+  color: var(--yj-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.youjula-workbench-root .yj-img-action-btn:hover:not(:disabled) {
+  background: var(--yj-bg-hover);
+  border-color: var(--yj-accent-border);
+}
+
+.youjula-workbench-root .yj-img-action-btn.primary {
+  border-color: var(--yj-accent);
+  background: var(--yj-accent);
+  color: var(--yj-btn-dark-text);
+}
+
+.youjula-workbench-root .yj-img-action-btn.primary:hover:not(:disabled) {
+  border-color: var(--yj-accent-strong);
+  background: var(--yj-accent-strong);
+  color: var(--yj-btn-dark-text);
+}
+
+.youjula-workbench-root .yj-img-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .yj-img-stage img {
+    transition: none;
+  }
+}

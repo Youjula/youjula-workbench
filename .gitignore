@@ -1,0 +1,67 @@
+# Conservative source-only baseline. Unlisted roots and local records stay on local disk.
+/*
+!/.gitignore
+!/README.md
+!/README.zh-CN.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/LICENSE
+!/manifest.json
+!/versions.json
+!/.gitattributes
+
+# Only reviewed community files and workflows are shared.
+!/.github/
+/.github/*
+!/.github/ISSUE_TEMPLATE/
+!/.github/PULL_REQUEST_TEMPLATE.md
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/ci.yml
+
+# Active Obsidian Youjula Workbench plugin only; runtime, build, deps and local archive specs stay excluded.
+!/extensions/
+/extensions/*
+!/extensions/obsidian-youjula-workbench/
+/extensions/obsidian-youjula-workbench/.local/
+/extensions/obsidian-youjula-workbench/dist/
+/extensions/obsidian-youjula-workbench/node_modules/
+/extensions/obsidian-youjula-workbench/docs/archive/
+/extensions/obsidian-youjula-workbench/review/
+
+# Defense in depth; credentials, user data and runtime artifacts never tracked.
+**/node_modules/
+**/data/
+**/attachments/
+**/backup/
+**/backups/
+**/dist/
+**/browser-profile/
+**/.env*
+**/*secret*
+**/*credential*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.sqlite*
+**/*.db
+**/*.db-*
+**/*.log
+**/__pycache__/
+**/*.pyc
+**/*.zip
+**/*.png
+# Curated product screenshots taken only in a synthetic demo vault.
+!/extensions/obsidian-youjula-workbench/docs/showcase/board.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/board-dark.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/board-en.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/board-en-dark.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/timeline.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/cockpit.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/inline-ai.png
+**/*.jpg
+**/*.webp
+**/*.pdf
+**/*.docx
+**/*.wav
+**/*.webm

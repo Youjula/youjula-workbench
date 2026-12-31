@@ -1,0 +1,248 @@
+/* Scoped Dark Mode overrides for legacy core, dialog, context-menu, frame, and home surfaces. */
+
+.theme-dark .youjula-workbench-root button:hover:not(:disabled) {
+  background: var(--yj-bg-hover, #2e323b);
+}
+
+.theme-dark .youjula-workbench-root .active {
+  color: var(--yj-accent, #818cf8);
+  background: var(--yj-accent-soft, rgba(129, 140, 248, 0.16));
+}
+
+.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))) {
+  border-color: var(--yj-border-subtle, #272a33);
+}
+
+.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))):hover {
+  border-color: var(--yj-border, #323640);
+}
+
+.theme-dark .youjula-workbench-root .card header {
+  border-bottom: 0;
+  color: var(--yj-text-secondary, #d4d4d8);
+}
+
+.theme-dark .youjula-workbench-root .card.note > header {
+  color: var(--yj-text, #f4f4f5);
+}
+
+.theme-dark .youjula-workbench-root .card :where(header small, .yj-card-kind-tag),
+.theme-dark .youjula-workbench-root .image-download,
+.theme-dark .youjula-workbench-root .media-reader small,
+.theme-dark .youjula-workbench-root .document-summary small {
+  color: var(--yj-text-muted);
+}
+
+.theme-dark .youjula-workbench-root .card-version:where(:not(.is-dirty):not([data-dirty="true"])) {
+  color: var(--yj-text-muted);
+}
+
+.theme-dark .youjula-workbench-root .card-version.is-dirty,
+.theme-dark .youjula-workbench-root .card-version[data-dirty="true"] {
+  color: var(--yj-accent, #818cf8);
+}
+
+.theme-dark .youjula-workbench-root .yj-checklist-box.checked {
+  color: var(--yj-bg-card, #1d1f24);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-rich-view ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after,
+.theme-dark .youjula-workbench-root .yj-note-tiptap .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after {
+  border-color: var(--yj-bg-card, #1d1f24);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-rich-view .yj-note-table-wrap,
+.theme-dark .youjula-workbench-root .yj-doc-table-wrap,
+.theme-dark .youjula-workbench-root .yj-doc-mini-code {
+  border-color: var(--yj-border-subtle, #272a33);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-rich-view table.yj-note-table thead th,
+.theme-dark .youjula-workbench-root .yj-doc-table th,
+.theme-dark .youjula-workbench-root .yj-doc-mini-table th {
+  background: var(--yj-bg-subtle, #252830);
+  color: var(--yj-text-secondary, #d4d4d8);
+  border-bottom-color: var(--yj-border, #323640);
+}
+
+.theme-dark .youjula-workbench-root .yj-note-rich-view table.yj-note-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--yj-bg-subtle, #252830) 68%, transparent);
+}
+
+/* Frame, drag feedback & copy ghost */
+.theme-dark .youjula-workbench-root .card.frame {
+  background: rgba(129, 140, 248, 0.06);
+  border-color: rgba(129, 140, 248, 0.34);
+}
+
+.theme-dark .youjula-workbench-root .card.frame .frame-header {
+  color: var(--yj-text, #f4f4f5);
+  background: color-mix(in srgb, var(--yj-bg-subtle, #252830) 88%, transparent);
+  border-bottom: 0;
+}
+
+.theme-dark .youjula-workbench-root .frame-drop-target .card.frame {
+  border-color: var(--yj-accent, #818cf8);
+  background: rgba(129, 140, 248, 0.14);
+}
+
+.theme-dark .youjula-workbench-root .frame-drop-target .card.frame::after,
+.theme-dark .youjula-workbench-root .frame-drop-leaving .card.frame::after,
+.theme-dark .youjula-workbench-root .copy-preview-label,
+.theme-dark .youjula-workbench-root .drag-feedback {
+  background: var(--yj-bg-subtle, #252830);
+  color: var(--yj-accent-strong, #a5b4fc);
+  border: 1px solid var(--yj-accent-border, rgba(129, 140, 248, 0.36));
+}
+
+/* Canvas right-click context menu */
+.theme-dark .youjula-workbench-root .context-menu {
+  background: var(--yj-bg-card, #1d1f24);
+  border-color: var(--yj-border, #323640);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.72);
+}
+
+.theme-dark .youjula-workbench-root .context-menu strong {
+  color: var(--yj-text-muted, #a1a1aa);
+}
+
+.theme-dark .youjula-workbench-root .context-menu button {
+  color: var(--yj-text-secondary, #d4d4d8);
+}
+
+.theme-dark .youjula-workbench-root .context-menu button:not(:disabled):hover {
+  background: var(--yj-bg-hover, #2e323b);
+  color: var(--yj-accent-strong, #a5b4fc);
+}
+
+.theme-dark .youjula-workbench-root .context-menu button:disabled {
+  color: var(--yj-text-faint, #71717a);
+}
+
+.theme-dark .youjula-workbench-root .context-separator {
+  background: var(--yj-border-subtle, #272a33);
+}
+
+/* Link card & drawers */
+.theme-dark .youjula-workbench-root .link-gallery {
+  background: var(--yj-bg-subtle, #252830);
+}
+
+.theme-dark .youjula-workbench-root .link-description p {
+  color: var(--yj-text-secondary, #d4d4d8);
+}
+
+.theme-dark .youjula-workbench-root .link-status.failed,
+.theme-dark .youjula-workbench-root .link-tool-error {
+  color: var(--yj-status-warn-fg, #fde047);
+}
+
+.theme-dark .youjula-workbench-root .link-footer a {
+  background: var(--yj-btn-dark, #f4f4f5);
+  color: var(--yj-btn-dark-text);
+}
+
+.theme-dark .youjula-workbench-root .link-footer a:hover {
+  background: var(--yj-btn-dark-hover, #e4e4e7);
+}
+
+.theme-dark .youjula-workbench-root .link-entry input,
+.theme-dark .youjula-workbench-root .link-tools textarea.link-description-input {
+  border-color: var(--yj-border, #323640);
+  background: var(--yj-bg-subtle, #252830);
+  color: var(--yj-text, #f4f4f5);
+}
+
+/* NoteCard, readers & modal dialogs */
+.theme-dark .youjula-workbench-root .node-dialog-overlay {
+  background: rgba(9, 10, 14, 0.68);
+}
+
+.theme-dark .youjula-workbench-root .node-dialog > header .yj-dialog-close-btn:hover {
+  background: var(--yj-bg-hover, #2e323b);
+  color: var(--yj-text, #f4f4f5);
+}
+
+.theme-dark .youjula-workbench-root .expanded-text {
+  background: var(--yj-bg-subtle);
+  color: var(--yj-text);
+}
+
+.theme-dark .youjula-workbench-root .media-reader button,
+.theme-dark .youjula-workbench-root .document-reader button {
+  border-color: var(--yj-border, #323640);
+  background: var(--yj-bg-subtle, #252830);
+  color: var(--yj-text, #f4f4f5);
+}
+
+.theme-dark .youjula-workbench-root .media-reader button:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .document-reader button:hover:not(:disabled) {
+  border-color: var(--yj-accent, #818cf8);
+  color: var(--yj-accent-strong, #a5b4fc);
+  background: var(--yj-bg-hover, #2e323b);
+}
+
+.theme-dark .youjula-workbench-root .yj-img-action-btn.primary {
+  color: var(--yj-btn-dark-text);
+}
+
+.theme-dark .youjula-workbench-root .yj-img-action-btn.primary:hover:not(:disabled) {
+  border-color: var(--yj-accent-strong, #a5b4fc);
+  background: var(--yj-accent-strong, #a5b4fc);
+  color: var(--yj-btn-dark-text);
+}
+
+/* Shell banners, menus & settings */
+.theme-dark .youjula-workbench-root .console.left,
+.theme-dark .youjula-workbench-root .console.right {
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.56),
+    inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.theme-dark .youjula-workbench-root .error-banner {
+  background: rgba(124, 45, 18, 0.42);
+  border-color: rgba(251, 146, 60, 0.55);
+  color: #fed7aa;
+}
+
+.theme-dark .youjula-workbench-root .view-menu {
+  border-color: var(--yj-border, #323640);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.72);
+}
+
+.theme-dark .youjula-workbench-root .view-section {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.theme-dark .youjula-workbench-root .settings-segment {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Home page & recent project cards */
+.theme-dark .youjula-workbench-root .home-page {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(129, 140, 248, 0.14), transparent 48%),
+    radial-gradient(ellipse at 86% 85%, rgba(244, 114, 182, 0.1), transparent 50%),
+    var(--yj-bg-canvas, #141518);
+}
+
+.theme-dark .youjula-workbench-root .home-entry,
+.theme-dark .youjula-workbench-root .home-recent .recent-project-list button {
+  background: var(--yj-bg-card, #1d1f24);
+  border-color: var(--yj-border, #323640);
+  color: var(--yj-text, #f4f4f5);
+}
+
+.theme-dark .youjula-workbench-root .home-entry:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .home-recent .recent-project-list button:hover:not(:disabled) {
+  background: var(--yj-bg-subtle, #252830);
+  border-color: var(--yj-accent-border, rgba(129, 140, 248, 0.45));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.theme-dark .youjula-workbench-root .home-entry-icon {
+  border-color: rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--yj-status-warn, #fbbf24);
+}

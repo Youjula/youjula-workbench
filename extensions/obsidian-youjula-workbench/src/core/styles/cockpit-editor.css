@@ -1,0 +1,310 @@
+/* =====================================================================
+   C1 PROJECT COCKPIT — A+ FRAMELESS INLINE EDITOR
+   Loaded immediately after ./cockpit.css. Rewired to live .yj-ck-todo.is-edit
+   classes (purging all 16 stale .yj-ck-chk-row rules).
+   Zero underlined inputs; straight left accent bar on single active row;
+   reserved 48px tool rail preventing horizontal shift on hover.
+   ===================================================================== */
+.youjula-workbench-root .card.live-frame[data-node-mode="edit-body"][data-save-state="idle"]:has(> .yj-cockpit-zone.is-editing) > .node-feedback {
+  display: none;
+}
+
+.youjula-workbench-root .yj-ck-edit-section-empty,
+.youjula-workbench-root .yj-ck-muted-hint {
+  padding: 4px 0; font-size: 11.5px; color: var(--yj-text-muted);
+}
+
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-add-inline,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-add-inline {
+  border: 0; background: transparent; box-shadow: none; height: auto; padding: 1px 6px; border-radius: 5px;
+  font-size: 11px; font-weight: 600; color: var(--yj-accent); white-space: nowrap; cursor: pointer;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-add-inline:hover:not(:disabled) {
+  background: var(--yj-accent-soft);
+}
+
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-quiet-add {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 6px;
+  border: 0; border-radius: 6px; background: transparent; box-shadow: none;
+  color: var(--yj-text-muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; flex-shrink: 0; cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-quiet-add:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-quiet-add:hover:not(:disabled) {
+  color: var(--yj-accent); background: var(--yj-accent-soft);
+}
+
+/* A+ edit todo rows: borderless, reserved right rail, straight left accent on active row */
+.youjula-workbench-root .yj-ck-todos .yj-ck-todo.is-edit {
+  display: grid; grid-template-columns: 15px minmax(0, 1fr) 48px; gap: 8px; align-items: start;
+  width: calc(100% + 16px); max-width: none; margin: 0 -8px; padding: 6px 8px;
+  border-radius: 9px; cursor: default;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.youjula-workbench-root .yj-ck-todos .yj-ck-todo.is-edit:hover,
+.youjula-workbench-root .yj-ck-todos .yj-ck-todo.is-edit:focus-within {
+  background: color-mix(in srgb, var(--yj-bg-subtle) 85%, transparent);
+}
+.youjula-workbench-root .yj-ck-todos .yj-ck-todo.is-edit.is-active {
+  border-radius: 3px 9px 9px 3px;
+  box-shadow: inset 2.5px 0 0 var(--yj-accent);
+  background: color-mix(in srgb, var(--yj-accent) 7%, var(--yj-bg-card));
+}
+.youjula-workbench-root .yj-ck-todos:has(.yj-ck-todo.is-edit) { gap: 3px; }
+.youjula-workbench-root .yj-ck-todo.is-edit.yj-ck-add-inline-row {
+  grid-template-columns: auto minmax(0, 1fr); margin: 0 -8px 2px; padding: 7px 8px;
+}
+
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-chk-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0; border: 0; background: transparent; box-shadow: none; color: inherit; cursor: pointer; flex-shrink: 0;
+}
+
+/* Text slot triggers (no underline clutter, gentle tint on hover) */
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot {
+  display: block; flex: 1; width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 0;
+  padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; box-shadow: none;
+  text-align: left; white-space: normal; overflow-wrap: break-word; font: inherit; line-height: inherit;
+  color: inherit; cursor: text; transition: color 120ms ease;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-todo-lead {
+  font-size: 12.5px; font-weight: 500; line-height: 1.42; color: var(--yj-text);
+}
+.youjula-workbench-root .yj-ck-todo.is-done button.yj-ck-text-slot.yj-ck-todo-lead {
+  color: var(--yj-text-muted); text-decoration: line-through;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-todo-sub {
+  font-size: 11px; font-weight: 400; line-height: 1.42; color: var(--yj-text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-todo-sub.is-wrap {
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-note-placeholder {
+  align-self: flex-start; border: 0; background: transparent; box-shadow: none; height: auto; padding: 1px 0 0;
+  font-size: 11px; color: var(--yj-text-muted); cursor: text;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-reader-title {
+  font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; color: var(--yj-text);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-reader-summary {
+  margin: -8px 0 16px; font-size: 12.5px; font-weight: 400; line-height: 1.55; color: var(--yj-text-muted);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-step-label {
+  font-size: 12.5px; font-weight: 400; line-height: 1.48; color: var(--yj-text-secondary);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-guard-btn {
+  font-size: 11px; font-weight: 500; line-height: 1.48; color: var(--yj-status-warn-fg);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.is-pipe {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-quote-text {
+  display: flex; flex-direction: column; align-items: flex-start; font-size: 12px; line-height: 1.55; color: var(--yj-text-muted);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot:hover:not(:disabled) {
+  background: transparent; color: var(--yj-text);
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot.yj-ck-guard-btn:hover:not(:disabled) {
+  color: var(--yj-status-warn-fg); text-decoration: underline; text-underline-offset: 2px;
+}
+
+/* Borderless auto-grow textarea (zero underline noise, full Chinese wrap) */
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta {
+  display: block; flex: 0 0 auto; width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 1.42em;
+  padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent;
+  box-shadow: none; outline: none; resize: none; overflow: hidden;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;
+  color: var(--yj-text); font: inherit; line-height: inherit; box-sizing: border-box; user-select: text;
+}
+.youjula-workbench-root .yj-ck-guard > textarea.yj-ck-seamless-ta,
+.youjula-workbench-root .yj-ck-add-inline-row > textarea.yj-ck-seamless-ta { flex: 1 1 auto; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-todo-lead { font-size: 12.5px; font-weight: 500; line-height: 1.42; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-todo-sub { font-size: 11px; font-weight: 400; line-height: 1.42; color: var(--yj-text-muted); white-space: pre-wrap; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-reader-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-reader-summary { margin: -8px 0 16px; font-size: 12.5px; font-weight: 400; line-height: 1.55; color: var(--yj-text-muted); }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-step-label { font-size: 12.5px; font-weight: 400; line-height: 1.48; color: var(--yj-text); }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-guard-ta { font-size: 11px; font-weight: 500; line-height: 1.48; color: var(--yj-status-warn-fg); }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta.yj-ck-track-name { font-size: 12.5px; font-weight: 600; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta:focus { outline: none; box-shadow: none; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta:focus-visible {
+  outline: var(--yj-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.youjula-workbench-root .yj-cockpit-zone .yj-ck-todo.is-edit.is-active textarea.yj-ck-seamless-ta:focus-visible {
+  outline: none;
+}
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-ta::placeholder { color: var(--yj-text-muted); }
+
+/* Single-line inputs (pipeline / KPI cells) & quote textarea */
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input,
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea {
+  display: block; flex: 1; width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 0;
+  padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--yj-accent-border); border-radius: 0;
+  background: transparent; box-shadow: none; outline: none; color: var(--yj-text);
+  font: inherit; line-height: inherit; box-sizing: border-box; user-select: text;
+}
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input:focus,
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input:focus-visible,
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea:focus,
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea:focus-visible {
+  border-bottom-color: var(--yj-accent); box-shadow: none; outline: none;
+}
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input::placeholder,
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea::placeholder { color: var(--yj-text-muted); }
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.is-mono,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.is-mono { font-family: var(--yj-font-mono); font-size: 11.5px; }
+.youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone textarea.yj-ck-seamless-textarea {
+  resize: vertical; font-size: 12px; line-height: 1.55; padding-top: 6px; border-top: 1px solid var(--yj-border-subtle);
+}
+
+/* Reserved right rail: quiet unless hovered, focused, or active */
+.youjula-workbench-root .yj-ck-aplus-rail {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px;
+  opacity: 0; pointer-events: none; transition: opacity 120ms ease;
+}
+.youjula-workbench-root .yj-ck-todo.is-edit:is(:hover, :focus-within, .is-active) .yj-ck-aplus-rail {
+  opacity: 1; pointer-events: auto;
+}
+.youjula-workbench-root .yj-ck-hover-del {
+  opacity: 0; pointer-events: none; transition: opacity 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+.youjula-workbench-root .yj-ck-todo.is-edit:is(:hover, :focus-within, .is-active) .yj-ck-hover-del,
+.youjula-workbench-root .yj-ck-step-edit-row:is(:hover, :focus-within) .yj-ck-hover-del,
+.youjula-workbench-root .yj-ck-quote.is-edit-row:is(:hover, :focus-within) .yj-ck-hover-del,
+.youjula-workbench-root .yj-ck-kpi-cell.is-editable:is(:hover, :focus-within) .yj-ck-hover-del {
+  opacity: 0.78; pointer-events: auto;
+}
+
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-hover-del {
+  display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; min-width: 18px;
+  padding: 0; border: 0; border-radius: 5px; background: transparent; box-shadow: none;
+  color: var(--yj-text-muted); cursor: pointer; flex-shrink: 0;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-hover-del:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-hover-del:hover:not(:disabled) {
+  opacity: 1; color: var(--yj-status-danger-fg); background: var(--yj-status-danger-bg);
+}
+
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 5px;
+  border: 0; border-radius: 4px; background: var(--yj-bg-subtle); box-shadow: none;
+  font-family: var(--yj-font-mono); font-size: 11px; font-weight: 600; line-height: 1; cursor: pointer; flex-shrink: 0;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat.is-p0 { color: var(--yj-accent); background: var(--yj-accent-soft); }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat.is-p1 { color: var(--yj-text-secondary); }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat.is-p2 { color: var(--yj-text-muted); }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-prio-flat:hover:not(:disabled) {
+  background: var(--yj-accent-soft); color: var(--yj-accent);
+}
+
+.youjula-workbench-root .yj-ck-inline-confirm { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-mini-btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 6px;
+  border: 0; border-radius: 5px; background: transparent; box-shadow: none;
+  color: var(--yj-text-muted); font-size: 11px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-mini-btn.is-danger { background: var(--yj-status-danger-bg); color: var(--yj-status-danger-fg); font-weight: 600; }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-mini-btn.is-ghost:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-mini-btn.is-ghost:hover:not(:disabled) { background: var(--yj-bg-hover); color: var(--yj-text); }
+
+/* Right reader edit mode: steps, quote, free ## preview/source toggle */
+.youjula-workbench-root .yj-ck-edit-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.youjula-workbench-root .yj-ck-step-edit-row {
+  display: grid; grid-template-columns: 60px minmax(0, 1fr) 20px; align-items: start; gap: 8px;
+  padding: 7px 6px; margin: 0 -6px; border-radius: 8px;
+  border-bottom: 1px solid var(--yj-rule-soft, rgba(15, 23, 42, 0.065));
+  transition: background-color 120ms ease;
+}
+.youjula-workbench-root .yj-ck-step-edit-row:last-child { border-bottom: 0; }
+.youjula-workbench-root .yj-ck-step-edit-row:hover,
+.youjula-workbench-root .yj-ck-step-edit-row:focus-within { background: color-mix(in srgb, var(--yj-bg-subtle) 80%, transparent); }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-st-btn {
+  display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 5px;
+  border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+  cursor: pointer; flex-shrink: 0; font-size: 11px; line-height: 1; justify-self: start;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-st-btn:hover:not(:disabled),
+.theme-dark .youjula-workbench-root .yj-cockpit-zone button.yj-ck-st-btn:hover:not(:disabled) { background: var(--yj-bg-card); }
+.youjula-workbench-root .yj-ck-quote.is-edit-row { display: flex; align-items: flex-start; gap: 6px; }
+.youjula-workbench-root .yj-ck-inline-meta-links { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.youjula-workbench-root .yj-ck-inline-meta-links:empty { display: none; }
+
+/* Free ## section Preview | Source toggle */
+.youjula-workbench-root .yj-ck-block-mode {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px;
+  background: var(--yj-bg-subtle); border: 1px solid var(--yj-border-hair); flex-shrink: 0;
+}
+.youjula-workbench-root button.yj-ck-bm-btn,
+.theme-dark .youjula-workbench-root button.yj-ck-bm-btn {
+  border: 0; background: transparent; box-shadow: none; height: auto; padding: 3px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 500; color: var(--yj-text-muted); white-space: nowrap; cursor: pointer;
+}
+.youjula-workbench-root button.yj-ck-bm-btn.is-active,
+.theme-dark .youjula-workbench-root button.yj-ck-bm-btn.is-active {
+  background: var(--yj-bg-card); color: var(--yj-text); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.youjula-workbench-root textarea.yj-ck-md-block,
+.theme-dark .youjula-workbench-root textarea.yj-ck-md-block {
+  width: 100%; min-height: 256px; margin-top: 2px; padding: 10px 12px; box-sizing: border-box;
+  border: 1px solid var(--yj-border); border-radius: 10px; background: var(--yj-bg-subtle);
+  color: var(--yj-text); font-family: var(--yj-font-mono); font-size: 11.5px; line-height: 1.55;
+  resize: vertical; outline: none; user-select: text;
+}
+.youjula-workbench-root textarea.yj-ck-md-block:focus,
+.youjula-workbench-root textarea.yj-ck-md-block:focus-visible { border-color: var(--yj-accent); }
+
+/* Pipeline & KPI inline editors */
+.youjula-workbench-root .yj-ck-pipe.is-editable { justify-content: space-between; flex-wrap: nowrap; gap: 10px; }
+.youjula-workbench-root .yj-ck-kpi-cell.is-editable { position: relative; padding: 0; }
+.youjula-workbench-root .yj-ck-kpi-cell.is-editable:hover { outline: 1px solid var(--yj-border); border-radius: 9px; }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-kpi-edit-btn {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-width: 0; max-width: 100%;
+  overflow: hidden; box-sizing: border-box; height: 100%; padding: 6px 22px 6px 8px;
+  border: 0; border-radius: 9px; background: transparent; box-shadow: none; text-align: left; cursor: text;
+}
+.youjula-workbench-root .yj-ck-kpi-cell.is-editable .yj-ck-hover-del { position: absolute; top: 4px; right: 4px; }
+.youjula-workbench-root .yj-ck-kpi-cell.is-inline-editing {
+  position: relative; display: flex; flex-direction: column; gap: 2px; padding: 6px 22px 6px 8px;
+  border: 1px solid var(--yj-accent-border); border-radius: 9px;
+}
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.yj-ck-kpi-val,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.yj-ck-kpi-val {
+  font-family: var(--yj-font-mono); font-size: 13.5px; font-weight: 600; line-height: 1.3;
+}
+.youjula-workbench-root .yj-ck-kpi-cell.is-inline-editing.is-warn input.yj-ck-seamless-input.yj-ck-kpi-val {
+  font-family: var(--yj-font-sans); font-size: 12px; color: var(--yj-status-warn-fg);
+}
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.yj-ck-kpi-lbl,
+.theme-dark .youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.yj-ck-kpi-lbl {
+  font-size: 11px; color: var(--yj-text-muted); border-bottom-color: transparent;
+}
+.youjula-workbench-root .yj-cockpit-zone input.yj-ck-seamless-input.yj-ck-kpi-lbl:focus { border-bottom-color: var(--yj-accent-border); }
+.youjula-workbench-root .yj-ck-kpi-cell.is-inline-editing.is-warn input.yj-ck-seamless-input.yj-ck-kpi-lbl { color: var(--yj-status-warn-fg); }
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-kpi-tone-btn {
+  position: absolute; top: 5px; right: 4px; display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; min-width: 16px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; box-shadow: none; color: var(--yj-text-muted); cursor: pointer;
+}
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-kpi-tone-btn:hover:not(:disabled),
+.youjula-workbench-root .yj-cockpit-zone button.yj-ck-kpi-tone-btn.is-warn {
+  color: var(--yj-status-warn-fg); background: var(--yj-status-warn-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .yj-cockpit-zone button.yj-ck-quiet-add,
+  .youjula-workbench-root .yj-ck-todos .yj-ck-todo.is-edit,
+  .youjula-workbench-root .yj-cockpit-zone button.yj-ck-text-slot,
+  .youjula-workbench-root .yj-ck-aplus-rail,
+  .youjula-workbench-root .yj-ck-hover-del,
+  .youjula-workbench-root .yj-ck-step-edit-row {
+    transition: none;
+  }
+}

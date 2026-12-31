@@ -1,0 +1,185 @@
+/* Lightbox Modal */
+.yj-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(9, 9, 11, 0.76);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.yj-lightbox-panel {
+  max-width: min(900px, 94vw);
+  max-height: 90vh;
+  background: var(--yj-bg-card);
+  border: 1px solid var(--yj-border);
+  border-radius: var(--yj-radius-card);
+  box-shadow: var(--yj-shadow-panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.yj-lightbox-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--yj-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.yj-lightbox-body {
+  padding: 16px;
+  background: var(--yj-bg-subtle);
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.yj-lightbox-body img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: var(--yj-radius-media);
+  display: block;
+}
+
+/* Obsidian Container Breakpoints (DESIGN.md v1.1 Section 04) */
+@container yj-timeline (min-width: 1360px) {
+  .yj-tl-shell {
+    max-width: 1320px;
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 48px;
+    padding: 32px 48px 88px;
+  }
+
+  .yj-tl-shell.mode-masonry {
+    max-width: 1640px;
+  }
+
+  .yj-stage-topbar,
+  .yj-composer,
+  .yj-date-group,
+  .yj-empty-state {
+    max-width: 860px;
+  }
+
+  .yj-tl-shell.mode-masonry .yj-stage-topbar {
+    max-width: 100%;
+  }
+
+  .yj-search-box input {
+    width: 152px;
+  }
+
+  .yj-rail-brand h1 {
+    font-size: 19px;
+  }
+
+  .yj-date-day-num {
+    font-size: 26px;
+  }
+
+  .yj-tl-title-row h3 {
+    font-size: 17px;
+  }
+
+  .yj-tl-body {
+    font-size: 15.5px;
+    line-height: 1.82;
+  }
+}
+
+@container yj-timeline (min-width: 1700px) {
+  .yj-tl-shell {
+    max-width: 1440px;
+    grid-template-columns: 288px minmax(0, 1fr);
+    gap: 54px;
+  }
+
+  .yj-tl-shell.mode-masonry {
+    max-width: 1780px;
+  }
+
+  .yj-stage-topbar,
+  .yj-composer,
+  .yj-date-group,
+  .yj-empty-state {
+    max-width: 940px;
+  }
+
+  .yj-tl-shell.mode-masonry .yj-stage-topbar {
+    max-width: 100%;
+  }
+
+  .yj-tl-gallery.cols-1 .yj-tl-thumb img {
+    height: 204px;
+  }
+}
+
+@container yj-timeline (max-width: 979px) {
+  .yj-tl-shell {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 820px;
+    padding: 20px 24px 56px;
+  }
+
+  .yj-tl-shell.mode-masonry {
+    max-width: 100%;
+  }
+
+  .yj-tl-sidebar {
+    display: none;
+  }
+
+  .yj-tl-compact-strip {
+    display: flex;
+  }
+}
+
+/* Use the card's actual width, since a desktop gallery can have narrow columns. */
+@container yj-timeline-card (max-width: 450px) {
+  .youjula-timeline-root[lang="en"] .yj-act-btn > span {
+    display: none;
+  }
+}
+
+@container yj-timeline-stage (min-width: 540px) and (max-width: 749px) {
+  .youjula-timeline-root[lang="en"] .yj-search-box {
+    min-width: 104px;
+    width: 104px;
+    padding-inline: 8px;
+  }
+  .youjula-timeline-root[lang="en"] .yj-search-box input {
+    min-width: 0;
+    width: 100%;
+  }
+  .youjula-timeline-root[lang="en"] .yj-seg-btn > span {
+    display: none;
+  }
+  .youjula-timeline-root[lang="en"] .yj-stage-left .yj-pill-btn {
+    padding-inline: 5px;
+  }
+}
+
+@container yj-timeline (max-width: 639px) {
+  .yj-tl-header-banner {
+    padding: 14px 16px;
+  }
+
+  .yj-tl-shell {
+    padding: 16px 16px 48px;
+  }
+
+  .yj-feed.masonry,
+  .yj-feed.masonry[data-cols="3"],
+  .yj-feed.masonry[data-cols="2"] {
+    grid-template-columns: 1fr;
+  }
+}

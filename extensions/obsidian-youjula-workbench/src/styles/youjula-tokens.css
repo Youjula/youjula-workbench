@@ -1,0 +1,290 @@
+/* Shared visual tokens for Youjula Workbench (Canvas + Timeline + Console).
+ * Aligned 1:1 with extensions/obsidian-youjula-workbench/DESIGN.md v1.0.
+ * Strictly scoped to .youjula-surface so Obsidian host styles are never polluted.
+ */
+.youjula-surface {
+  --yj-hue: 243;
+
+  /* Neutral surfaces & text (Light baseline aligned with tokens.css) */
+  --yj-bg-canvas: #ebedee;
+  --yj-canvas-dot: #a1a1aa;
+  --yj-bg-card: #ffffff;
+  --yj-bg-subtle: #f4f4f6;
+  --yj-bg-hover: #e4e4e7;
+
+  --yj-text: #09090b;
+  --yj-text-primary: var(--yj-text);
+  --yj-text-body: #3f3f46;
+  --yj-text-secondary: #52525b;
+  --yj-text-muted: #71717a;
+  /* 仅装饰用途（分割符/禁用态/静息隐去符）；可读文字禁用 */
+  --yj-text-faint: #a1a1aa;
+
+  --yj-border: #d4d4d8;
+  --yj-border-subtle: #e4e4e7;
+  --yj-border-hair: rgba(15, 23, 42, 0.06);
+  --yj-rule-soft: rgba(15, 23, 42, 0.065);
+
+  /* 4px baseline spacing ladder (DESIGN.md v1.7) */
+  --yj-space-1: 4px;
+  --yj-space-2: 8px;
+  --yj-space-3: 12px;
+  --yj-space-4: 16px;
+  --yj-space-5: 20px;
+  --yj-space-6: 24px;
+  --yj-space-7: 32px;
+  --yj-space-8: 40px;
+  --yj-space-9: 48px;
+  --yj-space-10: 64px;
+
+  /* Primary accent & signature canvas relation gradient */
+  --yj-accent: #4f46e5;
+  --yj-accent-rgb: 79, 70, 229;
+  --yj-accent-strong: #4338ca;
+  --yj-accent-soft: hsla(var(--yj-hue), 78%, 60%, 0.1);
+  --yj-accent-border: hsla(var(--yj-hue), 78%, 60%, 0.28);
+  --yj-on-accent: #ffffff;
+  --yj-selected-width: 2px;
+  --yj-selected-ring: color-mix(in srgb, var(--yj-accent) 78%, transparent);
+  --yj-selected-halo: 0 0 0 3px color-mix(in srgb, var(--yj-accent) 11%, transparent);
+  --yj-focus-ring: 1.5px solid var(--yj-accent-border);
+
+  --yj-edge-start: #6366f1;
+  --yj-edge-mid: #a855f7;
+  --yj-edge-end: #ec4899;
+  --yj-edge-selected: #818cf8;
+
+  --yj-gradient-signature: linear-gradient(
+    135deg,
+    var(--yj-edge-start),
+    var(--yj-edge-end)
+  );
+  --yj-gradient-signature-v: linear-gradient(
+    180deg,
+    var(--yj-edge-start),
+    var(--yj-edge-end)
+  );
+  --yj-gradient-mist:
+    radial-gradient(
+      circle at 16% 24%,
+      color-mix(in srgb, var(--yj-edge-start) 16%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 86% 78%,
+      color-mix(in srgb, var(--yj-edge-end) 13%, transparent),
+      transparent 52%
+    );
+
+  /* High-contrast action button (matches .link-footer a) */
+  --yj-btn-dark: #27272a;
+  --yj-btn-dark-hover: #3f3f46;
+  --yj-btn-dark-text: #ffffff;
+
+  /* Frosted glass layers */
+  --yj-glass: rgba(255, 255, 255, 0.85);
+  --yj-glass-control: rgba(235, 237, 238, 0.8);
+  --yj-glass-menu: rgba(235, 237, 238, 0.9);
+  --yj-glass-panel-border: rgba(0, 0, 0, 0.05);
+
+  /* Shadows */
+  --yj-shadow-card:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --yj-shadow-ambient:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -6px rgba(15, 23, 42, 0.06);
+  --yj-shadow-hover:
+    0 4px 12px rgba(15, 23, 42, 0.06),
+    0 14px 32px -8px rgba(15, 23, 42, 0.1);
+  --yj-shadow-control:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --yj-shadow-panel:
+    0 8px 32px rgba(0, 0, 0, 0.36), inset 0 1px rgba(255, 255, 255, 0.1);
+
+  /* Radii ladder */
+  --yj-radius-shell: 24px;
+  --yj-radius-card: 16px;
+  --yj-radius-inner: 14px;
+  --yj-radius-panel: 12px;
+  --yj-radius-media: 10px;
+  --yj-radius-control: 8px;
+  --yj-radius-compact: 7px;
+  --yj-radius-pill: 999px;
+  --yj-radius-micro: 3px;
+
+  /* Semantic status palette */
+  --yj-status-ref-fg: #0f766e;
+  --yj-status-ref-bg: #f0fdfa;
+  --yj-status-done-fg: #15803d;
+  --yj-status-done-bg: #f0fdf4;
+  --yj-status-warn-fg: #9a6700;
+  --yj-status-warn-bg: #fefce8;
+  --yj-status-danger-fg: #dc2626;
+  --yj-status-danger-bg: #fef2f2;
+  --yj-status-ok: #047857;
+  --yj-status-warn: #b45309;
+  --yj-status-err: #dc2626;
+  --yj-err: #dc2626;
+
+  --yj-minimap-mask: rgba(240, 240, 240, 0.6);
+  --yj-minimap-node: #c7c7d2;
+  --yj-minimap-node-cast: #18181b;
+
+  /* Scheme D calendar heatmap 5 levels */
+  --yj-heat-0: rgba(15, 23, 42, 0.06);
+  --yj-heat-1: hsla(var(--yj-hue), 78%, 59%, 0.18);
+  --yj-heat-2: hsla(var(--yj-hue), 78%, 59%, 0.38);
+  --yj-heat-3: hsla(var(--yj-hue), 78%, 59%, 0.64);
+  --yj-heat-4: hsla(var(--yj-hue), 78%, 59%, 0.92);
+
+  --yj-font-sans: Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --yj-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* Layered z-index ladder (R2/R4.2) */
+  --yj-z-node-drag: 30; /* canvas node being dragged; inside the React Flow viewport, < node toolbar 35 < hud */
+  --yj-z-hud: 48;
+  --yj-z-tray-bg: 55;
+  --yj-z-drawer: 60;
+  --yj-z-picker: 65;
+  --yj-z-console-bg: 68;
+  --yj-z-popover-rich: 70;
+  --yj-z-tray-fg: 74;
+  --yj-z-console-fg: 74;
+  --yj-z-menu: 80;
+  --yj-z-dialog-overlay: 90;
+  --yj-z-dialog: 91;
+  --yj-z-banner: 100;
+  --yj-z-popover: 120;
+  --yj-z-subboard-pop: 130;
+  --yj-z-inline-ai-pill: 152;
+  --yj-z-inline-ai: 155;
+  --yj-z-toast: 160;
+  --yj-z-modal: 220;
+  --yj-z-drag-ghost: 500;
+}
+
+.theme-dark .youjula-surface {
+  --yj-bg-canvas: #141518;
+  --yj-canvas-dot: #3f3f46;
+  --yj-bg-card: #1d1f24;
+  --yj-bg-subtle: #252830;
+  --yj-bg-hover: #2e323b;
+
+  --yj-text: #f4f4f5;
+  --yj-text-primary: var(--yj-text);
+  --yj-text-body: #d4d4d8;
+  --yj-text-secondary: #d4d4d8;
+  --yj-text-muted: #a1a1aa;
+  /* 仅装饰用途（分割符/禁用态/静息隐去符）；可读文字禁用 */
+  --yj-text-faint: #71717a;
+
+  --yj-border: #323640;
+  --yj-border-subtle: #272a33;
+  --yj-border-hair: rgba(255, 255, 255, 0.07);
+  --yj-rule-soft: rgba(255, 255, 255, 0.065);
+
+  --yj-accent: #818cf8;
+  --yj-accent-rgb: 129, 140, 248;
+  --yj-accent-strong: #a5b4fc;
+  --yj-accent-soft: hsla(var(--yj-hue), 84%, 74%, 0.16);
+  --yj-accent-border: hsla(var(--yj-hue), 84%, 74%, 0.36);
+  --yj-on-accent: #09090b;
+  --yj-selected-ring: color-mix(in srgb, var(--yj-accent) 78%, transparent);
+  --yj-selected-halo: 0 0 0 3px color-mix(in srgb, var(--yj-accent) 16%, transparent);
+
+  --yj-edge-start: #818cf8;
+  --yj-edge-mid: #c084fc;
+  --yj-edge-end: #f472b6;
+  --yj-edge-selected: #a5b4fc;
+  --yj-gradient-mist:
+    radial-gradient(
+      circle at 16% 24%,
+      color-mix(in srgb, var(--yj-edge-start) 18%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 86% 78%,
+      color-mix(in srgb, var(--yj-edge-end) 14%, transparent),
+      transparent 54%
+    );
+
+  --yj-btn-dark: #f4f4f5;
+  --yj-btn-dark-hover: #e4e4e7;
+  --yj-btn-dark-text: #09090b;
+
+  --yj-glass: rgba(29, 31, 36, 0.84);
+  --yj-glass-control: rgba(29, 31, 36, 0.78);
+  --yj-glass-menu: rgba(24, 26, 31, 0.88);
+  --yj-glass-panel-border: rgba(255, 255, 255, 0.08);
+
+  --yj-shadow-card:
+    0 4px 10px -2px rgba(0, 0, 0, 0.34), 0 2px 4px -2px rgba(0, 0, 0, 0.24);
+  --yj-shadow-ambient:
+    0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 28px -8px rgba(0, 0, 0, 0.42);
+  --yj-shadow-hover:
+    0 6px 16px rgba(0, 0, 0, 0.38), 0 18px 36px -8px rgba(0, 0, 0, 0.56);
+  --yj-shadow-control: 0 12px 24px -4px rgba(0, 0, 0, 0.42);
+  --yj-shadow-panel:
+    0 10px 36px rgba(0, 0, 0, 0.56), inset 0 1px rgba(255, 255, 255, 0.08);
+
+  --yj-status-ref-fg: #5eead4;
+  --yj-status-ref-bg: rgba(20, 184, 166, 0.16);
+  --yj-status-done-fg: #86efac;
+  --yj-status-done-bg: rgba(34, 197, 94, 0.16);
+  --yj-status-warn-fg: #fde047;
+  --yj-status-warn-bg: rgba(234, 179, 8, 0.16);
+  --yj-status-danger-fg: #fca5a5;
+  --yj-status-danger-bg: rgba(239, 68, 68, 0.16);
+  --yj-status-ok: #34d399;
+  --yj-status-warn: #fbbf24;
+  --yj-status-err: #f87171;
+  --yj-err: #f87171;
+
+  --yj-minimap-mask: rgba(10, 11, 14, 0.68);
+  --yj-minimap-node: #525866;
+  --yj-minimap-node-cast: #9ca3af;
+
+  --yj-heat-0: rgba(255, 255, 255, 0.06);
+  --yj-heat-1: hsla(var(--yj-hue), 84%, 70%, 0.2);
+  --yj-heat-2: hsla(var(--yj-hue), 84%, 70%, 0.4);
+  --yj-heat-3: hsla(var(--yj-hue), 84%, 70%, 0.68);
+  --yj-heat-4: hsla(var(--yj-hue), 84%, 70%, 0.92);
+}
+
+.youjula-surface[data-gradient="off"] {
+  --yj-edge-start: var(--yj-heat-2);
+  --yj-edge-mid: var(--yj-heat-3);
+  --yj-edge-end: var(--yj-accent);
+  --yj-gradient-signature: var(--yj-accent);
+  --yj-gradient-signature-v: var(--yj-accent);
+  --yj-gradient-mist: radial-gradient(
+    circle at 18% 26%,
+    var(--yj-accent-soft),
+    transparent 55%
+  );
+}
+
+/* Bridge legacy tokens.css variables so core canvas, cards, handles, and dialogs follow .theme-dark */
+.theme-dark .youjula-workbench-root {
+  --bg: var(--yj-bg-canvas, #141518);
+  --canvas: var(--yj-bg-canvas, #141518);
+  --canvas-dot: var(--yj-canvas-dot, #3f3f46);
+  --card: var(--yj-bg-card, #1d1f24);
+  --accent: var(--yj-accent, #818cf8);
+  --text: var(--yj-text, #f4f4f5);
+  --muted: var(--yj-text-muted, #a1a1aa);
+  --border: var(--yj-border, #323640);
+  --glass: var(--yj-glass, rgba(29, 31, 36, 0.84));
+  --glass-control: var(--yj-glass-control, rgba(28, 30, 36, 0.78));
+  --glass-settings: var(--yj-glass-control, rgba(28, 30, 36, 0.78));
+  --glass-menu: var(--yj-glass-menu, rgba(24, 26, 31, 0.88));
+  --glass-panel-border: var(--yj-glass-panel-border, rgba(255, 255, 255, 0.08));
+  --glass-control-shadow: var(--yj-shadow-control);
+  --glass-panel-shadow: var(--yj-shadow-panel);
+  --edge-start: var(--yj-edge-start, #818cf8);
+  --edge-end: var(--yj-edge-end, #f472b6);
+  --edge-selected: var(--yj-edge-selected, #a5b4fc);
+  --card-shadow: var(--yj-shadow-card);
+  color: var(--yj-text, #f4f4f5);
+  background: var(--yj-bg-canvas, #141518);
+}

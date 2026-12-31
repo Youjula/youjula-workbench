@@ -1,0 +1,203 @@
+.youjula-workbench-root .home-page {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 15% 10%, #dcdcf333, transparent 48%),
+    radial-gradient(ellipse at 86% 85%, #f2dcef22, transparent 50%),
+    var(--canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+}
+.youjula-workbench-root .home-content {
+  width: 768px;
+  max-width: 100%;
+  text-align: center;
+  flex-shrink: 0;
+}
+.youjula-workbench-root .home-brand {
+  margin: 0 auto 24px;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #7c3aed, #6d16ed);
+  box-shadow: 0 8px 16px #00000016;
+}
+.youjula-workbench-root .home-content h1 {
+  font-size: 48px;
+  line-height: 1.2;
+  letter-spacing: -1.8px;
+  margin: 0 0 12px;
+  font-weight: 750;
+}
+.youjula-workbench-root .home-subtitle {
+  font-size: 18px;
+  color: var(--muted);
+  margin: 0;
+}
+.youjula-workbench-root .home-entries {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 48px;
+}
+.youjula-workbench-root .home-entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  width: 372px;
+  max-width: 100%;
+  padding: 32px;
+  height: 250px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: white;
+  text-align: left;
+}
+.youjula-workbench-root .home-entry:hover:not(:disabled) {
+  background: white;
+  border-color: #a78bfa;
+  box-shadow: 0 8px 24px #4f46e510;
+}
+.youjula-workbench-root .home-entry:disabled {
+  opacity: 1;
+}
+.youjula-workbench-root .home-entry-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  border: 1px solid #f4d88c;
+  background: #fffbeb;
+  color: #e9a000;
+}
+.youjula-workbench-root .home-entry .home-entry-icon svg {
+  width: 26px;
+  height: 26px;
+}
+.youjula-workbench-root .home-entry strong {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.youjula-workbench-root .home-entry > span:last-of-type {
+  color: var(--muted);
+  font-size: 14px;
+}
+.youjula-workbench-root .home-entry small {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.youjula-workbench-root .home-recent {
+  width: 448px;
+  max-width: 100%;
+  margin: 26px auto 0;
+}
+.youjula-workbench-root .home-recent h2 {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+.youjula-workbench-root .recent-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.youjula-workbench-root .home-recent .recent-project-list {
+  max-height: 110px;
+  overflow: auto;
+}
+.youjula-workbench-root .recent-project-list button {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.youjula-workbench-root .home-recent .recent-project-list button {
+  min-height: 46px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.youjula-workbench-root .recent-empty {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+}
+.youjula-workbench-root .home-boundaries {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.youjula-workbench-root .home-boundaries button {
+  padding: 4px;
+  font-size: 11px;
+  text-decoration: underline;
+}
+.youjula-workbench-root .home-project-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.youjula-workbench-root .home-project-heading {
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #d4d4d866;
+  color: var(--muted);
+  font-size: 12px;
+}
+.youjula-workbench-root .home-project-heading button {
+  color: #7c3aed;
+}
+.youjula-workbench-root .home-project-panel .recent-project-list {
+  padding: 16px 28px;
+  overflow: auto;
+  flex: 1;
+}
+.youjula-workbench-root .home-project-panel .recent-project-list button {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.youjula-workbench-root .home-project-note {
+  font-size: 11px;
+  padding: 0 16px;
+  color: var(--muted);
+}
+@media (max-height: 850px) {
+  .youjula-workbench-root .home-page {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 800px) {
+  .youjula-workbench-root .home-content h1 {
+    font-size: 38px;
+  }
+  .youjula-workbench-root .home-boundaries {
+    flex-wrap: wrap;
+  }
+}
