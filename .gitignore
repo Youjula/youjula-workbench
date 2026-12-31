@@ -13,6 +13,8 @@
 # Only reviewed community files and workflows are shared.
 !/.github/
 /.github/*
+!/.github/CODE_OF_CONDUCT.md
+!/.github/ISSUE_TEMPLATE.md
 !/.github/ISSUE_TEMPLATE/
 !/.github/PULL_REQUEST_TEMPLATE.md
 !/.github/workflows/

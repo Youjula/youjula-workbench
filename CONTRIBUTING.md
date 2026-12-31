@@ -1,6 +1,6 @@
 # Contributing to Youjula Workbench · 参与贡献
 
-[English guide](README.md) · [中文介绍](README.zh-CN.md) · [Security policy / 安全报告](SECURITY.md)
+[English guide](README.md) · [中文介绍](README.zh-CN.md) · [Security policy / 安全报告](SECURITY.md) · [Community guidelines / 社区行为准则](.github/CODE_OF_CONDUCT.md)
 
 English and Chinese are both welcome. A short reproduction using a sample board, a clearer translation or a focused regression test all help.
 
