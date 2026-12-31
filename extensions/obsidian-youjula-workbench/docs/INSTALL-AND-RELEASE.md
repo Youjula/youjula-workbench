@@ -1,20 +1,20 @@
 # Youjula Workbench Obsidian 插件 · 安装、升级、回滚与双轨使用说明
 
-> **适用版本**：`v1.2.2`（桌面端 Obsidian `>= 1.12.3`）
-> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.2) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.2/`
+> **适用版本**：`v1.2.3`（桌面端 Obsidian `>= 1.12.3`）
+> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.3) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.3/`
 
 ---
 
 ## 1. 发布包内容（仅 3 个运行文件 + 校验清单）
 
-在 GitHub Release 的 **Assets** 中选择 `youjula-workbench-v1.2.2.zip`。ZIP 只包含插件目录和三份运行文件。校验清单与发布信息在同一页单独下载。本地执行 `npm run release-pack` 生成的目录如下。
+在 GitHub Release 的 **Assets** 中选择 `youjula-workbench-v1.2.3.zip`。ZIP 只包含插件目录和三份运行文件。校验清单与发布信息在同一页单独下载。本地执行 `npm run release-pack` 生成的目录如下。
 
 ```text
-dist/release/youjula-workbench-v1.2.2/
+dist/release/youjula-workbench-v1.2.3/
   youjula-workbench/
     main.js               # 打包后的插件逻辑
     styles.css            # 作用域样式表（.youjula-* / .yj-*）
-    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.2）
+    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.3）
   SHA256SUMS.txt          # 三文件 SHA-256 校验值
   release-manifest.json   # 版本、Git 提交与 发布包扫描摘要
 ```
@@ -87,4 +87,4 @@ dist/release/youjula-workbench-v1.2.2/
 
 在插件目录使用 Node.js 24。执行 `npm ci`、`npm run build:demo`、`node scripts/check-demo.mjs` 可构建并检查公开文件。执行 `npm run verify:demo` 会启动临时本机静态站点，用独立 Chromium 或 Chrome 实测。将站点 URL 放在 `npm run verify:demo --` 后可验证线上部署。
 
-[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.2`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。
+[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.3`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。

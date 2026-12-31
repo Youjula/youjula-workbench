@@ -23,10 +23,15 @@ Use Node.js 24 and npm. From the repository root, install the locked dependencie
 使用 Node.js 24 和 npm，从仓库根目录执行以下命令。链接卡和语言测试无需安装 Obsidian、准备笔记库或配置密钥。
 
 ```sh
-cd extensions/obsidian-youjula-workbench
 npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+cd extensions/obsidian-youjula-workbench
 node --test tests/demo-links.test.mjs tests/ui-language.test.mjs
 ```
+
+The root build reproduces the release files `main.js` and `styles.css` for the community directory. It uses the same desktop build and license checks as the extension. Script rendering and script preloads are disabled in the desktop React DOM renderer. When upgrading React DOM, review the renderer source and run `tests/desktop-renderer.test.mjs`. Keep the workspace and standalone npm locks in sync.
+
+根目录构建会把桌面插件的 `main.js` 和 `styles.css` 输出到仓库根目录，便于社区目录复现。升级 React DOM 时请重新核对桌面端禁用脚本渲染和预加载的构建规则，并同步工作区与子目录的依赖锁。
 
 Run the remaining commands from this same directory. For a demo change, build the web app and run its browser checks with Chrome or Playwright Chromium installed. Leave `YJ_DEMO_URL` unset to run locally. The script starts and stops a loopback server and saves screenshots under `.local/demo-evidence/local/`.
 

@@ -29,10 +29,14 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-fund --no-audit
+        working-directory: .
+      - name: Reproduce the desktop release from the repository root
+        working-directory: .
+        run: npm run build
       - run: npm run typecheck
       - run: npm test
       - name: Check the desktop build, licenses and import boundaries
-        run: npm run build && npm run check-arch
+        run: npm run build && cmp ../../main.js dist/main.js && cmp ../../styles.css dist/styles.css && npm run check-arch
       - name: Check the three plugin files
         run: npm run release-pack -- --skip-build
       - name: Validate the static demo without publishing

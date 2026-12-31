@@ -20,6 +20,14 @@ await appendFile(resolve(root, "dist/main.js"), noticeComment(license) + await c
 
 console.log("Built Obsidian Youjula Workbench plugin -> dist/main.js, dist/styles.css, dist/manifest.json");
 
+// Obsidian's directory reproduces the plugin from the repository root.
+// Copy the final bytes only after the bundled licenses have been verified.
+if (process.argv.includes("--root-output")) {
+  for (const file of ["main.js", "styles.css"]) {
+    await copyFile(resolve(root, "dist", file), resolve(root, "../..", file));
+  }
+}
+
 if (syncTest) {
   const testVaultRoot = resolve(root, ".local/test-vault");
   const testPluginDir = resolve(testVaultRoot, ".obsidian/plugins/youjula-workbench");

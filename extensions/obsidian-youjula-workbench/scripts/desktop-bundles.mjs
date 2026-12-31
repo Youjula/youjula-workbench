@@ -1,3 +1,4 @@
+import { desktopRenderer } from "./desktop-renderer.mjs";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +16,7 @@ export function buildDesktopBundles({ write = true } = {}) {
     build({
       ...options,
       entryPoints: ["src/main.ts"],
+      plugins: [desktopRenderer],
       external: ["obsidian", "electron"],
       platform: "browser",
       format: "cjs",

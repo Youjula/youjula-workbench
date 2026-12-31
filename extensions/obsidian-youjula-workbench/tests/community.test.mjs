@@ -73,3 +73,17 @@ test("documentation links and light/dark screenshots resolve within the reposito
     }
   }
 });
+
+test("the directory installs the same locked packages as the standalone desktop build", () => {
+  const workspace = relative(repo, plugin).split(sep).join("/");
+  const rootPackage = json(resolve(repo, "package.json"));
+  const rootLock = json(resolve(repo, "package-lock.json"));
+  const lock = json(resolve(plugin, "package-lock.json"));
+  assert.deepEqual(rootPackage.workspaces, [workspace]);
+  assert.equal(rootPackage.version, lock.version);
+  assert.equal(rootLock.packages[""].version, lock.version);
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    const key = path ? workspace + "/" + path : workspace;
+    assert.deepEqual(rootLock.packages[key], entry, key);
+  }
+});

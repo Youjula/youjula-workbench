@@ -1,12 +1,12 @@
 {
   "name": "youjula-workbench",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/vault-store.test.mjs tests/link-preview.test.mjs tests/timeline-model.test.mjs tests/ai-console.test.mjs tests/ai-profiles.test.mjs tests/gemini-decisions.test.mjs tests/canvas-a3.test.mjs tests/note-rich-text.test.mjs tests/subboards.test.mjs tests/live-frame.test.mjs tests/cockpit-markdown.test.mjs tests/cockpit-digest.test.mjs tests/cockpit-signals.test.mjs tests/cockpit-inbox.test.mjs tests/t3-inbox-sync.test.mjs tests/workspace-context.test.mjs tests/contracts-and-hygiene.test.mjs tests/backup-restore.test.mjs tests/perf-equivalence.test.mjs tests/prop-check-selftest.test.mjs tests/bug-props-ssrf.test.mjs tests/bug-props-canvas.test.mjs tests/bug-props-vault.test.mjs tests/bug-props-content.test.mjs tests/bug-props-commands.test.mjs tests/invariant-counterexamples.test.mjs tests/column-acceptance.test.mjs tests/clipboard-wheel.test.mjs tests/p0-search-and-ledger.test.mjs tests/p1-convergence-and-readable.test.mjs tests/media-ai-hydration.test.mjs tests/demo-data.test.mjs tests/ui-language.test.mjs tests/example-languages.test.mjs tests/panels-language.test.mjs tests/demo-links.test.mjs tests/third-party-notices.test.mjs tests/community.test.mjs",
+    "test": "node --test tests/vault-store.test.mjs tests/link-preview.test.mjs tests/timeline-model.test.mjs tests/ai-console.test.mjs tests/ai-profiles.test.mjs tests/gemini-decisions.test.mjs tests/canvas-a3.test.mjs tests/note-rich-text.test.mjs tests/subboards.test.mjs tests/live-frame.test.mjs tests/cockpit-markdown.test.mjs tests/cockpit-digest.test.mjs tests/cockpit-signals.test.mjs tests/cockpit-inbox.test.mjs tests/t3-inbox-sync.test.mjs tests/workspace-context.test.mjs tests/contracts-and-hygiene.test.mjs tests/backup-restore.test.mjs tests/perf-equivalence.test.mjs tests/prop-check-selftest.test.mjs tests/bug-props-ssrf.test.mjs tests/bug-props-canvas.test.mjs tests/bug-props-vault.test.mjs tests/bug-props-content.test.mjs tests/bug-props-commands.test.mjs tests/invariant-counterexamples.test.mjs tests/column-acceptance.test.mjs tests/clipboard-wheel.test.mjs tests/p0-search-and-ledger.test.mjs tests/p1-convergence-and-readable.test.mjs tests/media-ai-hydration.test.mjs tests/demo-data.test.mjs tests/ui-language.test.mjs tests/example-languages.test.mjs tests/panels-language.test.mjs tests/demo-links.test.mjs tests/third-party-notices.test.mjs tests/community.test.mjs tests/desktop-renderer.test.mjs",
     "build": "node scripts/build.mjs",
     "build:demo": "tsc -p demo/tsconfig.json && node scripts/build-demo.mjs",
     "verify:demo": "node scripts/verify-demo.mjs",
