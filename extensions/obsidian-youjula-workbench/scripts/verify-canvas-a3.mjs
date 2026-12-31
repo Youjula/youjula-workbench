@@ -1268,19 +1268,33 @@ try {
     assert.ok(listBox);
     // The default checklist has no visible header and its editable rows are nodrag.
     // Pick an exposed point on the drag surface at the current zoom.
-    const grip = await nodeLoc.evaluate((node) => {
-      const rect = node.getBoundingClientRect();
-      for (const dy of [2, 4, 8, 12, rect.height - 3, rect.height / 2]) {
-        for (const fx of [0.3, 0.5, 0.7, 0.12, 0.88]) {
-          const x = Math.round(rect.left + rect.width * fx);
-          const y = Math.round(rect.top + dy);
-          const hit = document.elementFromPoint(x, y);
-          if (hit?.closest(".react-flow__node") === node &&
-              !hit.closest(".nodrag, .react-flow__handle, button, input, textarea, audio, video, [contenteditable=true]")) {
-            return { x, y };
+    // fitView and the tray may still be settling. Require the same hittable
+    // point on two consecutive frames, including at fractional desktop DPI.
+    const grip = await nodeLoc.evaluate(async (node) => {
+      function findGrip() {
+        const rect = node.getBoundingClientRect();
+        for (const dy of [2, 4, 8, 12, rect.height - 3, rect.height / 2]) {
+          for (const fx of [0.3, 0.5, 0.7, 0.12, 0.88]) {
+            const x = Math.round(rect.left + rect.width * fx);
+            const y = Math.round(rect.top + dy);
+            const hit = document.elementFromPoint(x, y);
+            if (hit?.closest(".react-flow__node") === node &&
+                !hit.closest(".nodrag, .react-flow__handle, button, input, textarea, audio, video, [contenteditable=true]")) {
+              return { x, y };
+            }
           }
         }
       }
+      const deadline = performance.now() + 3000;
+      let previous;
+      while (node.isConnected && performance.now() < deadline) {
+        await new Promise(requestAnimationFrame);
+        const point = findGrip();
+        if (point && point.x === previous?.x && point.y === previous.y) return point;
+        previous = point;
+      }
+      const rect = node.getBoundingClientRect();
+      throw Error("No stable drag surface for " + node.dataset.id + " at " + JSON.stringify(rect));
     });
     assert.ok(grip, `No exposed drag surface: ${nodeLoc}`);
     await page.mouse.move(grip.x, grip.y);
