@@ -1,7 +1,8 @@
 // yj-patch: uiLanguage:attachmentReader
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: application/attachmentReader.ts:fetch
-import { hostFetch, hostPortalRoot, readRasterDimensions, runtimeTimers } from "../../../shared/index.ts";
+// yj-patch: attachmentReader:ownerDocument
+import { createDetachedElement, hostFetch, hostPortalRoot, readRasterDimensions, runtimeTimers } from "../../../shared/index.ts";
 import { imageMime, MAX_FILE_BYTES } from "../../shared/domain/files.ts";
 export async function inspectImageBlob(
   bytes: Uint8Array,
@@ -44,7 +45,7 @@ export async function readVideoDimensions(
   }
   const playbackMime = mime === "video/quicktime" ? "video/mp4" : mime || "video/mp4";
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: playbackMime }));
-  const video = hostPortalRoot().ownerDocument.createElement("video");
+  const video = createDetachedElement(hostPortalRoot().ownerDocument, "video");
   video.muted = true;
   video.preload = "metadata";
   video.src = url;
@@ -108,7 +109,7 @@ export async function downloadAttachment(
     new Blob([bytes], { type: "application/octet-stream" }),
   );
   const doc = hostPortalRoot().ownerDocument;
-  const a = doc.createElement("a");
+  const a = createDetachedElement(doc, "a");
   a.href = url;
   a.download = name;
   doc.body.append(a);
@@ -128,7 +129,7 @@ export async function copyImageAttachmentToClipboard(
   if (blob.type !== "image/png") {
     const bmp = await createImageBitmap(blob);
     try {
-      const canvas = hostPortalRoot().ownerDocument.createElement("canvas");
+      const canvas = createDetachedElement(hostPortalRoot().ownerDocument, "canvas");
       canvas.width = bmp.width;
       canvas.height = bmp.height;
       const ctx = canvas.getContext("2d");

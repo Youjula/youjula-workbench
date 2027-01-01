@@ -472,8 +472,7 @@
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.youjula-workbench-root .yj-cn-composer-card:focus-within,
-.youjula-workbench-root .yj-cn-composer-card:has(textarea.yj-cn-ta:focus-visible) {
+.youjula-workbench-root .yj-cn-composer-card:focus-within {
   border-color: transparent;
   outline: var(--yj-focus-ring);
   outline-offset: -1px;

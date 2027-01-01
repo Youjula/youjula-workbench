@@ -1,4 +1,5 @@
 import { renderExampleCover } from "../src/modules/canvas/example-cover.ts";
+import { createDetachedElement } from "../src/shared/index.ts";
 
 export type LinkArt = "travel" | "phases" | "design-studio";
 
@@ -12,7 +13,7 @@ const palettes = [
 // Four small prints of a waxing Moon, or a wide landscape keyed only by the domain.
 // The URL itself is never sent to an image provider or drawn into the attachment.
 async function landscape(seed: number, phase?: number) {
-  const canvas = document.createElement("canvas");
+  const canvas = createDetachedElement(window.document, "canvas");
   const lunar = phase !== undefined;
   const w = canvas.width = lunar ? 400 : 720;
   const h = canvas.height = lunar ? 368 : 320;

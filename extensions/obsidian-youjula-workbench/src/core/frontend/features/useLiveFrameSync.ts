@@ -3,6 +3,7 @@ import { viewTimeout, viewWindow } from "../application/viewWindow";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   acknowledgeLiveFileUpdate,
+  createDetachedElement,
   formatRelativeAge,
   getLiveSessionEntry,
   hostReadVaultText,
@@ -333,7 +334,8 @@ export function useLiveFrameSync({
     if (!hostEl) return;
     let active = true;
     let cleanup: (() => void) | null = null;
-    const stage = hostEl.ownerDocument.createElement("div");
+    // yj-patch: useLiveFrameSync:detachedPreview
+    const stage = createDetachedElement(hostEl.ownerDocument, "div");
     void hostRenderMarkdown(state.content, stage, filePath, rootElRef.current)
       .then((dispose) => {
         if (!active || !mdHostRef.current) {
@@ -345,7 +347,7 @@ export function useLiveFrameSync({
       })
       .catch(() => {
         if (active && mdHostRef.current) {
-          const fallback = mdHostRef.current.ownerDocument.createElement("pre");
+          const fallback = createDetachedElement(mdHostRef.current.ownerDocument, "pre");
           fallback.className = "yj-live-pre";
           fallback.textContent = state.content ?? "";
           mdHostRef.current.replaceChildren(fallback);

@@ -622,11 +622,20 @@ try {
   await page.mouse.move(normalBox.x + 28, normalBox.y + 18);
   await page.mouse.down();
   await page.mouse.move(normalBox.x + 68, normalBox.y + 38, { steps: 6 });
+  await normalNode.evaluate(el => {
+    if (!el.classList.contains("dragging") || getComputedStyle(el).zIndex !== "30") {
+      throw Error("Dragged card must float above static cards and below the toolbar");
+    }
+    if (el.closest(".canvas")?.getAttribute("data-yj-node-dragging") !== "true") {
+      throw Error("The canvas must suppress native media controls while a node is moving");
+    }
+  });
   const ghostDuringNormalDrag = await wbRoot.locator(".yj-drag-ghost.active").count();
   const trashActiveDuringNormalDrag = await wbRoot
     .locator(".yj-trash-pill")
     .evaluate((el) => el.classList.contains("is-drop-active") || el.classList.contains("yj-drop-receive"));
   await page.mouse.up();
+  await wbRoot.locator('.canvas[data-yj-node-dragging="true"]').waitFor({ state: "detached", timeout: 3000 });
   assert.equal(ghostDuringNormalDrag, 0, "Normal canvas node drag must not spawn fake yj-drag-ghost");
   assert.equal(trashActiveDuringNormalDrag, false, "Trash pill must stay calm during normal canvas node drag");
   await page.waitForTimeout(200);
@@ -864,6 +873,9 @@ try {
         trayZ: trayEl ? Number(getComputedStyle(trayEl).zIndex || 0) : 0,
         intersects,
         trayHighlighted: trayEl?.classList.contains("yj-drop-receive") ?? false,
+        nodeOpacity: nodeEl && getComputedStyle(nodeEl).opacity,
+        nodePointerEvents: nodeEl && getComputedStyle(nodeEl).pointerEvents,
+        nodeWidth: nodeEl?.getBoundingClientRect().width,
         nodeHiddenOverTray: nodeEl?.classList.contains("yj-drag-hidden-over-tray") ?? false,
         hitInsideTray: Boolean(hit && trayEl && trayEl.contains(hit)),
         dropPillCount: trayEl?.querySelectorAll(".yj-u-drop-pill").length ?? 0,
@@ -881,6 +893,9 @@ try {
   );
   assert.equal(inDragAudit.trayHighlighted, true, "Tray highlights only while hovered");
   assert.equal(inDragAudit.nodeHiddenOverTray, true, "Underlying React Flow node must carry .yj-drag-hidden-over-tray");
+  assert.equal(inDragAudit.nodeOpacity, "0", "Tray preview replaces the source node visually");
+  assert.equal(inDragAudit.nodePointerEvents, "none", "The source must not intercept the drop");
+  assert.ok(inDragAudit.nodeWidth > 0, "The hidden node remains measurable during drag");
   assert.equal(inDragAudit.hitInsideTray, true, "document.elementFromPoint must hit .yj-unsorted-tray during drag");
   assert.equal(inDragAudit.dropPillCount, 0, "Drop insertion line must have zero .yj-u-drop-pill text badges");
   assert.equal(inDragAudit.dropLineText, "", "Drop insertion line must be a pure horizontal line with zero text");

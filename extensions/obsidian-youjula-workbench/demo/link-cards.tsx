@@ -128,7 +128,7 @@ function LinkPicker({ w, close }: { w: ObsidianWorkspace; close: () => void }) {
   </dialog>;
 }
 
-export function DemoLinkCards({ w }: { w?: ObsidianWorkspace }) {
+export function DemoLinkCards({ w, portalRoot }: { w?: ObsidianWorkspace; portalRoot: HTMLElement }) {
   const [open, setOpen] = useState(() => new URL(location.href).searchParams.get("links") === "1");
   useEffect(() => {
     const url = new URL(location.href);
@@ -141,6 +141,6 @@ export function DemoLinkCards({ w }: { w?: ObsidianWorkspace }) {
   return <>
     <button className="yj-demo-links" aria-label={label} title={label} aria-haspopup="dialog"
       disabled={!w} onClick={() => setOpen(true)}><Link2/><span>{label}</span></button>
-    {open && w && createPortal(<LinkPicker w={w} close={() => setOpen(false)}/>, document.getElementById("app")!)}
+    {open && w && createPortal(<LinkPicker w={w} close={() => setOpen(false)}/>, portalRoot)}
   </>;
 }

@@ -1,7 +1,7 @@
 // yj-patch: uiLanguage:workspace
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: application/workspace.ts:fetch
-import { getLocalStorage, hostFetch, hostPortalRoot, runtimeTimers } from "../../../shared/index.ts";
+import { createDetachedElement, getLocalStorage, hostFetch, hostPortalRoot, runtimeTimers } from "../../../shared/index.ts";
 import {
   emptySnapshot,
   project,
@@ -1932,7 +1932,8 @@ export class Workspace {
       ],
       { type: "application/json" },
     );
-    const a = hostPortalRoot().ownerDocument.createElement("a");
+    // yj-patch: workspace:downloadDocument
+    const a = createDetachedElement(hostPortalRoot().ownerDocument, "a");
     a.href = URL.createObjectURL(blob);
     a.download = "workbench-unsaved-drafts.json";
     a.click();

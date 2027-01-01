@@ -944,15 +944,16 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     ? new Set(
         feedback.flatMap((p) => {
           const before = gestureBefore.get(p.id);
-          return before?.frameId && before.frameId !== p.frameId
-            ? [before.frameId]
-            : [];
+          return before?.frameId && before.frameId !== p.frameId ? [before.frameId] : [];
         }),
       )
     : new Set<string>();
   // yj-patch: Canvas:columnReflowAndMenu
   const selectedColumnIds = new Set([...selectedSet].flatMap((sid) => { const sc = byId.get(sid); return sc && !sc.frame && sc.frameId && byId.get(sc.frameId)?.frame?.layout === "column" ? [sc.frameId] : []; }));
+  // yj-patch: Canvas:dragPresentation
+  let nodeDragging = false;
   const display = renderNodes.map((n) => {
+    if (n.dragging) nodeDragging = true;
     const card = byId.get(n.id)!;
     const isColumn = card.frame?.layout === "column";
     const isColMember = !card.frame && !!card.frameId && byId.get(card.frameId)?.frame?.layout === "column";
@@ -995,7 +996,8 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
       draggable: !dim && w.gestureWritable,
       style: {
         ...n.style,
-        opacity: dim ? options.ghost : 1,
+        zIndex: card.frame ? n.zIndex : `var(--yj-card-z, ${n.zIndex})`,
+        opacity: `var(--yj-tray-node-opacity, ${dim ? options.ghost : 1})`,
         pointerEvents: dim ? ("none" as const) : undefined,
       },
       // yj-patch: Canvas:displayNodeSig
@@ -1175,6 +1177,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   return (
     <div
       className="canvas"
+      data-yj-node-dragging={nodeDragging || undefined}
       data-link-geometry-active={!!gesture.current || !!resize.current || !!keyboardPreview}
       ref={container}
       tabIndex={-1}
@@ -1880,11 +1883,13 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
                         ? [targetCard.id]
                         : [];
                     if (ids.length === 0 && agentIds.length === 0) return null;
+                    // yj-patch: Canvas:desktopInlineAiAction
                     return (
                       <>
                         {onOpenInlineAi && ids.length > 0 && (
                           <button
                             role="menuitem"
+                            data-yj-action="ai"
                             onClick={() => {
                               onOpenInlineAi(ids);
                               setMenu(null);

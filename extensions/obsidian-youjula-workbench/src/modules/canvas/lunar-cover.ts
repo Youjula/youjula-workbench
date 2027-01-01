@@ -1,9 +1,7 @@
-import { tr } from "../../shared/index.ts";
+import { createDetachedElement, hostPortalRoot, tr } from "../../shared/index.ts";
 
-// Obsidian provides a detached element factory. The browser demo uses standard DOM APIs.
-declare const createEl: ((tag: "canvas") => HTMLCanvasElement) | undefined;
 export function createCoverCanvas() {
-  const canvas = typeof createEl === "function" ? createEl("canvas") : window.document.createElement("canvas");
+  const canvas = createDetachedElement(hostPortalRoot().ownerDocument, "canvas");
   canvas.width = 960;
   canvas.height = 660;
   return canvas;

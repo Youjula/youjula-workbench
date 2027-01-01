@@ -1,6 +1,6 @@
 # Baked Upstream Patches (`src/core/`)
 
-This document records all **34 active patch rules** (38 file replacements across 9 active upstream files) originally applied at bundle time by `scripts/build.mjs`, plus Batch 0b, Phase 3A, Phase 3B, Phase 3C, Phase 3D, Natural UX Ergonomics, Performance Optimization, Phase 2 Stress/Slimming, Phase 3 UX Polish, Phase 4 Link Preview, Wave 0/1/2A Sub-Board adjustments, Live Frame + TODO Sync extensions, Embedded File Inline Edit + Universal Media Formats, DocumentCard Micro-Preview + Compact Card, UI Declutter, Sub-Board Deletion Lifecycle, State Decoupling, Boundary Hardening & Home Cleanup, Perf-100x Hot-Path Optimization, Slimming Consolidation, v1.0.1 Security & Invariant Hardening, v1.0.1 Desktop Acceptance Fixes, v1.0.1 Round 2 Gesture Release Fix, and v1.0.2 Plan A Link Card Speed, and M1 NoteCard Markdown Tables & C1 Project Cockpit Zone, and M2 Cockpit Inline CRUD, and M2 Semi-Auto Cockpit Digest, and M2.5 Vault Inbox, Fast Rule-Based Pre-Extract & Drift/Conflict Hints, and Atomic Cards Duplicate Contract, and Form 1 AI Morphing Capsule, DAW Take Layers, Vellum Slot & Group Frame AI Actions, and P0 Local CJK-BM25F Global Search & Clean Workbench Identity, and P1 Deterministic Spatial-Topological Artifact Convergence, Direct Raw Attachment Paths in External AI Bundle, and Optional Example Boards (**324** total `// yj-patch:` annotations in `src/core/`). Every patch site in `src/core/` is annotated with `// yj-patch: <label>` on the nearest TypeScript statement above the patch.
+This document records all **34 active patch rules** (38 file replacements across 9 active upstream files) originally applied at bundle time by `scripts/build.mjs`, plus Batch 0b, Phase 3A, Phase 3B, Phase 3C, Phase 3D, Natural UX Ergonomics, Performance Optimization, Phase 2 Stress/Slimming, Phase 3 UX Polish, Phase 4 Link Preview, Wave 0/1/2A Sub-Board adjustments, Live Frame + TODO Sync extensions, Embedded File Inline Edit + Universal Media Formats, DocumentCard Micro-Preview + Compact Card, UI Declutter, Sub-Board Deletion Lifecycle, State Decoupling, Boundary Hardening & Home Cleanup, Perf-100x Hot-Path Optimization, Slimming Consolidation, v1.0.1 Security & Invariant Hardening, v1.0.1 Desktop Acceptance Fixes, v1.0.1 Round 2 Gesture Release Fix, and v1.0.2 Plan A Link Card Speed, and M1 NoteCard Markdown Tables & C1 Project Cockpit Zone, and M2 Cockpit Inline CRUD, and M2 Semi-Auto Cockpit Digest, and M2.5 Vault Inbox, Fast Rule-Based Pre-Extract & Drift/Conflict Hints, and Atomic Cards Duplicate Contract, and Form 1 AI Morphing Capsule, DAW Take Layers, Vellum Slot & Group Frame AI Actions, and P0 Local CJK-BM25F Global Search & Clean Workbench Identity, and P1 Deterministic Spatial-Topological Artifact Convergence, Direct Raw Attachment Paths in External AI Bundle, and Optional Example Boards (**333** total `// yj-patch:` annotations in `src/core/`). Every patch site in `src/core/` is annotated with `// yj-patch: <label>` on the nearest TypeScript statement above the patch.
 
 ## 1. Active Build-Time Patches Baked Into `src/core/` (34 Rules)
 
@@ -556,3 +556,17 @@ Emits direct Vault-relative and machine-absolute binary attachment file paths (`
 | 46 | `uiLanguage:bm25Search` | `src/core/shared/domain/bm25Search.ts` | Localize generated headings and fallback labels. |
 | 47 | `uiLanguage:subboards` | `src/core/shared/domain/subboards.ts` | Localize generated headings and fallback labels. |
 | 48 | `uiLanguage:model` | `src/core/shared/domain/model.ts` | Localize generated headings and fallback labels. |
+
+## Window-aware rendering and interaction styles (9 new annotations)
+
+| # | Label | File | Reason |
+|---|---|---|---|
+| 1 | `Canvas:dragPresentation` | `src/core/frontend/adapters/reactflow/Canvas.tsx` | Reflect active drags on the canvas and let scoped styles set the node layer and tray opacity. |
+| 2 | `Canvas:desktopInlineAiAction` | `src/core/frontend/adapters/reactflow/Canvas.tsx` | Identify the inline AI action independently of its icon or label. |
+| 3 | `NodeControls:nodeActionId` | `src/core/frontend/adapters/reactflow/NodeControls.tsx` | Share action identifiers between toolbar and menu controls. |
+| 4 | `attachmentReader:ownerDocument` | `src/core/frontend/application/attachmentReader.ts` | Create video, download and image conversion elements in the host document. |
+| 5 | `workspace:downloadDocument` | `src/core/frontend/application/workspace.ts` | Create the draft export link in the board’s document. |
+| 6 | `CockpitBody:tableLayout` | `src/core/frontend/features/CockpitBody.tsx` | Mark table previews for full-width reading without a descendant selector. |
+| 7 | `LinkCard:desktopRefreshAction` | `src/core/frontend/features/LinkCard.tsx` | Mark both link refresh controls for hosts without live previews. |
+| 8 | `NoteRichEditor:highlightForeground` | `src/core/frontend/features/NoteRichEditor.tsx` | Preserve the editor highlight background and let the theme choose readable ink. |
+| 9 | `useLiveFrameSync:detachedPreview` | `src/core/frontend/features/useLiveFrameSync.ts` | Create preview and fallback nodes in their embedding pane. |

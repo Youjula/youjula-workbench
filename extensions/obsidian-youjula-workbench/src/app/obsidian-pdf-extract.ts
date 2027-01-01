@@ -1,4 +1,4 @@
-import type { ExtractedPdfContent } from "../shared/index.ts";
+import { createDetachedElement, hostPortalRoot, type ExtractedPdfContent } from "../shared/index.ts";
 
 interface PdfTextItemLike {
   str?: string;
@@ -75,7 +75,7 @@ async function renderPdfPageToJpegDataUrl(
   const longest = Math.max(baseVp.width, baseVp.height, 1);
   const scale = Math.min(2, maxEdgePx / longest);
   const viewport = page.getViewport({ scale });
-  const canvas = document.createElement("canvas");
+  const canvas = createDetachedElement(hostPortalRoot().ownerDocument, "canvas");
   canvas.width = Math.max(1, Math.round(viewport.width));
   canvas.height = Math.max(1, Math.round(viewport.height));
   try {

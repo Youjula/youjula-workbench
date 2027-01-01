@@ -7,11 +7,13 @@
 }
 .yj-demo-root {
   height: 100vh;
-  height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   color: var(--yj-text);
   background: var(--yj-bg-canvas);
+}
+@supports (height: 100dvh) {
+  .yj-demo-root { height: 100dvh; }
 }
 .yj-demo-area { position: relative; min-width: 0; overflow: hidden; }
 .yj-demo-board { position: absolute; inset: 0; }
@@ -54,7 +56,7 @@
   border-left: 1px solid var(--yj-border);
 }
 .yj-demo-actions { margin-left: auto; gap: 4px; }
-.yj-demo-bar button, .yj-demo-guide button {
+.yj-demo-bar button, .yj-demo-dialog button {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -69,8 +71,8 @@
   touch-action: manipulation;
 }
 .yj-demo-bar button svg { width: 16px; height: 16px; stroke-width: 1.8; }
-.yj-demo-bar button:hover, .yj-demo-guide button:hover { background: var(--yj-bg-subtle); color: var(--yj-text); }
-.yj-demo-bar button:focus-visible, .yj-demo-guide button:focus-visible { outline: 2px solid var(--yj-accent); }
+.yj-demo-bar button:hover, .yj-demo-dialog button:hover { background: var(--yj-bg-subtle); color: var(--yj-text); }
+.yj-demo-bar button:focus-visible, .yj-demo-dialog button:focus-visible { outline: 2px solid var(--yj-accent); }
 .yj-demo-bar .yj-demo-choose { color: var(--yj-accent-strong); font-weight: 600; }
 .yj-demo-bar .yj-demo-download {
   padding: 0 13px;
@@ -80,7 +82,7 @@
 }
 .yj-demo-bar .yj-demo-download:hover { background: var(--yj-accent-strong); color: var(--yj-on-accent); }
 .yj-demo-bar button:disabled { opacity: .6; cursor: wait; }
-.yj-demo-guide {
+.yj-demo-dialog {
   padding: 0;
   color: var(--yj-text);
   background: var(--yj-bg-card);
@@ -89,13 +91,16 @@
   border-radius: 16px;
   box-shadow: var(--yj-shadow-card);
 }
-.yj-demo-guide::backdrop { background: rgb(17 20 32 / 35%); }
-.yj-demo-guide section { padding: 28px; }
+.yj-demo-dialog::backdrop { background: rgb(17 20 32 / 35%); }
+.yj-demo-dialog section { padding: 28px; }
+.yj-demo-dialog h2 { font-size: 20px; margin: 0; }
+.yj-demo-dialog p { font-size: 13px; line-height: 1.6; color: var(--yj-text-secondary); margin-bottom: 0; }
+.yj-demo-dialog footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.yj-demo-dialog button.yj-demo-reset { background: var(--yj-accent); color: var(--yj-on-accent); }
+.yj-demo-dialog button.yj-demo-reset:hover { background: var(--yj-accent-strong); }
 .yj-demo-guide button { float: right; display: grid; place-items: center; }
-.yj-demo-guide h2 { font-size: 20px; margin: 0; }
 .yj-demo-guide ol { padding-left: 20px; line-height: 1.7; }
 .yj-demo-guide li + li { margin-top: 10px; }
-.yj-demo-guide p { font-size: 13px; line-height: 1.6; color: var(--yj-text-secondary); margin-bottom: 0; }
 .yj-demo-feedback {
   position: fixed;
   z-index: var(--yj-z-toast, 200);
@@ -110,12 +115,8 @@
 }
 /* These tools need desktop services that are excluded from the bundle. */
 .yj-demo .youjula-workbench-root :is(.yj-ai-island-btn,
-  .node-action[title^="Ask AI"], .node-action[title^="Quote in chat"],
-  .node-action[title^="让 AI"], .node-action[title^="引用至对话"],
-  .yj-frame-ai-btn:not(:first-child), .youjula-multi-toolbar button:has(.lucide-sparkles),
-  .youjula-multi-toolbar button:has(.lucide-message-square),
-  .context-menu button:has(.lucide-sparkles), .yj-hot-receipt-pill,
-  .node-menu-action:has(.lucide-sparkles), .yj-cockpit-digest-btn) { display: none; }
+  [data-yj-action="ai"], [data-yj-action="quote"], [data-yj-action="refresh-link"],
+  .yj-frame-ai-btn:not(:first-child), .yj-hot-receipt-pill, .yj-cockpit-digest-btn) { display: none; }
 .yj-demo-bar .yj-demo-badge { text-decoration: none; }
 .yj-demo-badge:hover { text-decoration: underline; }
 .yj-demo-resources {
@@ -161,8 +162,6 @@
   .yj-demo-actions { margin: 0 auto; }
 }
 
-/* An offline template has no site to refresh from. Keep edited summaries intact. */
-.yj-demo .yj-l1-wrap button:has(.lucide-refresh-cw) { display: none; }
 @media (max-width: 500px) {
   .yj-demo .yj-l1-bar .yj-l1-label { display: none; }
 }

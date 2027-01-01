@@ -657,11 +657,11 @@
   height: 1px;
   border: 0;
 }
-.youjula-workbench-root .node-resize {
-  width: 16px !important;
-  height: 16px !important;
-  background: transparent !important;
-  border: 0 !important;
+.youjula-workbench-root .react-flow__resize-control.handle.node-resize {
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: 0;
 }
 .youjula-workbench-root .react-flow__minimap {
   background: var(--yj-bg-card);
@@ -791,6 +791,6 @@
   .youjula-workbench-root .image-download,
   .youjula-workbench-root .link-footer a,
   .youjula-workbench-root .yj-card-title-btn {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms;
   }
 }

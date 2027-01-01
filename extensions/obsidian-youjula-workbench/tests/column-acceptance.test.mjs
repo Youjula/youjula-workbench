@@ -92,7 +92,8 @@ test("[columnPolicy:canvasNodeZLadder] dragged cards float above every static fr
   assert.equal(ladder["node-drag"], Z.dragging, "CSS token mirrors CANVAS_NODE_Z.dragging");
   for (const [k, v] of Object.entries(ladder)) if (k !== "node-drag") assert.ok(Z.dragging < v, `drag z below --yj-z-${k}`);
   assert.ok(Z.dragging < Z.nodeToolbar);
-  assert.match(host, /\.react-flow__node\.react-flow__node-card\.dragging\s*\{\s*z-index:\s*var\(--yj-z-node-drag,\s*30\)\s*!important;/);
+  assert.match(host, /\.react-flow__node\.react-flow__node-card\.dragging\s*\{\s*--yj-card-z:\s*var\(--yj-z-node-drag,\s*30\);/);
+  assert.ok(canvas.includes("var(--yj-card-z, ${n.zIndex})"), "React Flow uses the dragging layer with the projected layer as fallback");
   assert.match(host, /\.react-flow__node-toolbar\s*\{\s*z-index:\s*35;/);
   assert.match(canvas, /zIndex: canvasNodeZIndex\(Boolean\(card\.frame\), index\)/);
   assert.match(canvas, /elevateNodesOnSelect=\{false\}/);
@@ -405,7 +406,7 @@ test("[Canvas:frameResizeModule] live preview positions equal the committed patc
 // Round 2: native media controls / iframes swallow pointerup mid-gesture
 // ---------------------------------------------------------------------------
 const GESTURE_SEL = '[data-yj-gesture-active="true"]';
-const DRAGGING_SEL = ".react-flow__nodes:has(> .react-flow__node.dragging)";
+const DRAGGING_SEL = '[data-yj-node-dragging="true"]';
 
 /** Every top-level rule whose body disables pointer events on media/iframe. */
 function mediaPointerRules(css) {
@@ -424,10 +425,10 @@ test("[Canvas:gestureActiveAttr] obsidian-host.css drops audio/video/iframe hit-
   const rules = mediaPointerRules(host);
   assert.equal(rules.length, 1, "exactly one media/iframe pointer-events rule");
   const [{ selectors, body }] = rules;
-  assert.match(body, /pointer-events:\s*none\s*!important/);
-  assert.ok(selectors.includes(`.youjula-workbench-root .canvas${GESTURE_SEL} .react-flow__nodes :is(audio, video, iframe)`));
-  assert.ok(selectors.includes(`.youjula-workbench-root .canvas-region${GESTURE_SEL} .react-flow__nodes :is(audio, video, iframe)`));
-  assert.ok(selectors.includes(`.youjula-workbench-root ${DRAGGING_SEL} :is(audio, video, iframe)`));
+  assert.match(body, /pointer-events:\s*none;/);
+  assert.ok(selectors.includes(`.youjula-workbench-root .canvas${GESTURE_SEL} .react-flow__nodes .react-flow__node :is(audio, video, iframe)`));
+  assert.ok(selectors.includes(`.youjula-workbench-root .canvas-region${GESTURE_SEL} .react-flow__nodes .react-flow__node :is(audio, video, iframe)`));
+  assert.ok(selectors.includes(`.youjula-workbench-root .canvas${DRAGGING_SEL} .react-flow__nodes .react-flow__node :is(audio, video, iframe)`));
   for (const sel of selectors) {
     for (const tag of ["audio", "video", "iframe"]) assert.ok(sel.includes(tag), `${sel} covers ${tag}`);
     assert.ok(sel.includes(GESTURE_SEL) || sel.includes(DRAGGING_SEL), `${sel} is gated on a live gesture (rest-state controls stay clickable)`);
@@ -435,6 +436,8 @@ test("[Canvas:gestureActiveAttr] obsidian-host.css drops audio/video/iframe hit-
   }
 
   const canvas = await read("src/core/frontend/adapters/reactflow/Canvas.tsx");
+  assert.match(canvas, /if \(n\.dragging\) nodeDragging = true;/);
+  assert.match(canvas, /data-yj-node-dragging=\{nodeDragging \|\| undefined\}/);
   const begin = canvas.slice(canvas.indexOf("const beginDrag ="), canvas.indexOf("const feedbackSig ="));
   assert.match(begin, /setGestureActive\(container\.current, true\)/);
   const finish = canvas.slice(canvas.indexOf("const finishDrag ="), canvas.indexOf("const active = w.active;"));

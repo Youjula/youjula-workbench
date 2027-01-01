@@ -8,6 +8,7 @@ before(async () => {
     host: `
       export * from "./src/app/vault-port.ts";
       export * from "./src/app/desktop-runtime.ts";
+      export * from "./src/shared/dom.ts";
       export * from "./src/shared/local-storage.ts";
       export * from "./src/shared/host-runtime.ts";
       export { TFile } from "obsidian";
@@ -15,6 +16,29 @@ before(async () => {
   });
 });
 after(() => bundle?.cleanup());
+
+test("detached elements use the pane factory, including when the factory returns a main-window node", () => {
+  const { createDetachedElement } = bundle.mods.host;
+  const main = {};
+  const pane = {
+    defaultView: { createEl: tag => ({ tag, ownerDocument: main }) },
+    adoptNode(el) { el.ownerDocument = this; return el; },
+  };
+  const element = createDetachedElement(pane, "video");
+  assert.equal(element.tag, "video");
+  assert.equal(element.ownerDocument, pane);
+  pane.defaultView.createEl = tag => ({ tag, ownerDocument: pane });
+  pane.adoptNode = () => assert.fail("same-document elements need no adoption");
+  assert.equal(createDetachedElement(pane, "canvas").ownerDocument, pane);
+});
+
+test("web and detached documents can create HTML nodes without Obsidian globals", () => {
+  const { createDetachedElement } = bundle.mods.host;
+  for (const defaultView of [null, {}]) {
+    const doc = { defaultView, createElementNS: (namespace, tag) => ({ namespace, tag }) };
+    assert.deepEqual(createDetachedElement(doc, "a"), { namespace: "http://www.w3.org/1999/xhtml", tag: "a" });
+  }
+});
 
 test("window migration rebinds the listener and unregisters it, and is optional on the web", () => {
   const { onHostWindowChange } = bundle.mods.host;

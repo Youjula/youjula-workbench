@@ -401,10 +401,10 @@
   pointer-events: auto;
 }
 
-.youjula-workbench-root .canvas-region[data-yj-moving="true"] .yj-live-iframe,
-.youjula-workbench-root .canvas[data-link-geometry-active="true"] .yj-live-iframe,
-.youjula-workbench-root .react-flow__node.dragging .yj-live-iframe {
-  pointer-events: none !important;
+.youjula-workbench-root .canvas-region[data-yj-moving="true"] iframe.yj-live-iframe,
+.youjula-workbench-root .canvas[data-link-geometry-active="true"] iframe.yj-live-iframe,
+.youjula-workbench-root .react-flow__node.dragging iframe.yj-live-iframe {
+  pointer-events: none;
 }
 
 .youjula-workbench-root .yj-live-card.is-expanded .yj-live-iframe {

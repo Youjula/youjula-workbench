@@ -744,7 +744,7 @@
   .youjula-workbench-root .yj-c4-secondary-btn,
   .youjula-workbench-root .yj-c4-icon-btn,
   .youjula-workbench-root .yj-c4-asset-tile {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition: none;
+    animation: none;
   }
 }

@@ -396,15 +396,14 @@ export function NodeControls({
       {actions && (
         <NodeToolbar nodeId={parentColumnId} position={Position.Top} offset={16} isVisible className="node-toolbar nodrag nopan nowheel">
           {actions.map((a) => {
-            const Icon =
-              a.id === "duplicate" && card.frame ? Copy : icons[a.id];
-            const title =
-              a.label +
-              (a.reason && a.reason !== a.label ? " · " + a.reason : "");
+            const Icon = a.id === "duplicate" && card.frame ? Copy : icons[a.id];
+            const title = a.label + (a.reason && a.reason !== a.label ? " · " + a.reason : "");
+            // yj-patch: NodeControls:nodeActionId
             return (
               <span
                 key={a.id}
                 className="node-action"
+                data-yj-action={a.id}
                 tabIndex={a.enabled ? undefined : 0}
                 title={title}
                 aria-label={a.enabled ? undefined : title}
@@ -508,6 +507,7 @@ export function NodeMenuAction({
   return (
     <span
       className="node-menu-action"
+      data-yj-action={id}
       tabIndex={action.enabled ? undefined : 0}
       title={action.reason || undefined}
       aria-label={action.enabled ? undefined : action.reason}

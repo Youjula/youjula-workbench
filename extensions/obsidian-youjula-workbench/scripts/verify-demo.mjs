@@ -154,6 +154,16 @@ async function verify(page, url, errors) {
   assert.equal(await task.getAttribute("aria-pressed"), "false");
   await page.mouse.move(4, 64);
   await shot("01-board");
+  await nodes.locator(".card.link .link-copy").first().click();
+  const linkTools = page.locator(".link-tools .yj-l1-bar");
+  await linkTools.waitFor();
+  const refresh = linkTools.locator('[data-yj-action="refresh-link"]');
+  assert.equal(await refresh.count(), 1, "Expected the shared link toolbar");
+  assert.equal(await refresh.isVisible(), false, "Offline templates cannot fetch a new preview");
+  for (const label of ["修改标题", "修改简介", "适合内容高度"]) {
+    await linkTools.getByRole("button", { name: label }).click({ trial: true });
+  }
+  await shot("01-link-tools");
 
   const start = await node.boundingBox();
   const x = start.x + 28, y = start.y + 18;
@@ -242,6 +252,14 @@ async function verify(page, url, errors) {
   await page.locator('.yj-demo-resources a[href="./canvas-en.html"]').waitFor();
   await page.keyboard.press("Escape");
   await page.locator(".yj-demo-guide").waitFor({ state: "hidden" });
+  await button("Reset demo").click();
+  const englishReset = page.getByRole("dialog", { name: "Reset all examples" });
+  await englishReset.waitFor();
+  await shot("reset-en");
+  assert.equal(await englishReset.getByRole("button", { name: "Cancel" }).evaluate(el => el === document.activeElement), true,
+    "The safe choice must have initial focus");
+  await page.keyboard.press("Escape");
+  await englishReset.waitFor({ state: "hidden" });
   await button("Canvas settings").click();
   await page.locator('[data-language="en"][aria-pressed="true"]').waitFor();
   await shot("language-en");
@@ -292,14 +310,19 @@ async function verify(page, url, errors) {
   await result.click();
   await title.filter({ hasText: "月球观测" }).waitFor();
   await shot("06-other-board");
-  let confirmed = false;
-  page.once("dialog", async (dialog) => {
-    confirmed = dialog.type() === "confirm";
-    await dialog.accept();
-  });
   await button("重置示例").click();
+  const reset = page.getByRole("dialog", { name: "重置全部示例" });
+  await reset.waitFor();
+  await shot("reset-zh");
+  await reset.getByRole("button", { name: "取消" }).click();
+  await reset.waitFor({ state: "hidden" });
+  assert.ok(await title.filter({ hasText: "月球观测" }).isVisible(), "Cancel should leave the current board open");
+  await button("重置示例").click();
+  await Promise.all([
+    page.waitForEvent("domcontentloaded", { timeout: 30_000 }),
+    reset.getByRole("button", { name: "重置全部示例" }).click(),
+  ]);
   await board.waitFor();
-  assert.ok(confirmed, "Expected confirmation before discarding edits");
   await task.waitFor();
   assert.equal(await task.getAttribute("aria-pressed"), "false");
   await edges.nth(initialEdges - 1).waitFor({ state: "attached" });

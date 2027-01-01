@@ -849,5 +849,8 @@
   .youjula-workbench-root .yj-u-card.is-just-added,
   .youjula-workbench-root .yj-u-order-reset,
   .youjula-workbench-root .yj-u-view-btn,
-  .youjula-workbench-root .yj-uc-grip { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .youjula-workbench-root .yj-uc-grip {
+    transition: none;
+    animation: none;
+  }
 }

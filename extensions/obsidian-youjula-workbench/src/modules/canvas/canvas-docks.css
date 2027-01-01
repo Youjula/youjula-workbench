@@ -514,11 +514,20 @@
   opacity: 0.78;
 }
 
-/* React Flow writes opacity and pointer-events directly on dragged elements. */
-.youjula-workbench-root .react-flow__node.yj-drag-hidden-over-tray,
-.youjula-workbench-root .react-flow__edge.yj-drag-hidden-over-tray {
-  opacity: 0 !important;
-  pointer-events: none !important;
+/* Keep measured geometry intact while the tray draws its own drag preview. */
+.youjula-workbench-root .react-flow__nodes .react-flow__node.yj-drag-hidden-over-tray {
+  --yj-tray-node-opacity: 0;
+  pointer-events: none;
+}
+
+/* Handles and card controls can opt back into hit testing. */
+.youjula-workbench-root .react-flow__node.yj-drag-hidden-over-tray > * {
+  visibility: hidden;
+}
+
+.youjula-workbench-root .react-flow__edges .react-flow__edge.yj-drag-hidden-over-tray {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .youjula-workbench-root .yj-drag-ghost.is-reorder {
@@ -715,7 +724,7 @@
   border: 1px solid var(--yj-border-subtle);
   background: var(--yj-bg-subtle);
   color: var(--yj-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--yj-font-mono);
   font-size: 12px;
   line-height: 1.5;
   outline: none;

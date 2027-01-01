@@ -271,6 +271,7 @@ export function SelectionActionBar({
         <>
           <button
             type="button"
+            data-yj-action="ai"
             onClick={() => onRequestInlineAi(stageableIds)}
           >
             <Sparkles size={14} /> {uiText("让 AI 联合处理")}
@@ -319,6 +320,7 @@ export function SelectionActionBar({
           </button>
           <button
             type="button"
+            data-yj-action="quote"
             onClick={() => onStageToConsole(stageableIds)}
           >
             <MessageSquare size={14} /> {uiText("去侧栏聊")}

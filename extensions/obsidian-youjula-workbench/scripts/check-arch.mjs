@@ -100,9 +100,9 @@ const LEGACY_OVER_500_CEILINGS = new Map([
 ]);
 
 const CSS_WARN_LINES = 750;
-const CSS_IMPORTANT_TOTAL_CEILING = 40;
-const CSS_IMPORTANT_NON_RM_CEILING = 31;
-const CSS_HAS_SELECTOR_CEILING = 17;
+const CSS_IMPORTANT_TOTAL_CEILING = 0;
+const CSS_IMPORTANT_NON_RM_CEILING = 0;
+const CSS_HAS_SELECTOR_CEILING = 0;
 
 const ALLOWED_CSS_SELECTOR_RE =
   /^(\.youjula-[\w-]+|\.yj-[\w-]+|\.workspace-leaf-content\[data-type="youjula-[\w-]+"\])/;

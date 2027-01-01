@@ -585,6 +585,18 @@ export function LinkCard({
             .finally(() => setFitting(false));
         };
 
+        // yj-patch: LinkCard:desktopRefreshAction
+        const refreshButtonProps = {
+          "data-yj-action": "refresh-link",
+          disabled: refreshing || busy || !writable || !!card.versionId,
+          onClick: () => {
+            setLoading(true);
+            void refreshLink(w, card, true, "manual")
+              .catch((error) => setManualError(String(error)))
+              .finally(() => setLoading(false));
+          },
+        };
+
         const fileInputEl = (
           <input
             ref={fileInput}
@@ -697,15 +709,7 @@ export function LinkCard({
                   <ImagePlus size={14} /> {uiText("本地封面")}
                 </button>
                 {fileInputEl}
-                <button
-                  disabled={refreshing || busy || !writable || !!card.versionId}
-                  onClick={() => {
-                    setLoading(true);
-                    void refreshLink(w, card, true, "manual")
-                      .catch((error) => setManualError(String(error)))
-                      .finally(() => setLoading(false));
-                  }}
-                >
+                <button type="button" {...refreshButtonProps}>
                   <RefreshCw size={14} /> {uiText("刷新预览")}
                 </button>
               </div>
@@ -910,13 +914,7 @@ export function LinkCard({
                     type="button"
                     aria-label={uiText("刷新预览")}
                     title={uiText("刷新预览")}
-                    disabled={refreshing || busy || !writable || !!card.versionId}
-                    onClick={() => {
-                      setLoading(true);
-                      void refreshLink(w, card, true, "manual")
-                        .catch((error) => setManualError(String(error)))
-                        .finally(() => setLoading(false));
-                    }}
+                    {...refreshButtonProps}
                   >
                     <RefreshCw size={14} />
                     <span className="yj-l1-label">{uiText("刷新")}</span>

@@ -1,25 +1,26 @@
-import { getUiLanguage, normalizeLanguage, resolveUiLanguage, setUiLanguage, tr, uiText } from "../src/shared/index.ts";
+import { DEFAULT_SETTINGS, getUiLanguage, normalizeLanguage, resolveUiLanguage, setUiLanguage, tr, uiText } from "../src/shared/index.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, BookOpen, Download, Languages, Package, Maximize, Minimize, Moon, PanelsTopLeft, RotateCcw, Sun, X } from "lucide-react";
 import { ObsidianWorkbenchApp } from "../src/app/AppBridge.tsx";
 import type { ObsidianWorkspace } from "../src/app/obsidian-workspace.ts";
-import { createExample, EXAMPLES } from "../src/core/index.ts";
+import { createExample, EXAMPLES, isElementTarget } from "../src/core/index.ts";
 import { renderExampleCover } from "../src/modules/canvas/example-cover.ts";
 import { execArtifactConvergence } from "../src/modules/canvas/artifact-convergence-action.ts";
 import { TimelineApp } from "../src/modules/timeline/index.ts";
-import { DEFAULT_SETTINGS } from "../src/shared/index.ts";
 import { createDemoData } from "./data.ts";
 import { DemoLinkCards } from "./link-cards.tsx";
 
 declare const __YJ_DEMO_VERSION__: string;
 const version = __YJ_DEMO_VERSION__;
+const app = window.document.getElementById("app")!;
+const pageDoc = app.ownerDocument;
 const initialLanguage = normalizeLanguage(new URL(location.href).searchParams.get("lang"));
 function applyLanguage(preference: typeof initialLanguage) {
   const language = resolveUiLanguage(preference, navigator.language);
   setUiLanguage(language);
-  document.documentElement.lang = language === "en" ? "en" : "zh-CN";
-  document.querySelector('meta[name="description"]')?.setAttribute("content", tr(
+  pageDoc.documentElement.lang = language === "en" ? "en" : "zh-CN";
+  pageDoc.querySelector('meta[name="description"]')?.setAttribute("content", tr(
     "在线体验 Youjula Workbench，一款 Obsidian 画布与高级画板插件。用五个示例练习链接卡、跨画板引用和 Markdown 导出。",
     "Try five whiteboards for Obsidian. Connect link cards, reuse notes across boards and export Markdown with sources.",
   ));
@@ -29,14 +30,13 @@ const sourceLanguage = getUiLanguage();
 const releaseUrl = "https://github.com/Youjula/youjula-workbench/releases/latest";
 const projectUrl = "https://github.com/Youjula/youjula-workbench";
 type Demo = Awaited<ReturnType<typeof createDemoData>>;
-const app = document.getElementById("app")!;
 const root = createRoot(app);
 let activeWorkspace: ObsidianWorkspace | undefined;
 
 function Guide({ close }: { close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className="yj-demo-guide" aria-label={uiText("体验指南")} onClose={close}
+  return <dialog ref={ref} className="yj-demo-dialog yj-demo-guide" aria-label={uiText("体验指南")} onClose={close}
     onClick={(e) => { if (e.target === ref.current) close(); }}>
     <section>
       <button aria-label={uiText("关闭指南")} onClick={close}><X size={17}/></button>
@@ -66,11 +66,12 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
   const { store, liveBridge, timeline } = data;
   const [w, setWorkspace] = useState<ObsidianWorkspace>();
   const [settings, setSettings] = useState({ ...DEFAULT_SETTINGS, language: initialLanguage });
-  const [dark, setDark] = useState(document.body.classList.contains("theme-dark"));
+  const [dark, setDark] = useState(pageDoc.body.classList.contains("theme-dark"));
   const [full, setFull] = useState(false);
   const [inTimeline, setTimeline] = useState(false);
   const [visits, setVisits] = useState(0);
   const [guide, setGuide] = useState(false);
+  const resetDialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [exporting, setExporting] = useState(false);
   const timer = useRef<number>(0);
@@ -147,7 +148,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         url.hash = active.example;
         history.replaceState(null, "", url);
       }
-      document.title = title + tr(" · Obsidian 画板在线体验 · Youjula Workbench", " · Obsidian canvas demo · Youjula Workbench");
+      pageDoc.title = title + tr(" · Obsidian 画板在线体验 · Youjula Workbench", " · Obsidian canvas demo · Youjula Workbench");
     };
     const ready = () => {
       if (signal.aborted) return;
@@ -179,7 +180,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         }
       });
     }, { signal });
-    document.addEventListener("fullscreenchange", () => setFull(Boolean(document.fullscreenElement)), { signal });
+    pageDoc.addEventListener("fullscreenchange", () => setFull(Boolean(pageDoc.fullscreenElement)), { signal });
     return () => controller.abort();
   }, [w, events, notify, showBoard, settings.language]);
 
@@ -193,7 +194,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       if (mode === "converge") void download([frameId]);
     }, { signal });
     window.addEventListener("keydown", (e) => {
-      if (e.defaultPrevented || e.isComposing || document.querySelector("dialog[open]")) return;
+      if (e.defaultPrevented || e.isComposing || pageDoc.querySelector("dialog[open]")) return;
       if (e.key === "Escape") {
         if (inTimeline) {
           if (!escapeTimeline.current?.()) void showBoard();
@@ -205,7 +206,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         return;
       }
       if (inTimeline || !(e.metaKey || e.ctrlKey) || e.altKey || w.screen !== "canvas") return;
-      if (e.target instanceof window.Element && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')) return;
+      if (isElementTarget(e.target) && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')) return;
       const key = e.key.toLowerCase();
       if (key === "f" && !e.shiftKey) {
         e.preventDefault();
@@ -218,7 +219,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
     host.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" &&
         !e.isComposing && !e.altKey && !e.shiftKey && w.selected.length &&
-        !(e.target instanceof window.Element && e.target.closest("input,textarea,[contenteditable=true]"))) {
+        !(isElementTarget(e.target) && e.target.closest("input,textarea,[contenteditable=true]"))) {
         e.preventDefault();
         e.stopPropagation();
         notify(uiText("在线体验版未连接 AI 服务"));
@@ -227,13 +228,10 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
     return () => controller.abort();
   }, [w, download, inTimeline, showBoard]);
 
-  const reset = () => {
-    if (confirm(uiText("重置全部示例？此页面中的编辑和新建内容都会清空。"))) location.reload();
-  };
   const toggleFull = async () => {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
+      if (pageDoc.fullscreenElement) await pageDoc.exitFullscreen();
+      else await pageDoc.documentElement.requestFullscreen();
     } catch { notify(uiText("当前浏览器未允许全屏")); }
   };
   return <>
@@ -249,7 +247,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
           : <button className="yj-demo-choose" aria-label={uiText("切换示例")} onClick={() => {
               w?.getHostRoot()?.dispatchEvent(new Event("yj:open-examples"));
             }}><PanelsTopLeft/>{uiText("切换示例")}</button>}
-        {!inTimeline && <DemoLinkCards w={w}/>}
+        {!inTimeline && <DemoLinkCards w={w} portalRoot={app}/>}
         <button className="yj-demo-language" aria-label={tr("Switch to English", "切换至简体中文")}
           title={tr("Switch to English", "切换至简体中文")}
           onClick={() => void updateSettings({ ...settings, language: getUiLanguage() === "zh" ? "en" : "zh" })}>
@@ -257,10 +255,11 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         </button>
         <button aria-label={uiText("体验指南")} title={uiText("体验指南")} onClick={() => setGuide(true)}><BookOpen/><span>{uiText("体验指南")}</span></button>
         <button aria-label={uiText("切换主题")} title={dark ? uiText("切换浅色") : uiText("切换深色")}
-          onClick={() => setDark(document.body.classList.toggle("theme-dark"))}>{dark ? <Sun/> : <Moon/>}</button>
-        {document.fullscreenEnabled && <button className="yj-demo-full" aria-label={full ? uiText("退出全屏") : uiText("全屏")}
+          onClick={() => setDark(pageDoc.body.classList.toggle("theme-dark"))}>{dark ? <Sun/> : <Moon/>}</button>
+        {pageDoc.fullscreenEnabled && <button className="yj-demo-full" aria-label={full ? uiText("退出全屏") : uiText("全屏")}
           title={full ? uiText("退出全屏") : uiText("全屏")} onClick={() => void toggleFull()}>{full ? <Minimize/> : <Maximize/>}</button>}
-        <button aria-label={uiText("重置示例")} title={uiText("重置全部示例")} onClick={reset}><RotateCcw/><span>{uiText("重置示例")}</span></button>
+        <button aria-label={uiText("重置示例")} title={uiText("重置全部示例")} aria-haspopup="dialog"
+          onClick={() => resetDialog.current?.showModal()}><RotateCcw/><span>{uiText("重置示例")}</span></button>
         {!inTimeline && <button className="yj-demo-download" aria-label={uiText("导出 Markdown")}
           title={uiText("下载选中卡片或整张画板，并复制文稿")} disabled={exporting || !w}
           onClick={() => void download()}><Download/><span>{uiText("导出 Markdown")}</span></button>}
@@ -284,11 +283,21 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       </div>}
     </div>
     {guide && <Guide close={() => setGuide(false)}/>}
+    <dialog ref={resetDialog} className="yj-demo-dialog" aria-labelledby="yj-reset-title" aria-describedby="yj-reset-note">
+      <section>
+        <h2 id="yj-reset-title">{uiText("重置全部示例")}</h2>
+        <p id="yj-reset-note">{tr("本页的所有修改和新建内容都会丢失。", "All changes and new content on this page will be lost.")}</p>
+        <footer>
+          <button type="button" onClick={() => resetDialog.current?.close()}>{uiText("取消")}</button>
+          <button type="button" className="yj-demo-reset" onClick={() => location.reload()}>{uiText("重置全部示例")}</button>
+        </footer>
+      </section>
+    </dialog>
     {message && <div className="yj-demo-feedback" role="status">{message}</div>}
   </>;
 }
 
-document.body.classList.toggle("theme-dark", matchMedia("(prefers-color-scheme: dark)").matches);
+pageDoc.body.classList.toggle("theme-dark", matchMedia("(prefers-color-scheme: dark)").matches);
 const events = new EventTarget();
 createDemoData({
   initialKey: location.hash.slice(1),

@@ -1,3 +1,4 @@
+export { createDetachedElement } from "./dom.ts";
 export { getLocalStorage } from "./local-storage.ts";
 export { runtimeTimers } from "./runtime-timers.ts";
 export { describeLinkReason, uiText } from "./messages.ts";

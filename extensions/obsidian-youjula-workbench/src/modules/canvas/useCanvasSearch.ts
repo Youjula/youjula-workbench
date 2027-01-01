@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   buildWorkspaceSearchIndex,
+  isElementTarget,
   queryWorkspaceSearch,
   type CanvasHandle,
   type Placement,
@@ -154,7 +155,6 @@ export function useCanvasSearch({
       mainRef.current?.closest<HTMLElement>(".youjula-workbench-root") ??
       mainRef.current?.parentElement ??
       mainRef.current;
-    const view = hostEl?.ownerDocument.defaultView ?? window;
     const onCustomOpen = () => openSearch();
     hostEl?.addEventListener("yj:open-global-search", onCustomOpen);
 
@@ -162,10 +162,9 @@ export function useCanvasSearch({
       if (w.screen !== "canvas" || e.isComposing || !hostEl) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f") {
         const target = e.target;
-        if (!(target instanceof view.Node) || !hostEl.contains(target)) return;
+        if (!isElementTarget(target) || !hostEl.contains(target)) return;
         if (
           !searchOpen &&
-          target instanceof view.Element &&
           target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')
         ) {
           return;

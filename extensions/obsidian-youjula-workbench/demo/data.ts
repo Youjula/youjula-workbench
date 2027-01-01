@@ -1,4 +1,3 @@
-import { uiText } from "../src/shared/index.ts";
 import { demoLinkResolver } from "./link-previews.ts";
 import {
   basenameOfPath, EXAMPLES, normalizeVaultRelPath, resolveAgentOutputDir, type Command,
@@ -7,7 +6,8 @@ import { renderExampleCover } from "../src/modules/canvas/example-cover.ts";
 import { TimelineService, type TimelineServiceDeps } from "../src/modules/timeline/index.ts";
 import { dirnamePosix, trashNotesRootDir, VaultStore, type VaultPort } from "../src/modules/vault/index.ts";
 import {
-  DEFAULT_SETTINGS, detectRasterMime, emitHostVaultFileChange, getUiLanguage, tr, type HostLiveBridge,
+  createDetachedElement, DEFAULT_SETTINGS, detectRasterMime, emitHostVaultFileChange, getUiLanguage,
+  tr, uiText, type HostLiveBridge,
 } from "../src/shared/index.ts";
 
 type DemoFile = {
@@ -162,7 +162,7 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
       notify?.(uiText("体验版仅支持下载当前画板和时间轴中的 Markdown 文件"));
       return;
     }
-    const link = document.createElement("a");
+    const link = createDetachedElement(window.document, "a");
     const url = URL.createObjectURL(new Blob([file.content], { type: "text/markdown;charset=utf-8" }));
     link.href = url;
     link.download = basenameOfPath(file.path);
@@ -235,7 +235,7 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
     getAttachmentRelPath: (id) => store.getAttachmentRelPath(id),
     getTrackedSourceIdByPath: (path) => store.getSourceIdByPath(path),
     async renderMarkdown(text, container) {
-      const block = document.createElement("div");
+      const block = createDetachedElement(container.ownerDocument, "div");
       block.className = "yj-demo-plain-markdown";
       block.textContent = text;
       container.replaceChildren(block);

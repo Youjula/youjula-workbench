@@ -49,6 +49,7 @@ import { hostPortalRoot } from "../../../shared/index.ts";
 import type { Card } from "../../shared/domain/model";
 import {
   hasMarkdownTable,
+  isSafeRichColor,
   isSafeRichHref,
   markdownToRichHtml,
   type RichDocNode,
@@ -66,6 +67,15 @@ import { NoteFormatToolbar } from "./NoteFormatToolbar";
 // yj-patch: NoteRichEditor:debouncedEditAndMemo
 const EDIT_DEBOUNCE_MS = 180;
 const SAVE_DEBOUNCE_MS = 800;
+
+// yj-patch: NoteRichEditor:highlightForeground
+// TipTap's inline color: inherit would override the dark ink on light highlights.
+const NoteHighlight = Highlight.extend({
+  renderHTML({ HTMLAttributes }) {
+    const color = isSafeRichColor(String(HTMLAttributes["data-color"] ?? ""));
+    return ["mark", color ? { "data-color": color, style: `background-color: ${color}` } : {}, 0];
+  },
+});
 
 // yj-patch: NoteRichEditor:explicitTiptapAndSafeLink
 const SafeLink = Mark.create({
@@ -190,7 +200,7 @@ export function NoteRichEditor({
       SafeLink,
       TextStyle,
       Color,
-      Highlight.configure({ multicolor: true }),
+      NoteHighlight.configure({ multicolor: true }),
       TaskList,
       TaskItem.configure({ nested: true }),
     ],

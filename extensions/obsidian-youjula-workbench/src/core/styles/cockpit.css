@@ -362,7 +362,7 @@
 
 /* Free extra Markdown sections inside right reader plane (full 4-col fit) */
 .youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view { max-width: 68ch; font-size: 12.5px; line-height: 1.65; color: var(--yj-text-secondary); min-width: 0; }
-.youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view:has(.yj-note-table-wrap) { max-width: none; }
+.youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view.has-table { max-width: none; }
 .youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view .yj-note-table-wrap { margin: 0 0 var(--yj-space-4, 16px); border: 0; border-radius: 0; background: transparent; overflow-x: auto; }
 .youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view table.yj-note-table { width: 100%; min-width: 0; font-size: 11.5px; line-height: 1.48; }
 .youjula-workbench-root .yj-cockpit-zone .yj-ck-reader-prose.yj-note-rich-view table.yj-note-table th {
@@ -390,8 +390,9 @@
 .youjula-workbench-root .yj-cockpit-zone a:focus-visible { outline: 2px solid var(--yj-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .youjula-workbench-root .card.live-frame > .yj-live-card.yj-cockpit-zone,
   .youjula-workbench-root .yj-cockpit-zone,
-  .youjula-workbench-root .yj-cockpit-zone *,
+  .youjula-workbench-root .yj-live-card.yj-cockpit-zone[data-cockpit] *,
   .youjula-workbench-root .yj-cockpit-zone *::before,
-  .youjula-workbench-root .yj-cockpit-zone *::after { animation: none !important; transition: none !important; }
+  .youjula-workbench-root .yj-cockpit-zone *::after { animation: none; transition: none; }
 }

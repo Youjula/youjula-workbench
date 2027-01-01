@@ -1,6 +1,8 @@
 import { imageMime } from "../../core/domain.ts";
 import {
+  createDetachedElement,
   hostExtractPdfContent,
+  hostPortalRoot,
   type AiConsoleSettings,
   type ExtractedPdfContent,
 } from "../../shared/index.ts";
@@ -277,7 +279,7 @@ export async function extractVideoKeyframeDataUrl(
   const blobUrl = URL.createObjectURL(
     new Blob([bytes], { type: playbackMime }),
   );
-  const video = document.createElement("video");
+  const video = createDetachedElement(hostPortalRoot().ownerDocument, "video");
   const view = video.ownerDocument.defaultView;
   if (!view) {
     URL.revokeObjectURL(blobUrl);
@@ -322,7 +324,7 @@ export async function extractVideoKeyframeDataUrl(
     const scale = longest > 1024 ? 1024 / longest : 1;
     const w = Math.max(1, Math.round(video.videoWidth * scale));
     const h = Math.max(1, Math.round(video.videoHeight * scale));
-    const canvas = document.createElement("canvas");
+    const canvas = createDetachedElement(video.ownerDocument, "canvas");
     canvas.width = w;
     canvas.height = h;
     try {
@@ -403,7 +405,7 @@ export async function encodePreviewBytesAsDataUrl(
     const scale = longest > MAX_IMAGE_EDGE_PX ? MAX_IMAGE_EDGE_PX / longest : 1;
     const targetW = Math.max(1, Math.round(bmp.width * scale));
     const targetH = Math.max(1, Math.round(bmp.height * scale));
-    const canvas = document.createElement("canvas");
+    const canvas = createDetachedElement(hostPortalRoot().ownerDocument, "canvas");
     canvas.width = targetW;
     canvas.height = targetH;
     try {

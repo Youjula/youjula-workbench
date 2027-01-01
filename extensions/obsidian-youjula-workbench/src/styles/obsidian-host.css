@@ -93,20 +93,20 @@ body.yj-workbench-active .status-bar {
 
 /* A card being dragged (free card or column/frame member) floats above every static
    frame and card (CANVAS_NODE_Z: frames <= 19, cards 20) but stays below node toolbars,
-   HUD, menus, popovers and the drag ghost. Overrides React Flow's inline z-index. */
+   HUD, menus, popovers and the drag ghost. React Flow reads this through its inline style. */
 .youjula-workbench-root .react-flow__node.react-flow__node-card.dragging {
-  z-index: var(--yj-z-node-drag, 30) !important;
+  --yj-card-z: var(--yj-z-node-drag, 30);
 }
 
 /* Chromium's native <audio controls>/<video controls> shadow DOM and <iframe>
    swallow pointerup/mouseup (even at window capture), so a drag, resize or
    cross-region drop released over one never ends. While a canvas gesture is
-   live (data-yj-gesture-active, or any node still .dragging) they stop
+   live (gesture flag or a still-dragging React Flow node) they stop
    hit-testing; at rest their controls behave normally. */
-.youjula-workbench-root .canvas[data-yj-gesture-active="true"] .react-flow__nodes :is(audio, video, iframe),
-.youjula-workbench-root .canvas-region[data-yj-gesture-active="true"] .react-flow__nodes :is(audio, video, iframe),
-.youjula-workbench-root .react-flow__nodes:has(> .react-flow__node.dragging) :is(audio, video, iframe) {
-  pointer-events: none !important;
+.youjula-workbench-root .canvas[data-yj-gesture-active="true"] .react-flow__nodes .react-flow__node :is(audio, video, iframe),
+.youjula-workbench-root .canvas-region[data-yj-gesture-active="true"] .react-flow__nodes .react-flow__node :is(audio, video, iframe),
+.youjula-workbench-root .canvas[data-yj-node-dragging="true"] .react-flow__nodes .react-flow__node :is(audio, video, iframe) {
+  pointer-events: none;
 }
 
 .youjula-workbench-root .card {
@@ -558,7 +558,7 @@ body.yj-workbench-active .status-bar {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--yj-font-mono, monospace);
   font-size: 11px;
   color: var(--yj-text-secondary);
   background: transparent;

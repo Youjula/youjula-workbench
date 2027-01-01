@@ -49,6 +49,14 @@ const summarizeExtraMeta = (body: string): string => {
   return bullets >= 2 ? uiText("{} 条", bullets) : uiText("纯阅读");
 };
 
+// yj-patch: CockpitBody:tableLayout
+function ExtraSectionReader({ body }: { body: string }) {
+  // The renderer escapes literal tags. Only actual tables should widen the reader.
+  const html = useMemo(() => markdownToRichHtml(body), [body]);
+  const hasTable = html.includes("<table ");
+  return <div className={`yj-ck-reader-prose yj-note-rich-view${hasTable ? " has-table" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 const TrackSegBar = ({ segs }: { segs: CockpitStepState[] }) =>
   segs.length === 0 ? null : <span className="yj-ck-seg-bar" aria-hidden="true">{segs.map((seg, i) => <span key={i} className={`yj-ck-seg-unit is-${seg}`} />)}</span>;
 
@@ -462,7 +470,7 @@ export function CockpitBody({
                   <ExtraSectionSourceEditor key={`${activeRecord.section.lineIndex}:${activeRecord.section.heading}`} initialBody={activeRecord.section.body} heading={activeRecord.section.heading} onSave={(body) => mutations.updateExtraSection(activeRecord.section.lineIndex, activeRecord.section.heading, body)} onCancel={() => setExtraSourceMode("preview")} />
                 </>
               ) : (
-                <div className="yj-ck-reader-prose yj-note-rich-view" dangerouslySetInnerHTML={{ __html: markdownToRichHtml(activeRecord.section.body) }} />
+                <ExtraSectionReader body={activeRecord.section.body} />
               )}
             </div>
           ) : (
