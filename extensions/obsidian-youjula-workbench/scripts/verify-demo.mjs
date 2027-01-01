@@ -25,7 +25,7 @@ const scenarios = [
 const prefix = "/youjula-workbench-demo/";
 const types = new Map(Object.entries({
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
-  ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2",
+  ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2",
 }));
 
 // Exercise the production subpath locally too. Root-relative URLs should fail here.
@@ -47,6 +47,47 @@ async function serveDemo() {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   return server;
+}
+
+async function verifyTour(page, url, shot) {
+  const zh = new URL("canvas.html", url).href;
+  const en = new URL("canvas-en.html", url).href;
+  await page.goto(zh);
+  for (const [lang, other] of [["zh", en], ["en", zh]]) {
+    assert.equal(await page.locator("html").getAttribute("lang"), lang === "zh" ? "zh-CN" : "en");
+    const links = scenarios.map(([key]) => new URL(`?lang=${lang}#${key}`, url).href).sort();
+    assert.deepEqual(await page.locator("a.example").evaluateAll(els => els.map(el => el.href).sort()), links);
+    await page.locator("img").evaluateAll(images => Promise.all(images.map(img => {
+      img.loading = "eager";
+      return img.decode();
+    })));
+    for (const viewport of [desktop, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Tour overflows");
+      await shot(`tour-${lang}-${viewport.width}`);
+    }
+    const task = page.locator("#canvas label").nth(1);
+    const text = (await task.textContent()).trim();
+    const markdown = page.locator('button[aria-controls="draft"]');
+    const lines = page.locator("#task-lines");
+    await markdown.click();
+    await lines.waitFor();
+    assert.ok((await lines.innerText()).includes("[ ] " + text));
+    await page.locator('button[aria-controls="canvas"]').click();
+    await task.getByRole("checkbox").check();
+    await markdown.click();
+    assert.ok((await lines.innerText()).includes("[x] " + text));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Draft overflows");
+    await shot("tour-draft-" + lang);
+    await page.setViewportSize(desktop);
+
+    // Verify that crawlers receive the feature text and links before scripts run.
+    const [response] = await Promise.all([page.waitForResponse(other), page.locator("a.language").click()]);
+    await page.waitForURL(other);
+    const source = await response.text();
+    assert.match(source, /<h1>[^<]+/);
+    assert.equal((source.match(/<a class="example"/g) ?? []).length, scenarios.length);
+  }
 }
 
 async function verify(page, url, errors) {
@@ -97,6 +138,7 @@ async function verify(page, url, errors) {
   const project = "https://github.com/Youjula/youjula-workbench";
   assert.equal(await page.locator(".yj-demo-badge").getAttribute("href"), project);
   await button("体验指南").click();
+  await page.locator('.yj-demo-resources a[href="./canvas.html"]').waitFor();
   assert.equal(await page.locator(".yj-demo-resources a").last().getAttribute("href"), project + "/releases/latest");
   await page.keyboard.press("Escape");
   await page.locator(".yj-demo-guide").waitFor({ state: "hidden" });
@@ -196,6 +238,10 @@ async function verify(page, url, errors) {
   assert.equal(new URL(page.url()).searchParams.get("lang"), "en");
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   await readyCover();
+  await button("Guide").click();
+  await page.locator('.yj-demo-resources a[href="./canvas-en.html"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".yj-demo-guide").waitFor({ state: "hidden" });
   await button("Canvas settings").click();
   await page.locator('[data-language="en"][aria-pressed="true"]').waitFor();
   await shot("language-en");
@@ -293,6 +339,7 @@ async function verify(page, url, errors) {
     await shot("direct-" + key);
   }
   await verifyDemoLinks(page, url, shot);
+  await verifyTour(page, url, shot);
   assert.deepEqual(errors, []);
 }
 

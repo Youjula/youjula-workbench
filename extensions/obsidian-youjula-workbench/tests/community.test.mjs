@@ -3,6 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 import { resolve, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { renderTour, tourImages } from "../demo/tour.mjs";
 
 const plugin = fileURLToPath(new URL("../", import.meta.url));
 const repo = resolve(plugin, "../..");
@@ -47,6 +48,29 @@ test("both homepages point to all five interactive examples and a real exported 
     assert.match(output, /^- \[x\] /m);
     assert.match(output, /^- \[ \] /m);
     assert.match(output, /^\[\^1\]: .+https:\/\/science\.nasa\.gov\/moon\/moon-phases\//m);
+  }
+});
+
+test("both static tours describe the canvas and link to installation and editable examples", () => {
+  const site = "https://youjula.github.io/youjula-workbench-demo/";
+  const listing = "https://community.obsidian.md/plugins/youjula-workbench";
+  const demo = text(resolve(plugin, "demo/README.md"));
+  for (const image of tourImages) assert.ok(statSync(resolve(showcases, image)).size > 0);
+  for (const [lang, path, file] of [["zh", "canvas.html", "README.zh-CN.md"], ["en", "canvas-en.html", "README.md"]]) {
+    const html = renderTour(lang);
+    const readme = text(resolve(repo, file));
+    for (const entry of [readme, demo]) {
+      assert.ok(entry.includes(site + path));
+      assert.ok(entry.includes(listing));
+    }
+    assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
+    assert.ok(html.includes(listing));
+    assert.match(html, lang === "zh" ? /<title>Obsidian 画布.*高级画板/ : /<title>.*canvas.*Obsidian/);
+    assert.ok(html.includes(".canvas"));
+    for (const board of boards) assert.ok(html.includes("./?lang=" + lang + "#" + board));
+    for (const [, image] of html.matchAll(/<img src="([^"]+)"/g)) {
+      assert.ok(image === "icon.svg" || tourImages.includes(image), image);
+    }
   }
 });
 

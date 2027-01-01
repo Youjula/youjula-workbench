@@ -6,11 +6,11 @@
 
 <a href="https://github.com/Youjula/youjula-workbench/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Youjula/youjula-workbench?color=5550cf&amp;label=release"></a> <a href="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml"><img alt="Workbench checks" src="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="MIT licensed" src="https://img.shields.io/badge/license-MIT-476781"></a>
 
-**Turn scattered notes, links and files into a Markdown draft with sources.**
+**An infinite canvas for Obsidian that turns your research into a Markdown draft with sources.**
 
-A visual workspace for Obsidian desktop. Your notes stay in your vault. AI is optional.
+Connect notes, tasks and PDFs on a whiteboard. Reuse one note across projects and save a draft in your vault. No AI required.
 
-**[Try the live demo](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast)**　·　[See the exported draft](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md)　·　[Download](https://github.com/Youjula/youjula-workbench/releases/latest)　·　[Install](#install)　·　[简体中文](README.zh-CN.md)
+**[Try a board](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast)**　·　[Feature tour](https://youjula.github.io/youjula-workbench-demo/canvas-en.html)　·　[Get the plugin](https://community.obsidian.md/plugins/youjula-workbench)　·　[Read the draft](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md)　·　[简体中文 · Obsidian 画布与高级画板](README.zh-CN.md)
 
 <a href="https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast">
   <picture>
@@ -23,15 +23,25 @@ A visual workspace for Obsidian desktop. Your notes stay in your vault. AI is op
 
 </div>
 
-## From a listener’s question to an episode
+## From a board to a recording script
 
-> “I saw the Moon over the playground after school. Does it work days too?”
+A listener asks, “I saw the Moon over the playground after school. Does it work days too?” Build a short episode around Xiaoman’s question, a NASA article and a recording checklist.
 
-1. [Open the link cards](https://youjula.github.io/youjula-workbench-demo/?lang=en&links=1#lunar-podcast) and choose **One Moon, four phases**. Drag from the dot on the card’s right edge to Xiaoman’s letter.
-2. Check **Record the school bell**. Double-click a note and write your opening line.
-3. Click a blank spot, then **Export Markdown**. The whole board becomes a draft with headings, a recording checklist and source links. Select a few cards first to export just those.
+1. **Collect a source.** [Open the link cards](https://youjula.github.io/youjula-workbench-demo/?lang=en&links=1#lunar-podcast), choose **One Moon, four phases** and drag from the right edge of the card to the letter. On desktop, paste a URL to fetch its title, cover and readable text when available. You can fill in missing details by hand.
+2. **Arrange the story.** Double-click a note to write your opening. Check **Record the school bell**. Already have an outline? Paste Markdown with section headings and split it into cards. Each section can sit beside its sources.
+3. **Draft just what you select.** Select the cards you need and click **Export Markdown**. On desktop, `Ctrl + Shift + E` orders the draft using groups, connections and positions, then saves it in your vault. In the demo, clear the selection to download the entire board.
 
-[Read the original export](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md) · [Explore the desktop features](extensions/obsidian-youjula-workbench/docs/GUIDE.en.md)
+Here are excerpts from the [original export](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md). Check the second task and export again to see its new status in the file.
+
+```markdown
+### Before we record
+
+- [x] Pick a listener’s letter
+- [ ] Record the school bell
+- [ ] Bring a lamp and an orange
+
+[^1]: [Why does the Moon change shape?](https://science.nasa.gov/moon/moon-phases/) (NASA Science)
+```
 
 ## Choose a board
 
@@ -45,20 +55,40 @@ A visual workspace for Obsidian desktop. Your notes stay in your vault. AI is op
 
 Use **Examples** to change projects. English and Chinese boards keep separate edits for the life of the page. **Export before reloading, closing or resetting.** The demo runs in your browser without access to your vault. It uses illustrated templates and locally generated covers for links.
 
-## What you get on desktop
+## One note, two boards
 
-- **Find a thought again.** Capture it on the timeline, filter by date or tag, then drag it onto a board alongside a PDF or a web page.
-- **Reuse the same note.** Search across boards with `Ctrl + F`. Press `Shift + Enter` to reference a result here. Editing the note updates both places.
-- **Track the work.** A project dashboard reads and writes a Markdown file. Edit tasks on the board or open that file in Obsidian.
-- **Write with context.** Select cards and press `Ctrl + Shift + E` to draft from their positions, groups and connections. This works without AI. Use `⌘` on macOS.
+In [Moon Mail](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast), press `Ctrl + F` and search for “eclipse”. A note about lunar eclipses and Moon phases lives on a different board. Press `Enter` to visit it or **`Shift + Enter` to reference it here**. Add a recording tip and both boards show the edit.
+
+![Searching for “listener” on Coast Coffee finds two Moon Mail cards. Reference here and Go to are available for each result.](extensions/obsidian-youjula-workbench/docs/showcase/search-listener-en.png)
+
+Search covers Workbench cards across boards. To keep a vault file in view, embed Markdown, SVG or HTML. The board follows edits to the original file. On macOS, use `⌘` in place of `Ctrl`.
+
+## Capture first, organize later
+
+Save a thought, image or URL on the timeline. Revisit a day on the calendar heatmap, filter by status or tag, and compare images in the gallery. When a project takes shape, drag an item from the inbox to a board.
+
+![The timeline gallery puts a Moon phase source, a studio experiment and a future episode side by side.](extensions/obsidian-youjula-workbench/docs/showcase/timeline-en.png)
+
+## Keep the project moving
+
+- **Leave the main board readable.** Drop images, audio, videos and PDFs beside notes. Arrange cards in columns, draw connections and pack supporting material into a sub-board you can open from the main board.
+- **Track a deliverable.** Choose **Embed → New project dashboard**. Set task priorities, follow steps and track metrics. Edits go back to the same Markdown file, so you can also update it directly in Obsidian.
+- **Bring in AI when useful.** Ask about selected cards with the star button. Review the context in the console before sending, then place an answer on the board or turn it into tasks. Splitting, referencing and drafting all work offline without AI.
+
+[Desktop guide](extensions/obsidian-youjula-workbench/docs/GUIDE.en.md) · [Switch between a board and Markdown](https://youjula.github.io/youjula-workbench-demo/canvas-en.html)
+
+**How it relates to Obsidian Canvas**　Workbench uses its own boards. Card notes live in your vault, with layouts and connections stored separately. It does not open or edit native `.canvas` files.
 
 ## Install
 
-Requires **Obsidian desktop 1.12.3+**. You can [try the public demo](https://youjula.github.io/youjula-workbench-demo/?lang=en) without installing anything.
+Requires **Obsidian desktop 1.12.3+**. Open the [community listing](https://community.obsidian.md/plugins/youjula-workbench) or search for **Youjula Workbench** under **Settings → Community plugins → Browse**. Install and enable it, then open the workbench from the ribbon. Start on a blank board or choose **Explore examples**.
 
-1. Download the plugin ZIP from [Releases](https://github.com/Youjula/youjula-workbench/releases/latest). Back up your vault before upgrading.
-2. Extract `youjula-workbench/` into your vault’s `.obsidian/plugins/`. To upgrade, disable the plugin and replace only `main.js`, `styles.css` and `manifest.json`.
-3. Enable **Youjula Workbench** under **Settings → Community plugins**. Open the workbench from the ribbon. Start on a blank board or choose **Explore examples**.
+<details>
+<summary>Manual installation and upgrades</summary>
+
+Back up your vault and plugin data first. Download the ZIP from [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest). Extract `youjula-workbench/` into your vault’s `.obsidian/plugins/`. To upgrade, disable the plugin and replace only `main.js`, `styles.css` and `manifest.json`, then enable it again.
+
+</details>
 
 The interface follows Obsidian by default. Choose English or 简体中文 in **Canvas settings** or plugin settings. Changing the language leaves your notes and filenames untouched.
 

@@ -1,3 +1,4 @@
+import { renderTour, tourImages } from "../demo/tour.mjs";
 import { build } from "esbuild";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,5 +72,8 @@ for (const file of outputFiles) {
 await writeFile(output("index.html"), page);
 await writeFile(output("NOTICE.txt"), notices.join("\n\n") + "\n");
 await writeFile(output(".nojekyll"), "");
-for (const file of ["README.md", "icon.svg"]) await copyFile(fromDemo(file), output(file));
+for (const file of ["README.md", "icon.svg", "tour.css", "tour.js"]) await copyFile(fromDemo(file), output(file));
+await writeFile(output("canvas.html"), renderTour("zh"));
+await writeFile(output("canvas-en.html"), renderTour("en"));
+for (const file of tourImages) await copyFile(resolve(root, "docs/showcase", file), output(file));
 console.log("Built dist/demo with " + packages.size + " third-party notices.");

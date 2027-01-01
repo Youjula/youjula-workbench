@@ -19,6 +19,10 @@ function applyLanguage(preference: typeof initialLanguage) {
   const language = resolveUiLanguage(preference, navigator.language);
   setUiLanguage(language);
   document.documentElement.lang = language === "en" ? "en" : "zh-CN";
+  document.querySelector('meta[name="description"]')?.setAttribute("content", tr(
+    "在线体验 Youjula Workbench，一款 Obsidian 画布与高级画板插件。用五个示例练习链接卡、跨画板引用和 Markdown 导出。",
+    "Try five whiteboards for Obsidian. Connect link cards, reuse notes across boards and export Markdown with sources.",
+  ));
 }
 applyLanguage(initialLanguage);
 const sourceLanguage = getUiLanguage();
@@ -47,6 +51,9 @@ function Guide({ close }: { close: () => void }) {
       <p>{uiText("内容只在当前页面内，刷新或重置后清空。体验版不连接你的笔记库，不抓取网页或调用 AI。建议使用电脑体验。")}</p>
       <div className="yj-demo-resources">
         <a href={projectUrl} target="_blank" rel="noopener noreferrer">GitHub · v{version}</a>
+        <a href={tr("./canvas.html", "./canvas-en.html")} target="_blank" rel="noopener noreferrer">
+          {tr("画板功能介绍", "Feature tour")}
+        </a>
         <a href={releaseUrl} target="_blank" rel="noopener noreferrer">
           <Package size={15}/>{tr("下载桌面插件", "Download desktop plugin")}
         </a>
@@ -140,7 +147,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         url.hash = active.example;
         history.replaceState(null, "", url);
       }
-      document.title = title + uiText(" · Youjula Workbench 在线体验");
+      document.title = title + tr(" · Obsidian 画板在线体验 · Youjula Workbench", " · Obsidian canvas demo · Youjula Workbench");
     };
     const ready = () => {
       if (signal.aborted) return;

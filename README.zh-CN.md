@@ -6,11 +6,11 @@
 
 <a href="https://github.com/Youjula/youjula-workbench/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Youjula/youjula-workbench?color=5550cf&amp;label=release"></a> <a href="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml"><img alt="Workbench checks" src="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="MIT licensed" src="https://img.shields.io/badge/license-MIT-476781"></a>
 
-**把零散的笔记、网页和文件，整理成一篇带来源的 Markdown 文稿。**
+**为 Obsidian 桌面版打造的高级画板，把无限画布上的资料整理成带出处的 Markdown 文稿。**
 
-在 Obsidian 桌面版里，用时间轴记录灵感，用画板串联资料，用项目控台跟进任务。
+一份笔记可以同时出现在多张画板上。选中需要的卡片，就能把分组、待办进度和网页来源一起带回笔记库。
 
-**[在线体验](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)**　·　[看导出的文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md)　·　[下载插件](https://github.com/Youjula/youjula-workbench/releases/latest)　·　[安装](#安装)　·　[English](README.md)
+**[在线体验](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)**　·　[画板功能演示](https://youjula.github.io/youjula-workbench-demo/canvas.html)　·　[安装插件](https://community.obsidian.md/plugins/youjula-workbench)　·　[查看导出文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md)　·　[English](README.md)
 
 <a href="https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast">
   <picture>
@@ -23,15 +23,27 @@
 
 </div>
 
-## 从一封听众来信到一期播客
+## 从画布到文稿，保留每条资料的来路
 
 > “周二放学的时候，月亮就挂在操场上。它白天也上班吗？”
 
-1. [打开链接卡模板](https://youjula.github.io/youjula-workbench-demo/?lang=zh&links=1#lunar-podcast)，选择 **一个月亮，四种模样**。从卡片右侧圆点拖一条线，连到小满的来信。
-2. 勾选 **录一段放学铃声**，双击便签，写一句你自己的开场白。
-3. 点击画板空白处，再点 **导出 Markdown**。打开下载的文稿，查看节目分段、勾选过的待办和文末的参考来源。只想导出一部分时，先选中几张卡片。
+打开《月球来信》，试着把小满的来信、NASA 的资料和录音清单编成一期节目。
 
-[查看原始导出文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md) · [图解桌面功能](extensions/obsidian-youjula-workbench/docs/GUIDE.zh-CN.md)
+1. **收集素材。** [打开链接卡模板](https://youjula.github.io/youjula-workbench-demo/?lang=zh&links=1#lunar-podcast)，选择「一个月亮，四种模样」，从卡片右侧圆点拖一条线连到来信。桌面版可直接粘贴网址，工作台会尝试提取标题、封面和正文。页面受限时可以手动补充。
+2. **在画板上编排。** 双击便签写开场白，勾选「录一段放学铃声」。手里已有分节的 Markdown 大纲？粘贴后点「拆为 N 卡」，就能把每一段单独挪到相应资料旁。
+3. **只导出这一段。** 选中要用的卡片，点「导出 Markdown」。桌面版按 `Ctrl + Shift + E`，工作台会根据分组、连线和位置编排内容，存入笔记库。网页版不选卡片时会下载整张画板。
+
+下面摘自示例画板的[原始导出文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md)。勾选任务再导出，第二行待办也会变成 `[x]`。
+
+```markdown
+### 录制前的清单
+
+- [x] 选好听众来信
+- [ ] 录一段放学铃声
+- [ ] 准备台灯和橙子
+
+[^1]: [月亮为什么会变形？](https://science.nasa.gov/moon/moon-phases/) (NASA Science)
+```
 
 ## 选择示例画板
 
@@ -45,20 +57,40 @@
 
 点顶部的 **切换示例** 即可换项目。中英文画板各自保留本页的编辑，**刷新、关闭或重置前请先导出**。网页版不访问你的笔记库，链接卡使用内置图文模板，其他网址在浏览器里按域名生成封面。
 
-## 桌面插件还能做什么
+## 一份笔记，两张画板
 
-- **找回灵感。** 在时间轴记录闪念，按日期或标签筛选，拖上画板与网页、PDF 和图片对照阅读。
-- **让两张画板共用一份笔记。** 按 `Ctrl + F` 跨画板搜索，按 `Shift + Enter` 引用到当前板，修改内容后两处同步更新。
-- **跟进项目。** 在项目控台安排待办、步骤和进度，也可以直接用 Obsidian 编辑背后的 Markdown 文件。
-- **把卡片整理成初稿。** 选中卡片，按 `Ctrl + Shift + E`，按分组、连线和位置组织成带来源的文稿。全程无需 AI。macOS 用 `⌘` 替代 `Ctrl`。
+在[《月球来信》](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)按 `Ctrl + F` 搜「月食」，就能找到另一张画板上的「月食和月相的区别」。按 `Enter` 跳到原卡，或按 **`Shift + Enter` 引用到当前画板**。补上一条录音提示，两张画板都会显示修改后的内容。
+
+搜索范围是工作台里的卡片。需要对照库内的原文件时，直接嵌入 Markdown、SVG 或 HTML，文件修改后画板会跟着更新。macOS 上用 `⌘` 替代 `Ctrl`。
+
+## 先记闪念，再决定放在哪个项目
+
+在时间轴记下一句话、图片或网址。用月历热力图回到记录当天，按标签或状态筛选，切到画廊对照素材。确定用途后，从「待整理」把它拖到画板上。
+
+![工作台时间轴的月历、状态筛选和图文画廊](extensions/obsidian-youjula-workbench/docs/showcase/timeline.png)
+
+## 在同一张画板上推进项目
+
+- **让主板只留下关键决定。** 把图片、音频、视频和 PDF 拖到便签旁，按列整理，用连线标明关系。把一组细节打包成子画板，主板上保留入口。
+- **从任务追到交付。** 选「嵌入文件 → 新建项目控台」，左侧安排待办和优先级，右侧跟进步骤和指标。操作写回同一份 `*_项目态势.md`，也能在 Obsidian 里直接编辑。
+- **按需请 AI 参与。** 用星形按钮针对所选卡片提问，在控制台核对要发送的上下文。把满意的建议放回画板或转成待办。拆卡、引用和导出都可独立离线完成。
+
+![项目控台的录制待办、优先级、步骤与进度](extensions/obsidian-youjula-workbench/docs/showcase/cockpit.png)
+
+[图解桌面功能](extensions/obsidian-youjula-workbench/docs/GUIDE.zh-CN.md) · [切换画板与 Markdown 预览](https://youjula.github.io/youjula-workbench-demo/canvas.html)
+
+**与原生画布的关系**　Youjula Workbench 是独立的 Obsidian 画板插件，卡片笔记保存在库里，布局和连线由工作台管理。它不会打开或改写 Obsidian 原生画布的 `.canvas` 文件。
 
 ## 安装
 
-需要 **Obsidian 桌面版 1.12.3 或更高版本**。也可以先[在线体验](https://youjula.github.io/youjula-workbench-demo/?lang=zh)。
+需要 **Obsidian 桌面版 1.12.3 或更高版本**。打开[社区插件目录](https://community.obsidian.md/plugins/youjula-workbench)，或在 **设置 → 第三方插件 → 浏览** 中搜索 **Youjula Workbench**，安装并启用。从左侧功能区进入工作台，直接在空白画板上开始，或点「打开示例画板」。
 
-1. 在 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest) 下载插件 ZIP。升级前请先[备份笔记库](extensions/obsidian-youjula-workbench/docs/INSTALL-AND-RELEASE.md)。
-2. 将解压后的 `youjula-workbench/` 文件夹放入库内的 `.obsidian/plugins/`。升级时关闭插件，只覆盖 `main.js`、`styles.css` 和 `manifest.json`。
-3. 在 **设置 → 第三方插件** 启用 **Youjula Workbench**。从左侧功能区打开工作台，直接在空白画板上开始，或点 **打开示例画板**。
+<details>
+<summary>手动安装与升级</summary>
+
+先[备份笔记库和插件数据](extensions/obsidian-youjula-workbench/docs/INSTALL-AND-RELEASE.md)。从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest) 下载 ZIP，将解压出的 `youjula-workbench/` 放入库内的 `.obsidian/plugins/`。升级时停用插件，只覆盖 `main.js`、`styles.css` 和 `manifest.json`，再重新启用。
+
+</details>
 
 界面默认跟随 Obsidian。画板顶部中央的 **画布设置** 和插件设置共用同一项语言偏好，切换语言不会改动笔记和文件名。
 

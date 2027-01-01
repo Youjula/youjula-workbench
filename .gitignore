@@ -66,6 +66,14 @@
 !/extensions/obsidian-youjula-workbench/docs/showcase/inline-ai.png
 **/*.jpg
 **/*.webp
+# Reviewed gallery illustrations and screenshots from synthetic boards.
+!/extensions/obsidian-youjula-workbench/docs/showcase/timeline-en.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/search-listener-en.png
+!/extensions/obsidian-youjula-workbench/docs/showcase/art-moon.webp
+!/extensions/obsidian-youjula-workbench/docs/showcase/art-night.webp
+!/extensions/obsidian-youjula-workbench/docs/showcase/art-coffee.webp
+!/extensions/obsidian-youjula-workbench/docs/showcase/art-kyoto.webp
+!/extensions/obsidian-youjula-workbench/docs/showcase/art-reading.webp
 **/*.pdf
 **/*.docx
 **/*.wav

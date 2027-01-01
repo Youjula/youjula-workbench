@@ -40,12 +40,17 @@ dist/release/youjula-workbench-v1.2.3/
 ## 3. 安装、升级、回滚与卸载
 
 ### 首次安装
+
+从 [Obsidian 社区插件目录](https://community.obsidian.md/plugins/youjula-workbench) 打开插件，或到 **设置 → 第三方插件 → 浏览** 搜索 **Youjula Workbench**。核对作者为 Youjula，安装并启用后即可从左侧功能区打开工作台。
+
+需要手动安装 ZIP 时，按以下步骤操作。
+
 1. 将发布包中的 `youjula-workbench/` 文件夹（内含 `main.js`、`styles.css`、`manifest.json`）复制到目标库 `<Vault>/.obsidian/plugins/youjula-workbench/`。
 2. 分别下载校验清单，核对目标目录三文件的 SHA-256 与 `SHA256SUMS.txt` 一致。
 3. 打开 Obsidian → **设置 → 第三方插件**，启用 **Youjula Workbench**（首次需点击信任插件），左侧功能区出现「打开 Youjula 工作台」与「打开 Youjula 时间轴」。
 4. 新库首次打开工作台只创建空白的「我的画板」。点「新建便签」或粘贴内容即可开始。已有画板不会被重置，想另起一张空白画板时，点击顶部画板名 →「+ 新建画板」。
 
-想先试用，可在浏览器[打开在线体验](https://youjula.github.io/youjula-workbench-demo/)。体验版数据仅在本页有效，请在刷新前导出需要保留的文稿。
+想先了解功能，可先看[画板与 Markdown 互动演示](https://youjula.github.io/youjula-workbench-demo/canvas.html)，或在浏览器[打开在线体验](https://youjula.github.io/youjula-workbench-demo/)。体验版数据仅在本页有效，请在刷新前导出需要保留的文稿。
 
 桌面版可在空白画板或顶部画板菜单点击「打开示例画板」，从播客、产品、设计、研究和旅行中选择一个。选择后才会创建对应的独立画板、Markdown 笔记和本地封面。再选同一场景会回到原板，保留改名、编辑和视角。旧版「月球来信」保留原内容。可通过画板菜单删除示例，按提示选择是否保留笔记。
 
