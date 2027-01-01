@@ -28,9 +28,9 @@ function raceAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
         signal.removeEventListener("abort", onAbort);
         resolve(val);
       },
-      (err) => {
+      (err: unknown) => {
         signal.removeEventListener("abort", onAbort);
-        reject(err);
+        reject(err instanceof Error ? err : Error("读取网页正文失败", { cause: err }));
       },
     );
   });
@@ -58,7 +58,10 @@ export class LinkReadableSnapshotManager {
     for (const ctrl of this.activeControllers) {
       try {
         ctrl.abort();
-      } catch {}
+      } catch {
+        // One failed abort must not prevent cleanup of other in-flight requests.
+        continue;
+      }
     }
     this.activeControllers.clear();
     this.inflight.clear();

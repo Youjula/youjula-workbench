@@ -47,11 +47,13 @@ export function ConsoleHeader({
     <header
       className={`yj-cmd-header${dragging ? " dragging" : ""}`}
       onPointerDown={(e) => {
+        const view = e.currentTarget.ownerDocument.defaultView;
         if (
+          !view ||
           panel.mode !== "float" ||
           e.button !== 0 ||
           !e.isPrimary ||
-          (e.target instanceof Element && e.target.closest("button")) ||
+          (e.target instanceof view.Element && e.target.closest("button")) ||
           dragCleanup.current
         ) {
           return;
@@ -82,7 +84,7 @@ export function ConsoleHeader({
           header.removeEventListener("pointerup", end);
           header.removeEventListener("pointercancel", end);
           header.removeEventListener("lostpointercapture", end);
-          window.removeEventListener("blur", finish);
+          view.removeEventListener("blur", finish);
           dragCleanup.current = null;
           if (header.hasPointerCapture(pointerId)) {
             header.releasePointerCapture(pointerId);
@@ -98,7 +100,7 @@ export function ConsoleHeader({
         header.addEventListener("pointerup", end);
         header.addEventListener("pointercancel", end);
         header.addEventListener("lostpointercapture", end);
-        window.addEventListener("blur", finish);
+        view.addEventListener("blur", finish);
       }}
     >
       <div className="yj-cmd-tabs" role="tablist" aria-label={tr("控制台功能切换", "Console tabs")}>

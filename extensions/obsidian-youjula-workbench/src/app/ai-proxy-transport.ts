@@ -1,3 +1,5 @@
+import { desktopRequire } from "./desktop-runtime.ts";
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import { requestUrl } from "obsidian";
 import {
@@ -58,7 +60,7 @@ function sendViaNodeWithProxy(
     let activeRes: import("node:http").IncomingMessage | null = null;
 
     const cleanup = () => {
-      clearTimeout(timer);
+      runtimeTimers.clearTimeout(timer);
       req.signal?.removeEventListener("abort", onAbort);
     };
     const finishErr = (err: unknown) => {
@@ -77,12 +79,12 @@ function sendViaNodeWithProxy(
       resolve(res);
     };
     const resetTimer = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => finishErr(Error(uiText("请求超时（>{}s）", Math.round(req.timeoutMs / 1000)))), req.timeoutMs);
+      runtimeTimers.clearTimeout(timer);
+      timer = runtimeTimers.setTimeout(() => finishErr(Error(uiText("请求超时（>{}s）", Math.round(req.timeoutMs / 1000)))), req.timeoutMs);
     };
     const onAbort = () => finishErr(new DOMException("Aborted", "AbortError"));
     req.signal?.addEventListener("abort", onAbort, { once: true });
-    timer = setTimeout(() => finishErr(Error(uiText("请求超时（>{}s）", Math.round(req.timeoutMs / 1000)))), req.timeoutMs);
+    timer = runtimeTimers.setTimeout(() => finishErr(Error(uiText("请求超时（>{}s）", Math.round(req.timeoutMs / 1000)))), req.timeoutMs);
 
     const hasContentLength = Object.keys(req.headers ?? {}).some(
       (k) => k.toLowerCase() === "content-length",
@@ -136,7 +138,7 @@ export function createProxyAwareAiHttpTransport(opts?: {
   const fallback = createDesktopHttpTransport();
   const reqUrlFn = opts?.requestUrlFn ?? requestUrl;
   return async (req) => {
-    const dynRequire = (globalThis as { require?: (id: string) => unknown }).require;
+    const dynRequire = desktopRequire();
     if (typeof dynRequire !== "function") return fallback(req);
     let nodeHttp: NodeHttpTransportLike;
     let nodeHttps: NodeHttpTransportLike;

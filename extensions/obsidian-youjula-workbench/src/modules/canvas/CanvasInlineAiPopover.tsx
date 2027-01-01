@@ -170,41 +170,42 @@ export function CanvasInlineAiPopover({
 
   useEffect(() => {
     if (!ai.open) return;
+    const view = canvasRegionRef.current?.ownerDocument.defaultView ?? window;
     let raf = 0;
     const scheduleSync = () => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(syncPosition);
+      if (raf) view.cancelAnimationFrame(raf);
+      raf = view.requestAnimationFrame(syncPosition);
     };
     const unsubResize = subscribeHostResize(scheduleSync);
-    window.addEventListener("resize", scheduleSync);
+    view.addEventListener("resize", scheduleSync);
     const unsubViewport = isViewportHost(w) ? w.subscribeViewport(scheduleSync) : () => {};
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) view.cancelAnimationFrame(raf);
       unsubResize();
-      window.removeEventListener("resize", scheduleSync);
+      view.removeEventListener("resize", scheduleSync);
       unsubViewport();
     };
-  }, [ai.open, syncPosition, w]);
+  }, [ai.open, canvasRegionRef, syncPosition, w]);
 
   useEffect(() => {
     if (!ai.open) return;
-    const focusTimer = requestAnimationFrame(() => inputRef.current?.focus());
+    const view = canvasRegionRef.current?.ownerDocument.defaultView ?? window;
+    const focusTimer = view.requestAnimationFrame(() => inputRef.current?.focus());
     const onPointerDown = (e: PointerEvent) => {
       if (ai.streaming) return;
       if (
         anchorRef.current &&
-        e.target instanceof Node &&
-        !anchorRef.current.contains(e.target)
+        !e.composedPath().includes(anchorRef.current)
       ) {
         ai.closePopover();
       }
     };
-    window.addEventListener("pointerdown", onPointerDown);
+    view.addEventListener("pointerdown", onPointerDown);
     return () => {
-      cancelAnimationFrame(focusTimer);
-      window.removeEventListener("pointerdown", onPointerDown);
+      view.cancelAnimationFrame(focusTimer);
+      view.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [ai.open, ai.streaming, ai.closePopover]);
+  }, [ai.open, ai.streaming, ai.closePopover, canvasRegionRef]);
 
   if (!ai.open || ai.targets.length === 0 || !coords) return null;
 

@@ -102,14 +102,14 @@ export function NodeTakeToolbarItems({
                 const row = Math.floor(idx / 2);
                 const h =
                   d.kind === "checklist" ? computeChecklistHeight(d.body) : 210;
-                const sourceId = globalThis.crypto.randomUUID();
+                const sourceId = crypto.randomUUID();
                 return {
                   id: sourceId,
                   kind: d.kind,
                   title: d.title,
                   text: d.body,
                   placement: {
-                    id: globalThis.crypto.randomUUID(),
+                    id: crypto.randomUUID(),
                     sourceId,
                     boardId,
                     x: Math.round(card.x + col * (colW + gapX)),

@@ -1,3 +1,4 @@
+import { viewWindow } from "../../application/viewWindow";
 // yj-patch: uiLanguage:MediaResizeHandles
 import { uiText } from "../../../../shared/index.ts";
 import { useEffect, useRef } from "react";
@@ -51,9 +52,14 @@ export function MediaResizeHandles({
     cleanupRef.current?.();
 
     const handleEl = e.currentTarget;
+    const view = viewWindow(handleEl);
     try {
       handleEl.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch (error) {
+      // A released pointer cannot continue resizing. Never install orphaned listeners.
+      if (error instanceof view.DOMException && error.name === "NotFoundError") return;
+      throw error;
+    }
 
     const aspect = getMediaAspect(card);
     const fitted = aspect
@@ -76,10 +82,10 @@ export function MediaResizeHandles({
     const finish = (commit: boolean) => {
       if (settled) return;
       settled = true;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("keydown", onKeyDown);
+      view.removeEventListener("pointermove", onMove);
+      view.removeEventListener("pointerup", onUp);
+      view.removeEventListener("pointercancel", onCancel);
+      view.removeEventListener("keydown", onKeyDown);
       cleanupRef.current = null;
       setGestureActive(rootEl, false);
       if (!commit) {
@@ -131,10 +137,10 @@ export function MediaResizeHandles({
     };
 
     cleanupRef.current = () => finish(false);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-    window.addEventListener("keydown", onKeyDown);
+    view.addEventListener("pointermove", onMove);
+    view.addEventListener("pointerup", onUp);
+    view.addEventListener("pointercancel", onCancel);
+    view.addEventListener("keydown", onKeyDown);
   };
 
   return (

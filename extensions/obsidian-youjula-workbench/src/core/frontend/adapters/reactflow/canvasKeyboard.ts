@@ -1,3 +1,4 @@
+import { isElementTarget } from "../../application/viewWindow";
 import type { Workspace } from "../../application/workspace.ts";
 // yj-patch: canvasKeyboard:columnReflow
 import { applyColumnReflow, copyPositions } from "../../../shared/domain/frames.ts";
@@ -9,7 +10,7 @@ export function ownsCanvasInput(
   target: EventTarget | null,
   root: HTMLElement | null,
 ) {
-  if (!(target instanceof Element) || !root?.contains(target)) return false;
+  if (!isElementTarget(target) || !root?.contains(target)) return false;
   return !target.closest(
     'input,textarea,select,button,a,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="menuitem"]',
   );
@@ -23,15 +24,14 @@ export function focusCanvasPane(
   root: HTMLElement | null,
 ) {
   if (
-    !ownsCanvasInput(target, root) ||
-    !(target instanceof Element) ||
+    !root || !isElementTarget(target) || !ownsCanvasInput(target, root) ||
     !target.matches(".react-flow__pane")
   )
     return;
-  const selection = root!.ownerDocument.getSelection();
+  const selection = root.ownerDocument.getSelection();
   if (selection && !selection.isCollapsed) return;
   selection?.removeAllRanges();
-  root!.focus({ preventScroll: true });
+  root.focus({ preventScroll: true });
 }
 
 const arrows: Record<string, { x: number; y: number }> = {

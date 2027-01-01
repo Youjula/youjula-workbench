@@ -29,7 +29,7 @@ function resolveRelativeVaultPath(noteDir: string, rawTarget: string): string {
   if (hIdx >= 0) clean = clean.slice(0, hIdx);
   try {
     clean = decodeURIComponent(clean);
-  } catch {}
+  } catch { /* A literal % in a vault filename need not be URL-encoded. */ }
   clean = clean.replaceAll("\\", "/");
   if (!clean || /^https?:\/\//i.test(clean) || clean.startsWith("data:")) {
     return "";
@@ -59,9 +59,9 @@ function decodeYamlScalar(raw: string): string {
   if (!trimmed) return "";
   if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
     try {
-      const parsed = JSON.parse(trimmed);
+      const parsed: unknown = JSON.parse(trimmed);
       if (typeof parsed === "string") return parsed;
-    } catch {}
+    } catch { /* Preserve unescaped text from hand-edited YAML below. */ }
     return trimmed.slice(1, -1);
   }
   if (trimmed.startsWith("'") && trimmed.endsWith("'")) {

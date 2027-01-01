@@ -1,4 +1,4 @@
-import { uiText } from "../shared/index.ts";
+import { onHostWindowChange, uiText } from "../shared/index.ts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   BoxSelect,
@@ -40,7 +40,7 @@ export function SelectionActionBar({
 }) {
   const w = useWorkspace();
   const barRef = useRef<HTMLDivElement>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelCopyTimer = useRef<(() => void) | null>(null);
   const [copiedAgent, setCopiedAgent] = useState(false);
   const selectedIdsRef = useRef<string[]>([]);
   const selectedCardsRef = useRef<typeof w.cards>([]);
@@ -48,7 +48,7 @@ export function SelectionActionBar({
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      cancelCopyTimer.current?.();
       clearCanvasAgentBundlePreview(barRef.current);
     };
   }, []);
@@ -166,10 +166,11 @@ export function SelectionActionBar({
       barEl.style.transform = `translate3d(${Math.round(left - rootRect.left)}px, ${Math.round(top - rootRect.top)}px, 0)`;
     };
 
+    let owner: Window = canvasEl.ownerDocument.defaultView ?? window;
     let rafId = 0;
     const schedulePlace = () => {
       if (rafId) return;
-      rafId = requestAnimationFrame(() => {
+      rafId = owner.requestAnimationFrame(() => {
         rafId = 0;
         place();
       });
@@ -218,16 +219,25 @@ export function SelectionActionBar({
       canvasEl.querySelector(".react-flow__renderer") ??
       canvasEl;
     mountObs?.observe(mountTarget, { childList: true });
-    window.addEventListener("resize", schedulePlace);
+    owner.addEventListener("resize", schedulePlace);
+    const unsubscribeMigration = onHostWindowChange(canvasEl, (next) => {
+      if (rafId) owner.cancelAnimationFrame(rafId);
+      rafId = 0;
+      owner.removeEventListener("resize", schedulePlace);
+      owner = next;
+      owner.addEventListener("resize", schedulePlace);
+      schedulePlace();
+    });
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      unsubscribeMigration?.();
+      if (rafId) owner.cancelAnimationFrame(rafId);
       unsubViewport?.();
       unsubResize();
       resizeObs?.disconnect();
       selBoxObs?.disconnect();
       mountObs?.disconnect();
-      window.removeEventListener("resize", schedulePlace);
+      owner.removeEventListener("resize", schedulePlace);
     };
   }, [activeCanvas, w, selectedKey, cardsGeomKey]);
 
@@ -292,12 +302,15 @@ export function SelectionActionBar({
                 barRef.current,
               ).then((ok) => {
                 if (!ok) return;
+                const owner = barRef.current?.ownerDocument.defaultView;
+                if (!owner) return;
                 setCopiedAgent(true);
-                if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-                copyTimerRef.current = setTimeout(() => {
-                  copyTimerRef.current = null;
+                cancelCopyTimer.current?.();
+                const timer = owner.setTimeout(() => {
+                  cancelCopyTimer.current = null;
                   setCopiedAgent(false);
                 }, 1600);
+                cancelCopyTimer.current = () => owner.clearTimeout(timer);
               });
             }}
           >
@@ -354,8 +367,8 @@ export function SelectionActionBar({
             snapshot: w.state,
             parentBoardId: w.active,
             selectedIds: w.selected,
-            newSubBoardId: globalThis.crypto.randomUUID(),
-            portalPlacementId: globalThis.crypto.randomUUID(),
+            newSubBoardId: crypto.randomUUID(),
+            portalPlacementId: crypto.randomUUID(),
           });
           if (!built.ok) {
             w.fail(built.reason, true);

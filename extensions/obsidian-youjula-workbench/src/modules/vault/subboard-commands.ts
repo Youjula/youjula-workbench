@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 import {
   getBoardDepth,
   getDescendantBoardIds,
@@ -396,7 +397,7 @@ export async function rollbackDiskMoves(
       } else if (port.rename) {
         const key = `${normalizeRelPath(to)}\0${normalizeRelPath(from)}`;
         internalRenames.add(key);
-        setTimeout(() => internalRenames.delete(key), 5000);
+        runtimeTimers.setTimeout(() => internalRenames.delete(key), 5000);
         await port.rename(to, from);
         if (prevRaw !== undefined) {
           await port.writeText(from, prevRaw);

@@ -87,7 +87,7 @@ function LinkPicker({ w, close }: { w: ObsidianWorkspace; close: () => void }) {
       await w.importLink(link, w.captureImport(x, y));
       if (!w.linkImports[start]?.done) throw Error("Import failed");
       ref.current?.close();
-      requestAnimationFrame(() => region.querySelector<HTMLElement>(".canvas")?.focus({ preventScroll: true }));
+      window.requestAnimationFrame(() => region.querySelector<HTMLElement>(".canvas")?.focus({ preventScroll: true }));
     } catch {
       setError(tr("添加失败，请检查画板状态后重试。", "Could not add the link. Check your board and try again."));
     } finally {

@@ -1,3 +1,4 @@
+import { isElementTarget } from "../../application/viewWindow";
 const OVERLAY_WHEEL_SELECTOR = [
   ".yj-cmd-console",
   ".yj-unsorted-tray",
@@ -18,7 +19,7 @@ const OVERLAY_WHEEL_SELECTOR = [
 const EDITABLE_SCROLL_SELECTOR =
   'textarea, [contenteditable="true"], .yj-note-editor-wrap, .yj-live-editor, .yj-ck-seamless-textarea, .yj-ck-seamless-ta';
 
-function isVerticallyScrollable(el: HTMLElement): boolean {
+function isVerticallyScrollable(el: Element): boolean {
   if (el.scrollHeight <= el.clientHeight + 1) return false;
   const view = el.ownerDocument.defaultView;
   if (!view) return false;
@@ -30,10 +31,10 @@ function isVerticallyScrollable(el: HTMLElement): boolean {
 function findScrollableInsideNode(
   target: Element,
   nodeEl: HTMLElement,
-): HTMLElement | null {
+): Element | null {
   let cur: Element | null = target;
   while (cur && cur !== nodeEl) {
-    if (cur instanceof HTMLElement && isVerticallyScrollable(cur)) {
+    if (isVerticallyScrollable(cur)) {
       return cur;
     }
     cur = cur.parentElement;
@@ -54,7 +55,7 @@ function findScrollableInsideNode(
 export function shouldCardConsumeCanvasWheel(event: WheelEvent): boolean {
   if (event.ctrlKey || event.metaKey) return false;
   const target = event.target;
-  if (!(target instanceof Element)) return false;
+  if (!isElementTarget(target)) return false;
   if (target.closest(OVERLAY_WHEEL_SELECTOR)) return false;
 
   const nodeEl = target.closest<HTMLElement>(".react-flow__node");

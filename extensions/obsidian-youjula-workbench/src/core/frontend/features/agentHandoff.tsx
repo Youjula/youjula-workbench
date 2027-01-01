@@ -1,3 +1,4 @@
+import { viewTimeout } from "../application/viewWindow";
 // yj-patch: uiLanguage:agentHandoff
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/agentHandoff.tsx:sharedAgentHandoff
@@ -29,13 +30,13 @@ export function useAgentHandoff(
 ) {
   const [copied, setCopied] = useState(false);
   const bundleAnchorRef = useRef<Element | null>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     bundleAnchorRef.current =
       anchorRef.current?.closest(".youjula-workbench-root") ?? null;
     return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current?.();
       clearCanvasAgentBundlePreview(bundleAnchorRef.current);
     };
   }, [anchorRef]);
@@ -52,8 +53,8 @@ export function useAgentHandoff(
       anchorEl: anchorRef.current,
       onCopied: () => {
         setCopied(true);
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current?.();
+        copyTimerRef.current = viewTimeout(anchorRef.current, () => {
           copyTimerRef.current = null;
           setCopied(false);
         }, 1600);
@@ -118,16 +119,17 @@ export function AgentHandoffButton({
 export function useExternalSyncPulse(
   card: Card,
   draftDirtyRef: RefObject<boolean>,
+  anchorRef: RefObject<Element | null>,
   onSync: (event: ExternalSourceSyncEvent) => void,
 ) {
   const [justSynced, setJustSynced] = useState(false);
-  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const syncTimerRef = useRef<(() => void) | null>(null);
   const onSyncRef = useRef(onSync);
   onSyncRef.current = onSync;
 
   useEffect(
     () => () => {
-      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      syncTimerRef.current?.();
     },
     [],
   );
@@ -139,13 +141,13 @@ export function useExternalSyncPulse(
       }
       onSyncRef.current(event);
       setJustSynced(true);
-      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = setTimeout(() => {
+      syncTimerRef.current?.();
+      syncTimerRef.current = viewTimeout(anchorRef.current, () => {
         syncTimerRef.current = null;
         setJustSynced(false);
       }, 4000);
     });
-  }, [card.sourceId, card.versionId, draftDirtyRef]);
+  }, [card.sourceId, card.versionId, draftDirtyRef, anchorRef]);
 
   return [justSynced, setJustSynced] as const;
 }

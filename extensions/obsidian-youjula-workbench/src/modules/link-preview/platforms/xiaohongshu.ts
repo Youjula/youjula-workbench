@@ -12,6 +12,7 @@ import {
   detectHardBlock,
   extractScriptAssignment,
   firstLineHeadline,
+  matchesPlatformId,
   normalizePublicImageUrl,
   parseStateJson,
 } from "./anti-bot.ts";
@@ -166,8 +167,7 @@ export function createXiaohongshuResolver(): PlatformResolver {
           const parsedState = parseStateJson(stateText);
           const note = locateXhsNote(parsedState, resolvedId);
           if (note) {
-            const actualId = String(note.noteId ?? note.id ?? "").toLowerCase();
-            if (actualId && actualId !== resolvedId) {
+            if (!matchesPlatformId(note.noteId ?? note.id, resolvedId)) {
               return blockedPlatformResult({
                 originalUrl: rawUrl,
                 resolvedUrl: canonicalUrl,

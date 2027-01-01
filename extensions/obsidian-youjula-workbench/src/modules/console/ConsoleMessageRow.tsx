@@ -175,7 +175,8 @@ export const ConsoleMessageRow = memo(function ConsoleMessageRow({
               className={`yj-cn-seg-row ${isPicked ? "picked" : ""}`}
               onClick={() => onToggleSegment(msg.id, seg.index)}
               onKeyDown={(ev) => {
-                if (ev.target instanceof HTMLElement && ev.target.closest("a")) return;
+                const view = ev.currentTarget.ownerDocument.defaultView;
+                if (view && ev.target instanceof view.Element && ev.target.closest("a")) return;
                 if (ev.key === "Enter" || ev.key === " ") {
                   ev.preventDefault();
                   onToggleSegment(msg.id, seg.index);

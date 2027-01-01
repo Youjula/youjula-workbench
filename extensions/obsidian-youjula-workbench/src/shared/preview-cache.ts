@@ -47,12 +47,18 @@ function evictOldestUrlCacheEntry(): boolean {
     ) {
       retainedEntries.set(oldestKey, oldestEntry);
     } else {
-      try {
-        URL.revokeObjectURL(oldestEntry.objectUrl);
-      } catch {}
+      revokePreviewUrl(oldestEntry.objectUrl);
     }
   }
   return true;
+}
+
+function revokePreviewUrl(url: string): void {
+  try {
+    URL.revokeObjectURL(url);
+  } catch {
+    // Cache accounting must still complete if its owning window is gone.
+  }
 }
 
 function setCachedPreviewEntry(
@@ -66,9 +72,7 @@ function setCachedPreviewEntry(
     urlCache.delete(previewUrl);
     totalUrlCacheBytes = Math.max(0, totalUrlCacheBytes - existing.size);
     if (existing.objectUrl !== entry.objectUrl) {
-      try {
-        URL.revokeObjectURL(existing.objectUrl);
-      } catch {}
+      revokePreviewUrl(existing.objectUrl);
     }
   }
   while (
@@ -187,9 +191,7 @@ export function loadPreviewObjectUrl(
 
       const objectUrl = URL.createObjectURL(blob);
       if (startEpoch !== cacheEpoch) {
-        try {
-          URL.revokeObjectURL(objectUrl);
-        } catch {}
+        revokePreviewUrl(objectUrl);
         return null;
       }
 
@@ -253,9 +255,7 @@ export async function acquirePreviewObjectUrl(
         const retained = retainedEntries.get(previewUrl);
         if (retained && retained.refCount <= 0) {
           retainedEntries.delete(previewUrl);
-          try {
-            URL.revokeObjectURL(retained.objectUrl);
-          } catch {}
+          revokePreviewUrl(retained.objectUrl);
         }
       } else {
         activeAcquireWaiters.set(previewUrl, next);
@@ -280,9 +280,7 @@ export function releasePreviewObjectUrl(previewUrl: string): void {
   retained.refCount = Math.max(0, retained.refCount - 1);
   if (retained.refCount === 0 && (activeAcquireWaiters.get(previewUrl) ?? 0) === 0) {
     retainedEntries.delete(previewUrl);
-    try {
-      URL.revokeObjectURL(retained.objectUrl);
-    } catch {}
+    revokePreviewUrl(retained.objectUrl);
   }
 }
 
@@ -290,14 +288,10 @@ export function releasePreviewObjectUrl(previewUrl: string): void {
 export function clearPreviewUrlCache(): void {
   cacheEpoch++;
   for (const entry of urlCache.values()) {
-    try {
-      URL.revokeObjectURL(entry.objectUrl);
-    } catch {}
+    revokePreviewUrl(entry.objectUrl);
   }
   for (const entry of retainedEntries.values()) {
-    try {
-      URL.revokeObjectURL(entry.objectUrl);
-    } catch {}
+    revokePreviewUrl(entry.objectUrl);
   }
   urlCache.clear();
   retainedEntries.clear();

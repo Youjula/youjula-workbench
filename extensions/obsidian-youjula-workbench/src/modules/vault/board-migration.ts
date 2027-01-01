@@ -10,7 +10,7 @@ import { filterViewsByBoards, parsePersistedViewState } from "./view-state.ts";
 export function emptyPersisted(): PersistedState {
   return {
     schemaVersion: 1,
-    workspaceId: globalThis.crypto.randomUUID(),
+    workspaceId: crypto.randomUUID(),
     snapshot: {
       boards: [],
       sources: [],
@@ -254,7 +254,7 @@ export interface LoadPersistedStateParams {
 
 function assertValidPersistedState(parsed: unknown): asserts parsed is PersistedState {
   const p = parsed as PersistedState | null | undefined;
-  const s = p?.snapshot as PersistedState["snapshot"] | undefined;
+  const s = p?.snapshot;
   if (
     p?.schemaVersion !== 1 ||
     !s ||

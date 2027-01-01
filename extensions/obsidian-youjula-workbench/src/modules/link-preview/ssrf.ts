@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 /**
  * Pure TypeScript URL, IP, and DNS SSRF guards plus charset-aware body decoding
  * for Obsidian desktop and Node test environments.
@@ -221,11 +222,7 @@ interface DnsLookupModule {
 }
 
 function getDnsModule(): DnsLookupModule | null {
-  const proc = (
-    globalThis as {
-      process?: { getBuiltinModule?: (id: string) => unknown };
-    }
-  ).process;
+  const proc = typeof process === "undefined" ? undefined : process;
   const builtin = (proc?.getBuiltinModule?.("dns") ??
     proc?.getBuiltinModule?.("node:dns")) as DnsLookupModule | undefined;
   if (builtin) return builtin;
@@ -238,7 +235,7 @@ function getDnsModule(): DnsLookupModule | null {
     return { promises: builtinPromises };
   }
 
-  const req = (globalThis as { require?: (id: string) => unknown }).require;
+  const req = typeof require === "function" ? require : undefined;
   if (typeof req === "function") {
     try {
       return req("dns") as DnsLookupModule;
@@ -281,21 +278,15 @@ export async function raceWithAbortAndTimeout<T>(
   promise: Promise<T>,
   opts?: AssertPublicHostOptions,
 ): Promise<T> {
-  if (opts?.signal?.aborted) {
-    throw Error("请求已取消");
-  }
-  const hasTimeout = opts?.timeoutMs !== undefined;
-  if (hasTimeout && Number.isFinite(opts.timeoutMs) && opts.timeoutMs! <= 0) {
+  const { signal, timeoutMs } = opts ?? {};
+  const finiteTimeout = timeoutMs !== undefined && Number.isFinite(timeoutMs);
+  if (signal?.aborted || (finiteTimeout && timeoutMs <= 0)) {
+    // The lookup has already started. Observe its settlement even on early cancellation.
     void promise.catch(() => {});
-    throw Error("DNS 解析超时");
+    throw Error(signal?.aborted ? "请求已取消" : "DNS 解析超时");
   }
-  const finiteTimeout =
-    hasTimeout && Number.isFinite(opts.timeoutMs) && opts.timeoutMs! > 0;
-  if (!opts?.signal && !finiteTimeout) {
-    return promise;
-  }
+  if (!signal && !finiteTimeout) return promise;
 
-  void promise.catch(() => {});
   let timer: ReturnType<typeof setTimeout> | undefined;
   let onAbort: (() => void) | undefined;
   try {
@@ -303,23 +294,23 @@ export async function raceWithAbortAndTimeout<T>(
     if (finiteTimeout) {
       guards.push(
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(Error("DNS 解析超时")), opts!.timeoutMs);
+          timer = runtimeTimers.setTimeout(() => reject(Error("DNS 解析超时")), timeoutMs);
         }),
       );
     }
-    if (opts?.signal) {
+    if (signal) {
       guards.push(
         new Promise<never>((_, reject) => {
           onAbort = () => reject(Error("请求已取消"));
-          opts.signal!.addEventListener("abort", onAbort, { once: true });
+          signal.addEventListener("abort", onAbort, { once: true });
         }),
       );
     }
     return await Promise.race([promise, ...guards]);
   } finally {
-    if (timer !== undefined) clearTimeout(timer);
-    if (onAbort && opts?.signal) {
-      opts.signal.removeEventListener("abort", onAbort);
+    if (timer !== undefined) runtimeTimers.clearTimeout(timer);
+    if (onAbort && signal) {
+      signal.removeEventListener("abort", onAbort);
     }
   }
 }

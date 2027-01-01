@@ -167,7 +167,7 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
     link.href = url;
     link.download = basenameOfPath(file.path);
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const timeline = new TimelineService({

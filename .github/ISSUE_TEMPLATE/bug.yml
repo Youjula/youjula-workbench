@@ -22,7 +22,7 @@ body:
     attributes:
       label: Environment · 运行环境
       description: Include Workbench version, OS, Obsidian or browser version, and UI language. 请写明工作台、系统、宿主或浏览器版本及界面语言。
-      placeholder: Workbench 1.2.3, Windows 11, Obsidian 1.12.3, 简体中文
+      placeholder: Workbench 1.2.4, Windows 11, Obsidian 1.12.3, 简体中文
     validations:
       required: true
   - type: textarea

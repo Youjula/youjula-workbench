@@ -275,9 +275,14 @@ export async function extractVideoKeyframeDataUrl(
   }
   const playbackMime = /quicktime/i.test(mime) ? "video/mp4" : mime || "video/mp4";
   const blobUrl = URL.createObjectURL(
-    new Blob([bytes as unknown as BlobPart], { type: playbackMime }),
+    new Blob([bytes], { type: playbackMime }),
   );
   const video = document.createElement("video");
+  const view = video.ownerDocument.defaultView;
+  if (!view) {
+    URL.revokeObjectURL(blobUrl);
+    return null;
+  }
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
@@ -288,10 +293,10 @@ export async function extractVideoKeyframeDataUrl(
       const done = (ok: boolean) => {
         if (settled) return;
         settled = true;
-        clearTimeout(timer);
+        view.clearTimeout(timer);
         resolve(ok);
       };
-      const timer = setTimeout(() => done(false), 2400);
+      const timer = view.setTimeout(() => done(false), 2400);
       video.onerror = () => done(false);
       video.onloadedmetadata = () => {
         const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
@@ -340,7 +345,9 @@ export async function extractVideoKeyframeDataUrl(
     video.removeAttribute("src");
     try {
       video.load();
-    } catch {}
+    } catch {
+      // A detached media element may reject load. Release its object URL regardless.
+    }
     URL.revokeObjectURL(blobUrl);
   }
 }
@@ -375,7 +382,7 @@ export async function encodePreviewBytesAsDataUrl(
   if (!mime || typeof createImageBitmap !== "function" || typeof document === "undefined") {
     return null;
   }
-  const blob = new Blob([bytes as unknown as BlobPart], { type: mime });
+  const blob = new Blob([bytes], { type: mime });
   const bmp = await createImageBitmap(blob);
   try {
     const longest = Math.max(bmp.width, bmp.height, 1);

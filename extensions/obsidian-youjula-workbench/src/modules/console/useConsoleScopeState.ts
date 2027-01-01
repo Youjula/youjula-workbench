@@ -142,7 +142,7 @@ export function useConsoleScopeState({
     );
     boardDataRef.current = next;
     setBoardData(next);
-    void discussionStore.saveBoard(next);
+    void discussionStore.saveBoard(next).catch((err: unknown) => w.fail(err));
   }, [
     boardData,
     stageRequest,

@@ -47,6 +47,8 @@ export {
   type RestoreWorkbenchBackupResult,
 } from "./vault-backup.ts";
 export {
+  DEFAULT_CONFIG_DIR,
+  LEGACY_STATE_PATH,
   dirnamePosix,
   formatMinuteTimestamp,
   normalizeRelPath,

@@ -2,6 +2,7 @@
 import {
   emitHostAgentCopyFeedback,
   hostAgentOutputDir,
+  hostPortalRoot,
   hostGetAttachmentPath,
   hostGetSourceNotePath,
   hostStatVaultFile,
@@ -20,7 +21,7 @@ const PREVIEW_CLASS = "yj-agent-bundle-preview";
 
 function resolveRoot(anchorEl?: Element | null): ParentNode | null {
   if (typeof document === "undefined") return null;
-  return anchorEl?.closest(".youjula-workbench-root") ?? document;
+  return anchorEl?.closest(".youjula-workbench-root") ?? hostPortalRoot(anchorEl);
 }
 
 /** Remove all active agent-bundle purple preview highlights inside the current workbench root. */

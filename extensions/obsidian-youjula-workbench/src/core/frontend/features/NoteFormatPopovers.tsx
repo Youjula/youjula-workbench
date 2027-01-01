@@ -1,3 +1,4 @@
+import { viewFrame } from "../application/viewWindow";
 // yj-patch: uiLanguage:NoteFormatPopovers
 import { tr, uiText } from "../../../shared/index.ts";
 // yj-patch: features/NoteFormatPopovers.tsx:richPopovers
@@ -165,7 +166,7 @@ export function NoteLinkPopover({
     const currentHref = String(editor.getAttributes("link").href ?? "");
     setLinkUrl(currentHref);
     setLinkError("");
-    requestAnimationFrame(() => linkInputRef.current?.focus());
+    return viewFrame(linkInputRef.current, () => linkInputRef.current?.focus());
   }, [editor]);
 
   const applyLink = () => {

@@ -1,7 +1,7 @@
 // yj-patch: uiLanguage:workspace
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: application/workspace.ts:fetch
-import { hostFetch } from "../../../shared/index.ts";
+import { getLocalStorage, hostFetch, hostPortalRoot, runtimeTimers } from "../../../shared/index.ts";
 import {
   emptySnapshot,
   project,
@@ -390,7 +390,7 @@ export class Workspace {
   private viewIntent = false;
   private viewBlocked = false;
   private drainingSaves = false;
-  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private saveTimer: ReturnType<typeof runtimeTimers.setTimeout> | null = null;
   geometryGeneration = 0;
   trashGeneration = 0;
   // yj-patch: workspace:skipIdleScheduleSaves
@@ -402,7 +402,7 @@ export class Workspace {
     const hasViewWork =
       this.viewIntent && !this.viewBlocked && !this.drainingSaves;
     if (!this.saveIntents.size && !hasTitleIntent && !hasViewWork) return;
-    this.saveTimer = setTimeout(() => {
+    this.saveTimer = runtimeTimers.setTimeout(() => {
       this.saveTimer = null;
       void this.drainSaves();
       if (
@@ -430,7 +430,7 @@ export class Workspace {
   undoRequested = false;
   device = (() => {
     try {
-      return localStorage.getItem("workbench-device") ?? crypto.randomUUID();
+      return getLocalStorage()?.getItem("workbench-device") ?? crypto.randomUUID();
     } catch {
       return crypto.randomUUID();
     }
@@ -455,7 +455,7 @@ export class Workspace {
     this.tick++;
     this.listeners.forEach((f) => f());
   }
-  async api(path: string, body?: unknown) {
+  async api<T = unknown>(path: string, body?: unknown): Promise<T> {
     const r = await hostFetch("/api/" + path, {
       method: body === undefined ? "GET" : "POST",
       headers: {
@@ -467,9 +467,9 @@ export class Workspace {
       // Do not abandon its first uncached result at the ordinary 10s API limit.
       signal: AbortSignal.timeout(path === "link-preview" ? 75000 : 10000),
     });
-    const data = await r.json();
-    if (!r.ok) throw Error(data.error ?? "Request failed");
-    return data;
+    const data: unknown = await r.json();
+    if (!r.ok) throw Error(data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : "Request failed");
+    return data as T;
   }
   // yj-patch: workspace:directUploadAttachment
   async uploadAttachment(
@@ -482,14 +482,14 @@ export class Workspace {
         String.fromCharCode(...bytes.subarray(offset, offset + 0x8000)),
       );
     }
-    return (await this.api("attachments", {
+    return this.api<{ id: string }>("attachments", {
       name: name.slice(0, 200),
       base64: btoa(chunks.join("")),
-    })) as { id: string };
+    });
   }
   async init() {
     try {
-      const session = await this.api("session");
+      const session = await this.api<{ token: string; workspaceId: string }>("session");
       this.token = session.token;
       this.workspaceId = session.workspaceId;
       await this.refresh();
@@ -503,7 +503,7 @@ export class Workspace {
     }
   }
   async refresh(ack?: Result) {
-    const state: Snapshot = await this.api("state");
+    const state = await this.api<Snapshot>("state");
     // Only our own exact acknowledged board revision preserves an active drag.
     const key = "board:" + this.active;
     const expected =
@@ -878,11 +878,11 @@ export class Workspace {
     try {
       let result: Result;
       try {
-        result = await this.api("commands", c);
+        result = await this.api<Result>("commands", c);
       } catch {
         this.status = uiText("确认未知 · 正在对账");
         this.notify();
-        const known = await this.api("commands/" + c.commandId);
+        const known = await this.api<Result | null>("commands/" + c.commandId);
         if (!known)
           throw Error(uiText("确认未知；保留原命令，点击对账，不会新 ID 重发"));
         result = known;
@@ -993,7 +993,7 @@ export class Workspace {
     ) {
       if (completion.sourceId)
         this.historySources.set(c.commandId, completion.sourceId);
-      const touchedBoards = actionTouchedBoardIds(c.action as { type: string; [k: string]: unknown });
+      const touchedBoards = actionTouchedBoardIds(c.action);
       if (touchedBoards.length)
         this.historyBoards.set(c.commandId, new Set(touchedBoards));
       this.history.push(c.commandId);
@@ -1034,7 +1034,7 @@ export class Workspace {
     try {
       const r =
         this.completion?.result ??
-        (await this.api("commands/" + this.pending.commandId));
+        (await this.api<Result | null>("commands/" + this.pending.commandId));
       if (r) await this.accept(r);
       else this.fail(uiText("服务端尚无记录；导出草稿后重新加载，未自动重试"));
     } catch (e) {
@@ -1101,8 +1101,8 @@ export class Workspace {
       this.pauseSource(sourceId);
     }
     const expected = Object.fromEntries([
-      ...this.state.boards.map((b) => ["board:" + b.id, b.revision]),
-      ...this.state.sources.map((s) => ["source:" + s.id, s.revision]),
+      ...this.state.boards.map((b) => ["board:" + b.id, b.revision] as const),
+      ...this.state.sources.map((s) => ["source:" + s.id, s.revision] as const),
     ]);
     await this.run({ type: "undo", targetId }, expected, false, (r) => {
       if (list.at(-1) === targetId) list.pop();
@@ -1413,7 +1413,7 @@ export class Workspace {
     if (target && this.busy && this.panel.collapsed) {
       const until = Date.now() + 5000;
       while (this.busy && Date.now() < until && this.active === target.boardId && this.writable)
-        await new Promise((r) => setTimeout(r, 20));
+        await new Promise((r) => runtimeTimers.setTimeout(r, 20));
       if (this.active !== target.boardId) { this.fail(uiText("粘贴期间已切换画板；未改投其他画板")); return; }
     }
     if (!target || !this.writable || this.busy) {
@@ -1844,16 +1844,16 @@ export class Workspace {
       this.state.boards.map((b) => [b.id, b.parentBoardId]),
     );
     const prevTrashGen = this.trashGeneration;
-    const res = (await this.api("trash/empty", {
-      trashOrphanNotes: options?.trashOrphanNotes === true,
-      deleteSubBoards: options?.deleteSubBoards === true,
-    })) as {
+    const res = await this.api<{
       clearedCount: number;
       trashedVaultFiles: number;
       protectedCustomNotes: number;
       purgedCommandIds?: string[];
       deletedBoardIds?: string[];
-    };
+    }>("trash/empty", {
+      trashOrphanNotes: options?.trashOrphanNotes === true,
+      deleteSubBoards: options?.deleteSubBoards === true,
+    });
     if (res.deletedBoardIds?.length) {
       this.pruneDeletedBoardsState(res.deletedBoardIds, prevParents);
     }
@@ -1932,7 +1932,7 @@ export class Workspace {
       ],
       { type: "application/json" },
     );
-    const a = document.createElement("a");
+    const a = hostPortalRoot().ownerDocument.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "workbench-unsaved-drafts.json";
     a.click();

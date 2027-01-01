@@ -1,3 +1,4 @@
+import { useConsoleTimeout } from "./useConsoleTimers.ts";
 import { memo, useSyncExternalStore, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -74,17 +75,14 @@ export function ObsidianAssetsTab({
     null,
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const downloadRef = useRef<HTMLAnchorElement>(null);
+  const { schedule: hideToastAfter } = useConsoleTimeout(pageRef);
 
   const showToast = (text: string, canUndo = false) => {
     setToast({ text, canUndo });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 5000);
+    hideToastAfter(() => setToast(null), 5000);
   };
-
-  useEffect(() => () => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-  }, []);
 
   const cachedRowsRef = useRef<AssetInventoryRow[]>(EMPTY_ASSET_ROWS);
 
@@ -110,8 +108,8 @@ export function ObsidianAssetsTab({
     if (hidden) return;
     let alive = true;
     void w
-      .api("attachments")
-      .then((items: RawAttachmentItem[]) => {
+      .api<RawAttachmentItem[]>("attachments")
+      .then((items) => {
         if (alive) {
           setInventory(Array.isArray(items) ? items : []);
           setInventoryError("");
@@ -155,16 +153,18 @@ export function ObsidianAssetsTab({
       });
       if (!res.ok) throw Error(tr("导出原件失败，请重试", "Couldn’t export the original. Try again."));
       const bytes = new Uint8Array(await res.arrayBuffer());
-      const url = URL.createObjectURL(
-        new Blob([bytes], { type: "application/octet-stream" }),
-      );
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const a = downloadRef.current;
+      const view = a?.ownerDocument.defaultView;
+      if (!a || !view) return;
+      const url = view.URL.createObjectURL(new view.Blob([bytes], { type: "application/octet-stream" }));
+      try {
+        a.href = url;
+        a.download = name;
+        a.click();
+      } finally {
+        a.removeAttribute("href");
+        view.setTimeout(() => view.URL.revokeObjectURL(url), 1000);
+      }
     } catch (err) {
       w.fail(err);
     }
@@ -187,7 +187,7 @@ export function ObsidianAssetsTab({
       let kind = detectedImage ? "image" : asset.isVideo ? "video" : "document";
 
       if (!sourceId) {
-        sourceId = globalThis.crypto.randomUUID();
+        sourceId = crypto.randomUUID();
         const created = await w.run(
           {
             type: "source.create",
@@ -233,7 +233,8 @@ export function ObsidianAssetsTab({
   };
 
   return (
-    <div className="yj-c4-page">
+    <div ref={pageRef} className="yj-c4-page">
+      <a ref={downloadRef} hidden />
       <div className="yj-c4-seg" role="tablist" aria-label={tr("资产子视图", "Asset views")}>
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { resolveUiLanguage, setUiLanguage, subscribeUiLanguage, uiText } from "./shared/index.ts";
+import { tr, resolveUiLanguage, setUiLanguage, subscribeUiLanguage, uiText } from "./shared/index.ts";
 import { getLanguage, Component, ItemView, MarkdownRenderer, Notice, Plugin, Scope, TFile, WorkspaceLeaf, loadPdfJs, normalizePath } from "obsidian";
 import {
   TimelineViewController, VIEW_TYPE_TIMELINE, VIEW_TYPE_WORKBENCH, WorkbenchViewController, YoujulaWorkbenchSettingTab,
@@ -14,7 +14,7 @@ import {
   AiProviderService, DiscussionStore, clearHydratedImageCache,
   hydrateAndMigrateAiSettings, persistAiSecretsAndStrip, resolveSecretStore, stripSecretsForPersist,
 } from "./modules/console/index.ts";
-import { VaultStore } from "./modules/vault/index.ts";
+import { LEGACY_STATE_PATH, VaultStore } from "./modules/vault/index.ts";
 import {
   LinkPreviewService, assertPublicHost, assertPublicUrl, createBuiltinPlatformResolvers, createLinkReadableFetcher,
 } from "./modules/link-preview/index.ts";
@@ -37,13 +37,15 @@ class YoujulaWorkbenchView extends ItemView {
     this.controller = new WorkbenchViewController({
       app: this.app,
       leaf: this.leaf,
+      isActive: () => this.app.workspace.getActiveViewOfType(YoujulaWorkbenchView) === this,
+      notifySaveFailure: () => new Notice(tr("工作台关闭时保存失败，请检查笔记库写入权限和磁盘空间。", "Workbench could not save on close. Check vault permissions and free space."), 10000),
       containerEl: this.containerEl,
       contentEl: this.contentEl,
       emptyContent: () => this.contentEl.empty(),
       registerEvent: (ref) => this.registerEvent(ref),
       registerWindowKeydown: (cb, options) =>
-        this.registerDomEvent(window, "keydown", cb, options),
-      registerWindowPaste: (cb) => this.registerDomEvent(window, "paste", cb),
+        this.registerViewEvent("keydown", cb, options),
+      registerWindowPaste: (cb) => this.registerViewEvent("paste", cb),
       registerContentPointerUp: (cb) =>
         this.registerDomEvent(this.contentEl, "pointerup", cb),
       store,
@@ -54,6 +56,21 @@ class YoujulaWorkbenchView extends ItemView {
     });
     this.scope = new Scope(this.app.scope);
     this.controller.registerFallbackScope(this.scope);
+  }
+
+  private registerViewEvent<K extends "keydown" | "paste">(
+    type: K, listener: (event: WindowEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void {
+    let owner = this.contentEl.win;
+    const detach = () => owner.removeEventListener(type, listener, options);
+    owner.addEventListener(type, listener, options);
+    this.register(this.contentEl.onWindowMigrated((next) => {
+      detach();
+      owner = next;
+      owner.addEventListener(type, listener, options);
+    }));
+    this.register(detach);
   }
 
   getViewType(): string { return VIEW_TYPE_WORKBENCH; }
@@ -80,6 +97,7 @@ class YoujulaTimelineView extends ItemView {
       leaf: this.leaf,
       contentEl: this.contentEl,
       emptyContent: () => this.contentEl.empty(),
+      isActive: () => this.app.workspace.getActiveViewOfType(YoujulaTimelineView) === this,
       service,
       plugin,
       TimelineComponent: TimelineApp,
@@ -105,7 +123,8 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
   private aiService!: AiProviderService;
   private discussionStore!: DiscussionStore;
   private timelineService!: TimelineService;
-  private timelineRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private statusDocument: Document | null = null;
+  private timelineRefreshTimer: number | null = null;
   private liveWatcher: ReturnType<typeof createVaultLiveWatcher> | null = null;
   private settingsReadyPromise: Promise<void> | null = null;
   settings: YoujulaWorkbenchSettings = { ...DEFAULT_SETTINGS };
@@ -138,7 +157,7 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
     const vaultPort = createObsidianVaultPort(this);
     this.store = new VaultStore(vaultPort, {
       statePath,
-      legacyStatePath: "Youjula Workbench/state.json",
+      legacyStatePath: LEGACY_STATE_PATH,
       notesRootDir: this.settings.notesRootDir,
       attachmentsDir: this.settings.attachmentsDir,
     });
@@ -182,9 +201,9 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
 
     const scheduleTimelineRefresh = () => {
       if (this.timelineRefreshTimer) {
-        clearTimeout(this.timelineRefreshTimer);
+        window.clearTimeout(this.timelineRefreshTimer);
       }
-      this.timelineRefreshTimer = setTimeout(() => {
+      this.timelineRefreshTimer = window.setTimeout(() => {
         for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TIMELINE)) {
           if (leaf.view instanceof YoujulaTimelineView) {
             leaf.view.bumpRefresh();
@@ -293,14 +312,14 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
       (leaf) => new YoujulaTimelineView(leaf, this.timelineService, this),
     );
 
-    const syncStatusBar = (leaf?: unknown) => {
-      const target = leaf !== undefined ? leaf : this.app.workspace.getActiveViewOfType(YoujulaWorkbenchView);
-      const isWb = leaf !== undefined
-        ? Boolean((leaf as { view?: { getViewType?: () => string } } | null)?.view?.getViewType?.() === VIEW_TYPE_WORKBENCH)
-        : Boolean(target);
-      document.body.classList.toggle("yj-workbench-active", isWb);
+    const syncStatusBar = () => {
+      const active = this.app.workspace.getActiveViewOfType(YoujulaWorkbenchView);
+      const current = active?.contentEl.ownerDocument ?? null;
+      if (this.statusDocument !== current) this.statusDocument?.body.classList.remove("yj-workbench-active");
+      current?.body.classList.add("yj-workbench-active");
+      this.statusDocument = current;
     };
-    this.registerEvent(this.app.workspace.on("active-leaf-change", (leaf) => syncStatusBar(leaf)));
+    this.registerEvent(this.app.workspace.on("active-leaf-change", syncStatusBar));
     this.registerEvent(this.app.workspace.on("layout-change", () => syncStatusBar()));
     this.app.workspace.onLayoutReady(() => syncStatusBar());
     syncStatusBar();
@@ -337,12 +356,13 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
   }
 
   onunload(): void {
-    document.body.classList.remove("yj-workbench-active");
+    this.statusDocument?.body.classList.remove("yj-workbench-active");
+    this.statusDocument = null;
     this.settingsReadyPromise = null;
     this.liveWatcher?.dispose();
     this.liveWatcher = null;
     if (this.timelineRefreshTimer) {
-      clearTimeout(this.timelineRefreshTimer);
+      window.clearTimeout(this.timelineRefreshTimer);
       this.timelineRefreshTimer = null;
     }
     void this.douyinFallback?.dispose().catch(() => {});
@@ -353,7 +373,9 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
     clearProxyDirectiveCache();
     destroyHttpAgents();
     this.store.dispose();
-    void this.store.flushPendingSave().catch(() => {});
+    void this.store.flushPendingSave().catch(() => {
+      new Notice(tr("工作台卸载时保存失败，请检查笔记库写入权限和磁盘空间。", "Workbench could not save on unload. Check vault permissions and free space."), 10000);
+    });
   }
 
   async updateSettings(next: YoujulaWorkbenchSettings): Promise<void> {
@@ -415,7 +437,7 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
     }
     const leaf = this.app.workspace.getLeaf("tab");
     await leaf.openFile(file);
-    this.app.workspace.revealLeaf(leaf);
+    await this.app.workspace.revealLeaf(leaf);
   }
 
   async activateView(expandConsole = false): Promise<void> {
@@ -444,7 +466,7 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
     workspace.setActiveLeaf(leaf, { focus: true });
     await workspace.revealLeaf(leaf);
     if (focusComposer && leaf.view instanceof YoujulaTimelineView) {
-      setTimeout(() => {
+      leaf.view.contentEl.win.setTimeout(() => {
         if (leaf.view instanceof YoujulaTimelineView) {
           leaf.view.focusQuickCapture();
         }

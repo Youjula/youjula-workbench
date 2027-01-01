@@ -244,8 +244,8 @@ function normalizeAiSettings(
     typeof v === "string" && v.trim() ? v.trim() : fb;
   const activeOpenAiPreset =
     typeof saved?.activeOpenAiPreset === "string" &&
-    VALID_OPENAI_PRESET_KEYS.has(saved.activeOpenAiPreset as OpenAiPresetKey)
-      ? (saved.activeOpenAiPreset as OpenAiPresetKey)
+    VALID_OPENAI_PRESET_KEYS.has(saved.activeOpenAiPreset)
+      ? saved.activeOpenAiPreset
       : undefined;
   const isCustomPreset = activeOpenAiPreset === "custom";
   const openaiProfiles = normalizeOpenAiProfiles(saved?.openaiProfiles);
@@ -422,5 +422,5 @@ export function computeSurfaceThemeStyle(
     vars["--accent"] = "#818cf8";
   }
 
-  return vars as CSSProperties;
+  return vars;
 }

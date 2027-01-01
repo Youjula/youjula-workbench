@@ -1,16 +1,26 @@
+import { disposeTransport } from "./desktop-runtime.ts";
 import { uiText } from "../shared/index.ts";
 import {
   isIpHostname,
   type NodeClientRequestBase,
   type NodeDuplexSocketLike,
+  type NodeIncomingMessage,
   type NodeHttpRequestOpts,
   type NodeHttpTransportLike,
 } from "./http-proxy.ts";
 
+interface SocketEvents {
+  error: [Error];
+  connect: [];
+  data: [Uint8Array];
+  close: [];
+  end: [];
+}
+
 export interface NodeNetSocketLike extends NodeDuplexSocketLike {
-  on(event: string, listener: (...args: any[]) => void): this;
-  removeListener?(event: string, listener: (...args: any[]) => void): this;
-  off?(event: string, listener: (...args: any[]) => void): this;
+  on<K extends keyof SocketEvents>(event: K, listener: (...args: SocketEvents[K]) => void): this;
+  removeListener?<K extends keyof SocketEvents>(event: K, listener: (...args: SocketEvents[K]) => void): this;
+  off?<K extends keyof SocketEvents>(event: K, listener: (...args: SocketEvents[K]) => void): this;
   write(data: Uint8Array): boolean;
 }
 
@@ -100,7 +110,7 @@ export function openSocks5HttpRequest(params: {
   http: NodeHttpTransportLike;
   https: NodeHttpTransportLike;
   isSettled: () => boolean;
-  onResponse: (res: never) => void;
+  onResponse: (res: NodeIncomingMessage) => void;
   onFail: (err: Error) => void;
   onCleanupHandle: (destroyAll: () => void) => void;
 }): void {
@@ -119,19 +129,19 @@ export function openSocks5HttpRequest(params: {
   let req: NodeClientRequestBase | null = null;
   const socket = params.netConnect({ host: params.proxy.host, port: params.proxy.port });
   params.onCleanupHandle(() => {
-    try { req?.destroy(); } catch {}
-    try { socket.destroy(); } catch {}
+    disposeTransport(req);
+    disposeTransport(socket);
   });
 
   let stage: "greeting" | "connect" | "done" = "greeting";
   let buf: Uint8Array = new Uint8Array(0);
 
   const detach = () => {
-    const rm = socket.off ?? socket.removeListener;
-    rm?.call(socket, "connect", onConnect);
-    rm?.call(socket, "data", onData);
-    rm?.call(socket, "close", onPrematureEnd);
-    rm?.call(socket, "end", onPrematureEnd);
+    const rm = socket.off?.bind(socket) ?? socket.removeListener?.bind(socket);
+    rm?.("connect", onConnect);
+    rm?.("data", onData);
+    rm?.("close", onPrematureEnd);
+    rm?.("end", onPrematureEnd);
   };
   const abortHandshake = (err: Error) => {
     if (stage === "done") return;
@@ -183,7 +193,7 @@ export function openSocks5HttpRequest(params: {
         ? { agent: false, socket, ...(servername ? { servername } : {}), rejectUnauthorized: true }
         : { agent: singleSocketAgent }),
     };
-    req = (isHttps ? params.https : params.http).request(reqOpts as NodeHttpRequestOpts, params.onResponse);
+    req = (isHttps ? params.https : params.http).request(reqOpts, params.onResponse);
     req.on("error", params.onFail);
     req.end();
   };

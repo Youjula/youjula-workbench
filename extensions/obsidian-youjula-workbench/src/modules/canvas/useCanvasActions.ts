@@ -1,7 +1,6 @@
 import { uiText } from "../../shared/index.ts";
 import { useCallback, useEffect, type ClipboardEvent, type RefObject } from "react";
 import {
-  computeChecklistHeight,
   getBoardDepth,
   MAX_SUBBOARD_DEPTH,
   MEDIA_DOC_FILE_ACCEPT,
@@ -167,8 +166,8 @@ export function useCanvasActions({
         const siblingCount = w.state.boards.filter(
           (b) => b.parentBoardId === w.active,
         ).length;
-        const id = globalThis.crypto.randomUUID();
-        const pid = globalThis.crypto.randomUUID();
+        const id = crypto.randomUUID();
+        const pid = crypto.randomUUID();
         const accent = SUBBOARD_ACCENTS[siblingCount % SUBBOARD_ACCENTS.length];
         void w.createSubBoard(
           {
@@ -240,7 +239,8 @@ export function useCanvasActions({
         return false;
       }
       const target = e.target;
-      if (!(target instanceof Element)) return false;
+      const view = e.currentTarget.ownerDocument.defaultView ?? window;
+      if (!(target instanceof view.Element)) return false;
       if (
         target.closest(
           'input,textarea,select,[contenteditable]:not([contenteditable="false"])',

@@ -1,3 +1,4 @@
+import { viewWindow, viewTimeout } from "../application/viewWindow";
 // yj-patch: uiLanguage:NodeExpansion
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/NodeExpansion.tsx:DialogPortal
@@ -6,6 +7,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -76,6 +78,10 @@ export function NodeExpansion({ children }: { children: ReactNode }) {
     [readonlyNoteMarkdown],
   );
 
+  useEffect(() => {
+    if (copiedKind) return viewTimeout(trigger.current, () => setCopiedKind(null), 1500);
+  }, [copiedKind]);
+
   const copyString = async (
     value: string,
     kind: "text" | "md" | "url",
@@ -83,7 +89,6 @@ export function NodeExpansion({ children }: { children: ReactNode }) {
     try {
       await writeClipboardText(value);
       setCopiedKind(kind);
-      setTimeout(() => setCopiedKind(null), 1500);
     } catch {
       w.fail(uiText("复制失败；请选中文字手动复制"));
     }
@@ -213,20 +218,22 @@ export function NodeExpansion({ children }: { children: ReactNode }) {
               }}
               onCloseAutoFocus={(e) => {
                 e.preventDefault();
-                const target = document.querySelector<HTMLElement>(
+                const view = viewWindow(trigger.current);
+                const root = hostPortalRoot(trigger.current);
+                const target = root.querySelector<HTMLElement>(
                   `[data-expand="${triggerId.current}"]`,
                 );
-                const closingFocus = document.activeElement;
-                setTimeout(() => {
+                const closingFocus = view.document.activeElement;
+                view.setTimeout(() => {
                   // A later edit owns focus; a delayed close must not blur it.
                   if (
-                    document.activeElement !== closingFocus &&
-                    document.activeElement !== document.body
+                    view.document.activeElement !== closingFocus &&
+                    view.document.activeElement !== view.document.body
                   )
                     return;
                   (target?.isConnected
                     ? target
-                    : document.querySelector<HTMLElement>(".canvas")
+                    : root.querySelector<HTMLElement>(".canvas")
                   )?.focus({ preventScroll: true });
                 }, 50);
               }}
@@ -289,20 +296,11 @@ export function NodeExpansion({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       className="yj-dialog-action-btn"
-                      onClick={async () => {
+                      onClick={() => {
                         if (!card.attachmentId) return;
-                        try {
-                          const bytes = await readAttachment(
-                            w.token,
-                            card.attachmentId,
-                          );
-                          const text = new TextDecoder("utf-8", {
-                            fatal: true,
-                          }).decode(bytes);
-                          await copyString(text, "text");
-                        } catch {
-                          w.fail(uiText("读取或复制文档文本失败"));
-                        }
+                        void readAttachment(w.token, card.attachmentId)
+                          .then((bytes) => copyString(new TextDecoder("utf-8", { fatal: true }).decode(bytes), "text"))
+                          .catch(() => w.fail(uiText("读取或复制文档文本失败")));
                       }}
                     >
                       {copiedKind === "text" ? (

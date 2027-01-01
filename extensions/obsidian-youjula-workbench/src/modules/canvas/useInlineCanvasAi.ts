@@ -40,30 +40,30 @@ export function useInlineCanvasAi(
   const abortRef = useRef<AbortController | null>(null);
   const blockedPromptRef = useRef("");
   const handledNonceRef = useRef(0);
-  const streamRafRef = useRef<number | null>(null);
+  const streamRafRef = useRef<(() => void) | null>(null);
   const streamLatestRef = useRef("");
 
   const cancelStreamRaf = useCallback(() => {
-    if (streamRafRef.current !== null && typeof cancelAnimationFrame !== "undefined") {
-      cancelAnimationFrame(streamRafRef.current);
-      streamRafRef.current = null;
-    }
+    streamRafRef.current?.();
+    streamRafRef.current = null;
   }, []);
 
   const scheduleStreamPreview = useCallback((full: string) => {
     streamLatestRef.current = full;
-    if (typeof requestAnimationFrame === "undefined") {
+    const view = anchorRef?.current?.ownerDocument.defaultView;
+    if (!view) {
       setReasoningActive(false);
       setStreamPreview(full);
       return;
     }
     if (streamRafRef.current !== null) return;
-    streamRafRef.current = requestAnimationFrame(() => {
+    const frame = view.requestAnimationFrame(() => {
       streamRafRef.current = null;
       setReasoningActive(false);
       setStreamPreview(streamLatestRef.current);
     });
-  }, []);
+    streamRafRef.current = () => view.cancelAnimationFrame(frame);
+  }, [anchorRef]);
 
   useEffect(() => {
     if (
@@ -351,7 +351,7 @@ export function useInlineCanvasAi(
                 },
               ];
 
-        const sourceIds = cardDrafts.map(() => globalThis.crypto.randomUUID());
+        const sourceIds = cardDrafts.map(() => crypto.randomUUID());
         const placements = computeMultiCardPlacements(
           boardId,
           sourceIds,
@@ -372,7 +372,7 @@ export function useInlineCanvasAi(
           };
         });
         const relations: Relation[] = items.map((it) => ({
-          id: globalThis.crypto.randomUUID(),
+          id: crypto.randomUUID(),
           boardId,
           from: primaryTarget.id,
           to: it.placement.id,

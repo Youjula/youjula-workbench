@@ -1,3 +1,4 @@
+import offlineLayout from "../../src/modules/vault/offline-layout.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { copyFile, lstat, mkdir, rm, writeFile } from "node:fs/promises";
@@ -38,7 +39,8 @@ export async function prepareIsolatedVault({
     await rm(vaultDir, { recursive: true, force: true });
     await rm(profileDir, { recursive: true, force: true });
   }
-  const pluginDir = resolve(vaultDir, ".obsidian/plugins/youjula-workbench");
+  const configDir = resolve(vaultDir, offlineLayout.defaultConfigDir);
+  const pluginDir = resolve(configDir, "plugins/youjula-workbench");
   await mkdir(pluginDir, { recursive: true });
   await mkdir(profileDir, { recursive: true });
 
@@ -50,23 +52,23 @@ export async function prepareIsolatedVault({
   const writeJson = (target, obj) =>
     writeFile(target, JSON.stringify(obj, null, 2) + "\n", "utf8");
 
-  await writeJson(resolve(vaultDir, ".obsidian/community-plugins.json"), [
+  await writeJson(resolve(configDir, "community-plugins.json"), [
     "youjula-workbench",
   ]);
-  await writeJson(resolve(vaultDir, ".obsidian/core-plugins.json"), {
+  await writeJson(resolve(configDir, "core-plugins.json"), {
     "file-explorer": true,
     switcher: true,
     "command-palette": true,
     canvas: true,
     "page-preview": true,
   });
-  await writeJson(resolve(vaultDir, ".obsidian/app.json"), {
+  await writeJson(resolve(configDir, "app.json"), {
     promptDelete: true,
     alwaysUpdateLinks: true,
     readableLineLength: true,
     showUnsupportedFiles: false,
   });
-  await writeJson(resolve(vaultDir, ".obsidian/appearance.json"), {
+  await writeJson(resolve(configDir, "appearance.json"), {
     theme: "moonstone",
     accentColor: "#4f46e5",
   });

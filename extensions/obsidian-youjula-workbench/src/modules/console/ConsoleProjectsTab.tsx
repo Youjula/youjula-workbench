@@ -1,3 +1,4 @@
+import { useConsoleTimeout } from "./useConsoleTimers.ts";
 import { tr, getUiLanguage } from "../../shared/index.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
@@ -80,19 +81,15 @@ function ConsoleProjectsBody({
   const [toast, setToast] = useState<{ text: string; canUndo?: boolean } | null>(
     null,
   );
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const { schedule: hideToastAfter } = useConsoleTimeout(pageRef);
   const cachedBoardsRef = useRef<BoardSummaryRow[]>(EMPTY_BOARD_ROWS);
   const cachedSourcesRef = useRef<SharedSourceRow[]>(EMPTY_SHARED_SOURCES);
 
   const showToast = useCallback((text: string, canUndo = false) => {
     setToast({ text, canUndo });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 5000);
-  }, []);
-
-  useEffect(() => () => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-  }, []);
+    hideToastAfter(() => setToast(null), 5000);
+  }, [hideToastAfter]);
 
   useEffect(() => {
     if (hidden || subtab !== "boards") return;
@@ -245,7 +242,7 @@ function ConsoleProjectsBody({
   };
 
   return (
-    <div className="yj-c4-page">
+    <div ref={pageRef} className="yj-c4-page">
       <div className="yj-c4-seg" role="tablist" aria-label={tr("项目子视图", "Project views")}>
         <button
           type="button"

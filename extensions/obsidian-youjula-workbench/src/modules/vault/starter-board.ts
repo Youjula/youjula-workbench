@@ -18,7 +18,7 @@ async function createBlankBoardIfNeeded(store: VaultStore): Promise<void> {
   if (store.hasBoards()) return;
 
   const result = await store.execute({
-    commandId: globalThis.crypto.randomUUID(),
+    commandId: crypto.randomUUID(),
     generation: 1,
     expected: {},
     action: { type: "board.create", id: "board-starter-workbench", title: tr("我的画板", "My board") },

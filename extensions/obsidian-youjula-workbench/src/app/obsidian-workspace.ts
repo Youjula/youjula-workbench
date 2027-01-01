@@ -7,7 +7,7 @@ import {
   type View,
   type ViewportHost,
 } from "../core/index.ts";
-import { hostViewportHeight, hostViewportWidth } from "../shared/index.ts";
+import { getLocalStorage, hostViewportHeight, hostViewportWidth } from "../shared/index.ts";
 import { ensureStarterBoard, type VaultStore } from "../modules/vault/index.ts";
 import { computeBoardFitViewport } from "./board-viewport.ts";
 import { pickInitialBoardId, viewsShallowEqual, writeLastBoardId } from "./workspace-view-helpers.ts";
@@ -311,7 +311,7 @@ export class ObsidianWorkspace extends Workspace implements ViewportHost {
     this.redoIds = this.redoIds.filter((id) => !drop.has(id));
   }
 
-  override async api<T = any>(path: string, body?: unknown): Promise<T> {
+  override async api<T = unknown>(path: string, body?: unknown): Promise<T> {
     if (!path.includes("?") && !path.includes("#")) {
       if (path === "state" && body === undefined) {
         await this.store.ensureLoaded();
@@ -385,8 +385,11 @@ export class ObsidianWorkspace extends Workspace implements ViewportHost {
             body: JSON.stringify(body),
           },
     );
-    const data = await response.json();
-    if (!response.ok) throw Error(data.error ?? "Request failed");
+    const data: unknown = await response.json();
+    if (!response.ok) {
+      const msg = data && typeof data === "object" && "error" in data ? data.error : undefined;
+      throw Error(typeof msg === "string" ? msg : "Request failed");
+    }
     return data as T;
   }
 
@@ -450,13 +453,16 @@ export class ObsidianWorkspace extends Workspace implements ViewportHost {
       try {
         const draftPrefix = `workbench-draft:${this.workspaceId}:`;
         const answerKey = `workbench-answer:${this.workspaceId}`;
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-          const k = localStorage.key(i);
+        const storage = getLocalStorage();
+        for (let i = (storage?.length ?? 0) - 1; storage && i >= 0; i--) {
+          const k = storage.key(i);
           if (k && (k.startsWith(draftPrefix) || k === answerKey)) {
-            localStorage.removeItem(k);
+            storage.removeItem(k);
           }
         }
-      } catch {}
+      } catch {
+        // Legacy drafts are optional. A blocked preferences store must not block the vault.
+      }
       await this.refresh();
       const firstBoardId = pickInitialBoardId(this.workspaceId, this.state.boards);
       if (firstBoardId) {

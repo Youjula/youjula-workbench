@@ -127,7 +127,9 @@ async function ensureFolderTree(app: TimelineHostApp, folderPath: string): Promi
           await app.vault.createFolder(cur);
           continue;
         }
-      } catch {}
+      } catch (error) {
+        if (!app.vault.adapter) throw error;
+      }
       if (app.vault.adapter && !(await app.vault.adapter.exists(cur))) {
         await app.vault.adapter.mkdir(cur);
       }

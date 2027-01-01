@@ -4,14 +4,14 @@
    single outer selection ring (zero double border), 3-zone top bar,
    and clean divider-free typography with >=11px / >=4.5:1 contrast.
    ===================================================================== */
-.youjula-workbench-root .card.live-frame:has(> .yj-cockpit-zone) {
+.youjula-workbench-root .card.live-frame[data-cockpit] {
   background: transparent; border: 0; box-shadow: none; overflow: visible;
 }
-.youjula-workbench-root .card.live-frame:has(> .yj-cockpit-zone.is-auto-height) {
+.youjula-workbench-root .card.live-frame[data-cockpit-auto-height] {
   height: auto; min-height: 300px;
 }
-.youjula-workbench-root .card.live-frame.selected:has(> .yj-cockpit-zone),
-.youjula-workbench-root .card.live-frame.selected:has(> .yj-cockpit-zone):hover {
+.youjula-workbench-root .card.live-frame.selected[data-cockpit],
+.youjula-workbench-root .card.live-frame.selected[data-cockpit]:hover {
   outline: none; box-shadow: none;
 }
 

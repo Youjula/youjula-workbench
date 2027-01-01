@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 import {
   abs,
   clean,
@@ -145,11 +146,11 @@ function abortAwareGrace(ms: number, signal?: AbortSignal): { done: Promise<void
   let cancel = () => {};
   const done = new Promise<void>((resolve) => {
     const finish = () => {
-      clearTimeout(timer);
+      runtimeTimers.clearTimeout(timer);
       signal?.removeEventListener("abort", finish);
       resolve();
     };
-    const timer = setTimeout(finish, ms);
+    const timer = runtimeTimers.setTimeout(finish, ms);
     signal?.addEventListener("abort", finish, { once: true });
     if (signal?.aborted) finish();
     cancel = finish;

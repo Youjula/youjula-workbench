@@ -76,7 +76,7 @@ export function TimelineFeed({
         }
       },
       {
-        root: scrollRoot instanceof Element ? scrollRoot : null,
+        root: scrollRoot,
         rootMargin: "400px 0px",
       },
     );

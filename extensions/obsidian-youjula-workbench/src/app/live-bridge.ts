@@ -77,7 +77,10 @@ async function ensureParentFolders(app: App, relPath: string): Promise<void> {
       } catch {
         try {
           await app.vault.adapter.mkdir(cur);
-        } catch {}
+        } catch (error) {
+          // A concurrent folder creator is harmless. Permission errors are not.
+          if (!(await app.vault.adapter.exists(cur))) throw error;
+        }
       }
     }
   }
@@ -172,7 +175,7 @@ export function createObsidianLiveBridge(
       if (isTFile(af)) {
         const leaf = app.workspace.getLeaf("tab");
         await leaf.openFile(af);
-        app.workspace.revealLeaf(leaf);
+        await app.workspace.revealLeaf(leaf);
         return;
       }
       if (await app.vault.adapter.exists(norm)) {

@@ -1,21 +1,23 @@
-import type { PointerEvent } from "react";
+import { viewWindow } from "../application/viewWindow";
+import type { PointerEvent as ReactPointerEvent } from "react";
 export function trackPointer(
-  e: PointerEvent,
+  e: ReactPointerEvent,
   move: (dx: number, dy: number) => void,
   end: () => void = () => {},
 ) {
   e.preventDefault();
+  const view = viewWindow(e.currentTarget);
   const x = e.clientX,
     y = e.clientY;
-  const onMove = (p: globalThis.PointerEvent) =>
+  const onMove = (p: PointerEvent) =>
     move(p.clientX - x, p.clientY - y);
   const onEnd = () => {
-    removeEventListener("pointermove", onMove);
-    removeEventListener("pointerup", onEnd);
-    removeEventListener("pointercancel", onEnd);
+    view.removeEventListener("pointermove", onMove);
+    view.removeEventListener("pointerup", onEnd);
+    view.removeEventListener("pointercancel", onEnd);
     end();
   };
-  addEventListener("pointermove", onMove);
-  addEventListener("pointerup", onEnd, { once: true });
-  addEventListener("pointercancel", onEnd, { once: true });
+  view.addEventListener("pointermove", onMove);
+  view.addEventListener("pointerup", onEnd, { once: true });
+  view.addEventListener("pointercancel", onEnd, { once: true });
 }

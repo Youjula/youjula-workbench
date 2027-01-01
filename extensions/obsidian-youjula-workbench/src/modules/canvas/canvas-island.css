@@ -134,17 +134,12 @@
   box-shadow: none;
 }
 
-.youjula-workbench-root .yj-a3-island .settings-trigger.open {
-  background: var(--yj-accent-soft, rgba(79, 70, 229, 0.12));
-  color: var(--yj-accent, #4f46e5);
-  box-shadow: none;
-}
-
-/* Inverted high-contrast active state preserved from shell.css & canvas-settings.css */
-.youjula-workbench-root .yj-hud-trigger.open {
-  background: var(--yj-text) !important;
-  color: var(--yj-bg-canvas) !important;
-  border-color: var(--yj-text) !important;
+/* Keep the open state above the host's light and dark button hover rules. */
+.youjula-workbench-root .yj-a3-island .yj-hud-trigger.open,
+.youjula-workbench-root .yj-a3-island .yj-hud-trigger.open:hover {
+  background: var(--yj-text);
+  color: var(--yj-bg-canvas);
+  border-color: var(--yj-text);
 }
 
 .youjula-workbench-root .yj-unsorted-badge {
@@ -254,18 +249,19 @@
   background: var(--yj-accent-soft);
 }
 
-.youjula-workbench-root .yj-unsorted-trigger-fixed[data-drop-blocked="true"] {
+.youjula-workbench-root .yj-top-right-hud .yj-unsorted-trigger-fixed[data-drop-blocked="true"],
+.youjula-workbench-root .yj-top-right-hud .yj-unsorted-trigger-fixed[data-drop-blocked="true"]:hover {
   border-style: dashed;
-  border-color: var(--yj-status-warn, #b45309) !important;
-  color: var(--yj-status-warn-fg, #9a6700) !important;
-  background: var(--yj-status-warn-bg, #fefce8) !important;
+  border-color: var(--yj-status-warn, #b45309);
+  color: var(--yj-status-warn-fg, #9a6700);
+  background: var(--yj-status-warn-bg, #fefce8);
 }
 
 /* Drop-receive highlight when dragging a canvas card onto 待整理 pill or tray */
 .youjula-workbench-root .yj-drop-receive {
   outline: 2px solid var(--yj-accent);
   outline-offset: 2px;
-  box-shadow: var(--yj-shadow-glass-menu) !important;
+  box-shadow: var(--yj-shadow-glass-menu);
 }
 
 /* =====================================================================
@@ -497,8 +493,8 @@
   max-height: min(520px, calc(100vh - 104px));
   overflow-y: auto;
   z-index: var(--yj-z-popover, 120);
-  background: var(--yj-bg-card);
-  background: linear-gradient(var(--yj-glass-menu), var(--yj-glass-menu)), var(--yj-bg-card);
+  background-color: var(--yj-bg-card);
+  background-image: linear-gradient(var(--yj-glass-menu), var(--yj-glass-menu));
   border: 1px solid var(--yj-glass-menu-border);
   box-shadow: var(--yj-shadow-glass-menu);
   color: var(--yj-text);

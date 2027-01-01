@@ -126,6 +126,14 @@ test("buildAiScopeSnapshot enforces maxContextChars strictly without leaking ext
   assert.ok(scope.totalChars <= 6000);
 });
 
+test("DiscussionStore uses the host config directory unless explicitly overridden", () => {
+  const port = { ...createDiskPort(join(tempDir, "vault-disc-config")), configDir: "meta/.custom" };
+  assert.equal(new mod.DiscussionStore(port).getDirectoryPath(), "meta/.custom/plugins/youjula-workbench/discussions/");
+  assert.equal(new mod.DiscussionStore(port, "custom/discussions").getDirectoryPath(), "custom/discussions/");
+  delete port.configDir;
+  assert.equal(new mod.DiscussionStore(port).getDirectoryPath(), ".obsidian/plugins/youjula-workbench/discussions/");
+});
+
 test("DiscussionStore isolates threads per board and rotates threadId on clearBoard", async () => {
   const vaultRoot = join(tempDir, "vault-disc");
   const store = new mod.DiscussionStore(createDiskPort(vaultRoot));

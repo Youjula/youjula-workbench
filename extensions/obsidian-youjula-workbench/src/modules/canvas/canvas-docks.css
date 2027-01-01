@@ -514,6 +514,7 @@
   opacity: 0.78;
 }
 
+/* React Flow writes opacity and pointer-events directly on dragged elements. */
 .youjula-workbench-root .react-flow__node.yj-drag-hidden-over-tray,
 .youjula-workbench-root .react-flow__edge.yj-drag-hidden-over-tray {
   opacity: 0 !important;
@@ -555,10 +556,10 @@
   color: var(--yj-accent);
 }
 
-.youjula-workbench-root .react-flow__node.yj-drop-frame-target {
-  outline: 2.5px dashed var(--yj-accent) !important;
+.youjula-workbench-root .react-flow__nodes .react-flow__node.yj-drop-frame-target {
+  outline: 2.5px dashed var(--yj-accent);
   outline-offset: 2px;
-  box-shadow: 0 8px 24px -6px var(--yj-accent-soft) !important;
+  box-shadow: 0 8px 24px -6px var(--yj-accent-soft);
   border-radius: 14px;
 }
 

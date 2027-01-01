@@ -71,6 +71,7 @@ before(async () => {
       build.onLoad({ filter: /.*/, namespace: "stub-obsidian" }, () => ({
         contents: `
           export class Plugin {}
+          export class TFile {}
           export class PluginSettingTab {}
           export class Setting {}
           export async function requestUrl() { throw new Error("stub requestUrl"); }
@@ -2095,6 +2096,9 @@ test("multi-pane host geometry isolates sibling panes on Frame-0 and post-mount,
     assert.equal(hostRuntimeMod.hostViewportWidth(paneB.contentEl), 420);
     assert.equal(hostRuntimeMod.hostPortalRoot(paneB.contentEl), paneB.root);
 
+    await assert.rejects(hostRuntimeMod.hostFetch("/api/ping", undefined, paneB.child), /not connected/);
+    assert.deepEqual(fetched, []);
+
     // Post-mount: register paneB, then focus paneA again -> paneB stays isolated.
     unregB = hostRuntimeMod.registerHostRuntime(paneB.root, async () => {
       fetched.push("B");
@@ -2163,6 +2167,9 @@ test("multi-pane host geometry isolates sibling panes on Frame-0 and post-mount,
       wsB.view.zoom < wsA.view.zoom,
       `Expected narrower pane B zoom (${wsB.view.zoom}) < wider active pane A zoom (${wsA.view.zoom})`,
     );
+    unregB();
+    await assert.rejects(hostRuntimeMod.hostFetch("/api/ping", undefined, paneB.child), /not connected/);
+    assert.deepEqual(fetched, ["B", "plain"]);
   } finally {
     unregB();
     unregA();

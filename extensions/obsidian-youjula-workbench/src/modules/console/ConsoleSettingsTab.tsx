@@ -77,23 +77,20 @@ export function ConsoleSettingsTab({
   const [page, setPage] = useState<SettingsSubPage>("root");
 
   useEffect(() => {
-    if (page === "root") return;
+    const root = rootRef.current;
+    if (page === "root" || !root) return;
+    const doc = root.ownerDocument;
+    const view = doc.defaultView;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.isComposing) return;
-      if (document.querySelector(".modal-container, .prompt, .yj-combo-pop")) return;
-      const target = e.target;
-      if (
-        !(target instanceof Node) ||
-        !rootRef.current?.contains(target)
-      ) {
-        return;
-      }
+      if (doc.querySelector(".modal-container, .prompt, .yj-combo-pop")) return;
+      if (!e.composedPath().includes(root)) return;
       e.preventDefault();
       e.stopPropagation();
       setPage("root");
     };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    view?.addEventListener("keydown", onKeyDown, true);
+    return () => view?.removeEventListener("keydown", onKeyDown, true);
   }, [page]);
 
   const isGemini = aiSettings.decisionProvider === "gemini-decisions";

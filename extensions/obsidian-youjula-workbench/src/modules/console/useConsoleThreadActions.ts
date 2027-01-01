@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { tr } from "../../shared/index.ts";
+import { useConsoleTimeout } from "./useConsoleTimers.ts";
+import { useCallback, useState, type RefObject } from "react";
 import {
   projectBoardDiscussion,
   type BoardDiscussionData,
@@ -7,6 +9,8 @@ import {
 } from "./discussion-store.ts";
 
 export function useConsoleThreadActions({
+  anchor,
+  activeBoardIdRef,
   activeBoardId,
   discussionStore,
   boardDataRef,
@@ -16,6 +20,8 @@ export function useConsoleThreadActions({
   setPopover,
   setUnpinnedThreadId,
 }: {
+  anchor: RefObject<HTMLElement | null>;
+  activeBoardIdRef: RefObject<string>;
   activeBoardId: string;
   discussionStore: DiscussionStore;
   boardDataRef: RefObject<BoardDiscussionData | null>;
@@ -26,37 +32,33 @@ export function useConsoleThreadActions({
   setUnpinnedThreadId: (next: string | null) => void;
 }) {
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { schedule: clearCopyAfter } = useConsoleTimeout(anchor);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = null;
-      }
-    };
-  }, []);
+  const onSaveFailed = useCallback(() => {
+    if (activeBoardIdRef.current === activeBoardId) {
+      setChatError(tr("未能保存对话，请检查笔记库。", "Couldn’t save your chat. Check your vault."));
+    }
+  }, [activeBoardId, activeBoardIdRef, setChatError]);
+
+  const applyChange = useCallback(async (change: Promise<BoardDiscussionData>) => {
+    const next = await change.catch(onSaveFailed);
+    if (!next || activeBoardIdRef.current !== next.boardId) return;
+    boardDataRef.current = next;
+    setBoardData(next);
+  }, [activeBoardIdRef, boardDataRef, onSaveFailed, setBoardData]);
 
   const handleCreateThread = useCallback(async () => {
     if (streamingRef.current) return;
     setChatError("");
     setPopover(null);
     setUnpinnedThreadId(null);
-    const next = await discussionStore.createThread(
+    await applyChange(discussionStore.createThread(
       activeBoardId,
       boardDataRef.current?.stagedPlacementIds ?? [],
-    );
-    boardDataRef.current = next;
-    setBoardData(next);
+    ));
   }, [
-    activeBoardId,
-    boardDataRef,
-    discussionStore,
-    setBoardData,
-    setChatError,
-    setPopover,
-    setUnpinnedThreadId,
-    streamingRef,
+    activeBoardId, applyChange, boardDataRef, discussionStore, setChatError,
+    setPopover, setUnpinnedThreadId, streamingRef,
   ]);
 
   const handleSwitchThread = useCallback(
@@ -65,29 +67,15 @@ export function useConsoleThreadActions({
       setChatError("");
       setPopover(null);
       setUnpinnedThreadId(null);
-      const next = await discussionStore.switchThread(activeBoardId, threadId);
-      boardDataRef.current = next;
-      setBoardData(next);
+      await applyChange(discussionStore.switchThread(activeBoardId, threadId));
     },
-    [
-      activeBoardId,
-      boardDataRef,
-      discussionStore,
-      setBoardData,
-      setChatError,
-      setPopover,
-      setUnpinnedThreadId,
-      streamingRef,
-    ],
+    [activeBoardId, applyChange, discussionStore, setChatError, setPopover, setUnpinnedThreadId, streamingRef],
   );
 
   const handleRenameThread = useCallback(
-    async (threadId: string, title: string) => {
-      const next = await discussionStore.renameThread(activeBoardId, threadId, title);
-      boardDataRef.current = next;
-      setBoardData(next);
-    },
-    [activeBoardId, boardDataRef, discussionStore, setBoardData],
+    (threadId: string, title: string) =>
+      applyChange(discussionStore.renameThread(activeBoardId, threadId, title)),
+    [activeBoardId, applyChange, discussionStore],
   );
 
   const handleDeleteThread = useCallback(
@@ -95,19 +83,9 @@ export function useConsoleThreadActions({
       if (streamingRef.current) return;
       setChatError("");
       setPopover(null);
-      const next = await discussionStore.deleteThread(activeBoardId, threadId);
-      boardDataRef.current = next;
-      setBoardData(next);
+      await applyChange(discussionStore.deleteThread(activeBoardId, threadId));
     },
-    [
-      activeBoardId,
-      boardDataRef,
-      discussionStore,
-      setBoardData,
-      setChatError,
-      setPopover,
-      streamingRef,
-    ],
+    [activeBoardId, applyChange, discussionStore, setChatError, setPopover, streamingRef],
   );
 
   const updateActiveThread = useCallback(
@@ -141,9 +119,9 @@ export function useConsoleThreadActions({
       );
       boardDataRef.current = next;
       setBoardData(next);
-      void discussionStore.saveBoard(next);
+      void discussionStore.saveBoard(next).catch(onSaveFailed);
     },
-    [boardDataRef, discussionStore, setBoardData],
+    [boardDataRef, discussionStore, onSaveFailed, setBoardData],
   );
 
   const handleToggleSegment = useCallback(
@@ -164,15 +142,16 @@ export function useConsoleThreadActions({
 
   const handleCopyMessage = useCallback(async (msg: DiscussionMessage) => {
     try {
-      await navigator.clipboard?.writeText(msg.text);
+      const clipboard = anchor.current?.ownerDocument.defaultView?.navigator.clipboard;
+      if (!clipboard) throw Error("Clipboard unavailable");
+      await clipboard.writeText(msg.text);
       setCopiedMsgId(msg.id);
-      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => {
-        copyTimerRef.current = null;
-        setCopiedMsgId(null);
-      }, 1500);
-    } catch {}
-  }, []);
+      clearCopyAfter(() => setCopiedMsgId(null), 1500);
+    } catch {
+      setCopiedMsgId(null);
+      setChatError(tr("复制失败，请检查剪贴板权限。", "Copy failed. Check clipboard permissions."));
+    }
+  }, [anchor, clearCopyAfter, setChatError]);
 
   return {
     copiedMsgId,

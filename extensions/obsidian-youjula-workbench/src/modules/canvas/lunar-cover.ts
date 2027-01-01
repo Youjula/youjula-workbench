@@ -1,10 +1,17 @@
 import { tr } from "../../shared/index.ts";
 
-/** A locally printed cover for the example board. No remote preview or font required. */
-export async function renderLunarCover(): Promise<Uint8Array> {
-  const canvas = document.createElement("canvas");
+// Obsidian provides a detached element factory. The browser demo uses standard DOM APIs.
+declare const createEl: ((tag: "canvas") => HTMLCanvasElement) | undefined;
+export function createCoverCanvas() {
+  const canvas = typeof createEl === "function" ? createEl("canvas") : window.document.createElement("canvas");
   canvas.width = 960;
   canvas.height = 660;
+  return canvas;
+}
+
+/** A locally printed cover for the example board. No remote preview or font required. */
+export async function renderLunarCover(): Promise<Uint8Array> {
+  const canvas = createCoverCanvas();
   // Prefer software rasterization so recreating the board reuses the same hashed PNG.
   const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
   if (!context) throw Error(tr("无法绘制示例封面", "Could not draw the example cover"));

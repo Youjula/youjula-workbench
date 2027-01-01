@@ -34,6 +34,7 @@ import {
   dirnamePosix,
   getEntity,
   normalizeRelPath,
+  parseRequestJson,
   setEntity,
   type AttachmentMeta,
   type DiskMoveRecord,
@@ -66,7 +67,7 @@ export class VaultStore {
   readonly legacyStatePath?: string;
   notesRootDir: string;
   attachmentsDir: string;
-  readonly token = globalThis.crypto.randomUUID();
+  readonly token = crypto.randomUUID();
 
   private data: PersistedState = emptyPersisted();
   private loaded = false;
@@ -169,7 +170,7 @@ export class VaultStore {
     for (const fn of [...this.mutationListeners]) {
       try {
         fn(info);
-      } catch {}
+      } catch { console.warn("Youjula Workbench: a vault change listener failed", info.actionType); }
     }
   }
 
@@ -336,7 +337,7 @@ export class VaultStore {
         const ver = getEntity<Version>(this.data, "versions", s.versionId);
         const cfg = ver ? parseLiveFrameConfig(ver.text) : null;
         if (!cfg || cfg.path.toLowerCase() !== oldLower) continue;
-        const nextVersionId = globalThis.crypto.randomUUID();
+        const nextVersionId = crypto.randomUUID();
         const nextTitle = ver!.title === oldBase ? newBase : ver!.title;
         setEntity(this.data, "versions", nextVersionId, {
           ...ver!,
@@ -425,7 +426,7 @@ export class VaultStore {
         return false;
       }
 
-      const versionId = globalThis.crypto.randomUUID();
+      const versionId = crypto.randomUUID();
       setEntity(this.data, "versions", versionId, {
         ...cloneClean(version),
         id: versionId,
@@ -701,8 +702,7 @@ export class VaultStore {
         return json(this.snapshot());
       }
       if (path === "/api/commands" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}"));
-        return json(await this.execute(body));
+        return json(await this.execute(parseRequestJson(init?.body)));
       }
       if (path.startsWith("/api/commands/") && method === "GET") {
         const id = path.slice("/api/commands/".length);
@@ -712,7 +712,7 @@ export class VaultStore {
         return json(this.listAttachments());
       }
       if (path === "/api/attachments" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}")) as {
+        const body = parseRequestJson(init?.body) as {
           base64?: string;
           name?: string;
         };
@@ -728,13 +728,13 @@ export class VaultStore {
         );
       if (cover && method === "GET") {
         const { bytes, meta } = await this.readAttachment(cover[1]);
-        return new Response(bytes as unknown as BodyInit, {
+        return new Response(bytes, {
           status: 200,
           headers: { "Content-Type": meta.mime },
         });
       }
       if (path === "/api/link-preview" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}")) as { url?: string; force?: boolean };
+        const body = parseRequestJson(init?.body) as { url?: string; force?: boolean };
         const valid = body.url ? singleLink(body.url) : null;
         if (!valid) return json({ error: "无效链接" }, 400);
         if (this.linkPreviewResolver) {
@@ -751,7 +751,7 @@ export class VaultStore {
         return json(link);
       }
       if (path === "/api/link-readable" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}")) as { url?: string; force?: boolean };
+        const body = parseRequestJson(init?.body) as { url?: string; force?: boolean };
         const valid = body.url ? singleLink(body.url) : null;
         if (!valid) return json({ error: "无效链接" }, 400);
         return json((await this.readableSnapshots.getOrFetch(valid, body.force === true, init?.signal ?? undefined)) ?? { url: valid, markdown: "", cached: false });
@@ -760,7 +760,7 @@ export class VaultStore {
         return json(await this.listTrash());
       }
       if (path === "/api/trash/restore" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}")) as {
+        const body = parseRequestJson(init?.body) as {
           trashId?: string;
           fallbackBoardId?: string;
         };
@@ -770,7 +770,7 @@ export class VaultStore {
         return json(await this.restoreTrash(body.trashId, body.fallbackBoardId));
       }
       if (path === "/api/trash/empty" && method === "POST") {
-        const body = JSON.parse(String(init?.body ?? "{}")) as {
+        const body = parseRequestJson(init?.body) as {
           trashOrphanNotes?: boolean;
           deleteSubBoards?: boolean;
         };

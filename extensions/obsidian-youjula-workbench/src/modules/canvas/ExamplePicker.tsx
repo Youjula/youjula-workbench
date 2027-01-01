@@ -10,11 +10,13 @@ export function showExamplePicker(anchor: Element | null) {
 
 // Do not draw any sample artwork or write a file until the user opens the picker.
 function Cover({ id }: { id: ExampleKey }) {
+  const ref = useRef<HTMLSpanElement>(null);
   const [url, setUrl] = useState("");
   useEffect(() => {
     let active = true;
     let objectUrl = "";
-    const frame = requestAnimationFrame(() => {
+    const view = ref.current?.ownerDocument.defaultView ?? window;
+    const frame = view.requestAnimationFrame(() => {
       void renderExampleCover(id).then(bytes => {
         if (!active) return;
         objectUrl = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
@@ -23,11 +25,11 @@ function Cover({ id }: { id: ExampleKey }) {
     });
     return () => {
       active = false;
-      cancelAnimationFrame(frame);
+      view.cancelAnimationFrame(frame);
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [id]);
-  return <span className="yj-example-art">{url && <img alt="" src={url}/>}</span>;
+  return <span ref={ref} className="yj-example-art">{url && <img alt="" src={url}/>}</span>;
 }
 
 export function ExamplePicker({ host }: { host: RefObject<HTMLElement | null> }) {

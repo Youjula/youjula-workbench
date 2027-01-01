@@ -1,3 +1,4 @@
+import { viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:SubBoardAppearancePopover
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/SubBoardAppearancePopover.tsx:sideAppearancePopover
@@ -174,15 +175,16 @@ export function SubBoardAppearancePopover({
   }, [reposition, activeTab, hasCover, board?.coverStyle]);
 
   useEffect(() => {
+    const view = viewWindow(popRef.current ?? anchorEl);
     const unsubResize = subscribeHostResize(reposition);
     const unsubVp = isViewportHost(w) ? w.subscribeViewport(reposition) : undefined;
-    window.addEventListener("resize", reposition);
+    view.addEventListener("resize", reposition);
     return () => {
       unsubResize();
       unsubVp?.();
-      window.removeEventListener("resize", reposition);
+      view.removeEventListener("resize", reposition);
     };
-  }, [reposition, w]);
+  }, [reposition, w, anchorEl]);
 
   if (!board) return null;
 
@@ -207,6 +209,7 @@ export function SubBoardAppearancePopover({
       Math.max(min, Math.min(max, v));
     let latest = { left: baseLeft, top: baseTop };
 
+    const view = viewWindow(pop);
     const onMove = (ev: MouseEvent) => {
       latest = {
         left: clamp(baseLeft + (ev.clientX - startX), 82, Math.max(82, regionW - 16 - popW)),
@@ -217,12 +220,14 @@ export function SubBoardAppearancePopover({
       pop.dataset.side = "free";
     };
     const onUp = () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      view.removeEventListener("mousemove", onMove);
+      view.removeEventListener("mouseup", onUp);
+      view.removeEventListener("blur", onUp);
       setDragPos(latest);
     };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    view.addEventListener("mousemove", onMove);
+    view.addEventListener("mouseup", onUp);
+    view.addEventListener("blur", onUp);
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {

@@ -219,7 +219,8 @@ export function createBilibiliResolver(): PlatformResolver {
             apiFailure = "B站视频不存在、已删除或仅登录可见；原链接已保留";
           } else {
             const msg = cleanPlatformText(json.message, 80);
-            apiFailure = `B站接口返回错误（${String(json.code ?? "unknown")}${msg ? ` ${msg}` : ""}）；原链接已保留`;
+            const code = typeof json.code === "number" || typeof json.code === "string" ? json.code : "unknown";
+            apiFailure = `B站接口返回错误（${code}${msg ? ` ${msg}` : ""}）；原链接已保留`;
           }
         }
       } catch (err) {

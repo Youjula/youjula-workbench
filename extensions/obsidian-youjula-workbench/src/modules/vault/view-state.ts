@@ -67,7 +67,7 @@ export function parsePersistedViewState(
     if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.views)) {
       return null;
     }
-    return filterViewsByBoards(parsed.views as View[], validBoardIds);
+    return filterViewsByBoards(parsed.views, validBoardIds);
   } catch {
     return null;
   }

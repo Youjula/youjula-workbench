@@ -26,7 +26,7 @@
   position: relative;
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
-.youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))):hover {
+.youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not([data-cockpit])):hover {
   border-color: var(--yj-border, #d4d4d8);
   box-shadow: var(
     --yj-shadow-hover,

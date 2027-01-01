@@ -131,9 +131,10 @@ export function useCanvasDragDrop(props: {
   );
 
   useEffect(() => {
+    const view = canvasRegionRef.current?.ownerDocument.defaultView ?? window;
     const stopAutoScroll = () => {
       if (autoScrollRafRef.current !== null) {
-        cancelAnimationFrame(autoScrollRafRef.current);
+        view.cancelAnimationFrame(autoScrollRafRef.current);
         autoScrollRafRef.current = null;
       }
     };
@@ -208,7 +209,7 @@ export function useCanvasDragDrop(props: {
 
       const fb = computeAutoScrollFeedback(ds, bounds, client.y);
       if (fb) commitTrayFeedback(fb);
-      autoScrollRafRef.current = requestAnimationFrame(tickAutoScroll);
+      autoScrollRafRef.current = view.requestAnimationFrame(tickAutoScroll);
     };
 
     const ensureAutoScroll = (clientY: number) => {
@@ -223,7 +224,7 @@ export function useCanvasDragDrop(props: {
         clientY <= rect.bottom &&
         (clientY - rect.top < 36 || rect.bottom - clientY < 36);
       if (nearEdge && autoScrollRafRef.current === null) {
-        autoScrollRafRef.current = requestAnimationFrame(tickAutoScroll);
+        autoScrollRafRef.current = view.requestAnimationFrame(tickAutoScroll);
       } else if (!nearEdge) {
         stopAutoScroll();
       }
@@ -397,11 +398,11 @@ export function useCanvasDragDrop(props: {
       }
     };
 
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp, true);
-    window.addEventListener("pointercancel", forceCancelDrag);
-    window.addEventListener("blur", forceCancelDrag);
-    window.addEventListener("keydown", onKeyDownCancelDrag, true);
+    view.addEventListener("pointermove", onPointerMove);
+    view.addEventListener("pointerup", onPointerUp, true);
+    view.addEventListener("pointercancel", forceCancelDrag);
+    view.addEventListener("blur", forceCancelDrag);
+    view.addEventListener("keydown", onKeyDownCancelDrag, true);
     return () => {
       cancelActiveDragRef.current = null;
       setRegionGestureActive(false);
@@ -414,11 +415,11 @@ export function useCanvasDragDrop(props: {
         lastHighlightFrameIdRef.current = null;
         syncFrameTargetHighlight(canvasRegionRef.current, null);
       }
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp, true);
-      window.removeEventListener("pointercancel", forceCancelDrag);
-      window.removeEventListener("blur", forceCancelDrag);
-      window.removeEventListener("keydown", onKeyDownCancelDrag, true);
+      view.removeEventListener("pointermove", onPointerMove);
+      view.removeEventListener("pointerup", onPointerUp, true);
+      view.removeEventListener("pointercancel", forceCancelDrag);
+      view.removeEventListener("blur", forceCancelDrag);
+      view.removeEventListener("keydown", onKeyDownCancelDrag, true);
       dragSessionRef.current = null;
       setDragPreview(null);
       clearCachedDropGeometry();
@@ -429,7 +430,8 @@ export function useCanvasDragDrop(props: {
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (e.button !== 0 || e.altKey || w.screen !== "canvas" || !w.writable) return;
       const target = e.target;
-      if (!(target instanceof Element)) return;
+      const view = e.currentTarget.ownerDocument.defaultView ?? window;
+      if (!(target instanceof view.Element)) return;
       if (
         target.closest(
           'button,input,textarea,select,a,[contenteditable="true"],.nodrag,.react-flow__handle,.react-flow__resize-control,.yj-unsorted-tray,.yj-unsorted-trigger-fixed,.yj-a3-island,.yj-spine-wrap,.yj-spine-unfold,.yj-a3-palette,.yj-library-pop,.yj-live-picker,[data-yj-popover],.yj-trash-pill,.yj-trash-drawer,.yj-a3-nav,.popover',

@@ -95,6 +95,14 @@ export function isSupportedVaultDropExt(path: string): boolean {
   return isLiveWatchedExt(path) || ATTACHMENT_DROP_EXTS.has(ext);
 }
 
+function readDragText(transfer: DataTransfer, type: string): string {
+  try {
+    return transfer.getData(type) || "";
+  } catch {
+    return ""; // Protected drag data may be unreadable until drop.
+  }
+}
+
 /**
  * Synchronous check safe to call during `dragover` (when Chromium blocks `getData`).
  * Returns true for Obsidian file-explorer drags (`dragManager.draggable`) and non-file
@@ -116,10 +124,8 @@ export function hasVaultDragPayload(
   }
   if (types.includes("Files")) return false;
   if (strict) {
-    let uriText = "";
-    let plainText = "";
-    try { uriText = dataTransfer.getData("text/uri-list") || ""; } catch {}
-    try { plainText = dataTransfer.getData("text/plain") || ""; } catch {}
+    const uriText = readDragText(dataTransfer, "text/uri-list");
+    const plainText = readDragText(dataTransfer, "text/plain");
     return /obsidian:\/\/open\b/i.test(`${uriText}\n${plainText}`);
   }
   return types.includes("text/uri-list") || types.includes("text/plain");
@@ -153,14 +159,8 @@ export async function resolveDroppedVaultFiles(
     }
   }
 
-  let uriText = "";
-  let plainText = "";
-  try {
-    uriText = dataTransfer.getData("text/uri-list") || "";
-  } catch {}
-  try {
-    plainText = dataTransfer.getData("text/plain") || "";
-  } catch {}
+  const uriText = readDragText(dataTransfer, "text/uri-list");
+  const plainText = readDragText(dataTransfer, "text/plain");
 
   const vaultName = resolveExpectedVaultName(app);
   for (const p of extractObsidianVaultRelPaths(uriText, vaultName)) {

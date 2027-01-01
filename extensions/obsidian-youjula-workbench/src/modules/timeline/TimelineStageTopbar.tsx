@@ -54,12 +54,12 @@ export function TimelineStageTopbar({
   onOpenWorkbench,
 }: TimelineStageTopbarProps) {
   const [localSearch, setLocalSearch] = useState(filter.search);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceRef = useRef<(() => void) | null>(null);
   const lastCommittedRef = useRef(filter.search);
 
   const clearSearchTimer = () => {
     if (debounceRef.current !== null) {
-      clearTimeout(debounceRef.current);
+      debounceRef.current();
       debounceRef.current = null;
     }
   };
@@ -149,10 +149,12 @@ export function TimelineStageTopbar({
                   return;
                 }
                 clearSearchTimer();
-                debounceRef.current = setTimeout(() => {
+                const view = e.currentTarget.ownerDocument.defaultView ?? window;
+                const timer = view.setTimeout(() => {
                   debounceRef.current = null;
                   commitSearch(next);
                 }, SEARCH_DEBOUNCE_MS);
+                debounceRef.current = () => view.clearTimeout(timer);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {

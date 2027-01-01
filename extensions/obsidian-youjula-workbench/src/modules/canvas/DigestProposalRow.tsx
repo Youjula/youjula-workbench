@@ -20,8 +20,8 @@ export function DigestProposalRow({
   const verified = proposal.quoteVerified;
   return (
     <label className={`yj-digest-item ${checked ? "is-selected" : ""} ${verified ? "" : "is-unverified"} ${conflictReason ? "is-conflict" : ""}`}>
+      <input type="checkbox" className="yj-digest-item-input" checked={checked} disabled={disabled} onChange={() => onToggle(proposal.id)} />
       <span className="yj-digest-checkbox">
-        <input type="checkbox" className="yj-digest-item-input" checked={checked} disabled={disabled} onChange={() => onToggle(proposal.id)} />
         {checked && <Check size={10} strokeWidth={2.8} aria-hidden="true" />}
       </span>
       <span className="yj-digest-item-main">

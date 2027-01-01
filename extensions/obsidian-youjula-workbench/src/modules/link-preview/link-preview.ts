@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 import {
   imageMime,
   singleLink,
@@ -127,10 +128,8 @@ function inferImageFilename(url: string, mime: string, index: number): string {
               : mime === "image/x-icon"
                 ? "ico"
                 : "jpg";
-  try {
-    const seg = new URL(url).pathname.split("/").filter(Boolean).pop();
-    if (seg && seg.length <= 120) return seg;
-  } catch {}
+  const seg = URL.canParse(url) ? new URL(url).pathname.split("/").filter(Boolean).pop() : undefined;
+  if (seg && seg.length <= 120) return seg;
   return `preview-${index + 1}.${ext}`;
 }
 
@@ -288,7 +287,7 @@ export class LinkPreviewService {
       const controller = new AbortController();
       const deadlineMs = Date.now() + this.timeoutMs;
       const timeoutPromise = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
+        timer = runtimeTimers.setTimeout(() => {
           controller.abort();
           reject(Error("网页解析超时"));
         }, this.timeoutMs);
@@ -343,7 +342,7 @@ export class LinkPreviewService {
       validateLink(fallback);
       return fallback;
     } finally {
-      if (timer) clearTimeout(timer);
+      if (timer) runtimeTimers.clearTimeout(timer);
     }
   }
 

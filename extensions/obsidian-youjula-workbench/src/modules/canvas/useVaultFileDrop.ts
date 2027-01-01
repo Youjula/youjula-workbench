@@ -99,7 +99,7 @@ async function placeTrackedSourceCard(
           ? computeChecklistHeight(ver?.text ?? "")
           : 240;
 
-  const placementId = `drop-place-${globalThis.crypto.randomUUID()}`;
+  const placementId = `drop-place-${crypto.randomUUID()}`;
   const boardId = w.active;
   const boardPlacements = w.gesturePlacements.filter((p) => p.boardId === boardId);
   const nextPlacement: Placement = {
@@ -157,7 +157,8 @@ export function useVaultFileDrop({
     (target: EventTarget | null, dt: DataTransfer | null): boolean => {
       if (w.screen !== "canvas" || !w.active || !w.writable || w.busy) return false;
       if (!dt || dt.types.includes("application/x-youjula-chat-note")) return false;
-      if (!(target instanceof Element)) return false;
+      const view = canvasRegionRef.current?.ownerDocument.defaultView ?? window;
+      if (!(target instanceof view.Element)) return false;
       if (target.closest(DROP_BYPASS_SELECTOR)) return false;
       return hostHasVaultDragPayload(dt, canvasRegionRef.current);
     },

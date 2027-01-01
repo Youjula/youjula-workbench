@@ -279,7 +279,7 @@ export function buildSubboardPackAction(params: {
 }): BuildSubboardPackResult {
   const {
     snapshot, parentBoardId, selectedIds, newSubBoardId, portalPlacementId,
-    title, icon = "folder", accent, newRelationId = () => globalThis.crypto.randomUUID(),
+    title, icon = "folder", accent, newRelationId = () => crypto.randomUUID(),
   } = params;
   if (!parentBoardId || !snapshot.boards.some((b) => b.id === parentBoardId)) {
     return { ok: false, reason: "当前画板不存在" };

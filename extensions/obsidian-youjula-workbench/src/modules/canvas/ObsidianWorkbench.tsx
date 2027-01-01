@@ -1,8 +1,8 @@
-import { uiText } from "../../shared/index.ts";
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { getLocalStorage, uiText } from "../../shared/index.ts";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Canvas, Home, MAX_SUBBOARD_DEPTH, defaultVisibleLayers,
-  getBoardDepth, loadPreferences, parseLiveFrameConfig,
+  defaultPreferences, getBoardDepth, loadPreferences, parseLiveFrameConfig,
   savePreferences, useWorkspace, type CanvasHandle, type CanvasPreferences, type ImportTarget,
 } from "../../core/index.ts";
 import { ObsidianConsole, useObsidianConsole } from "../console/index.ts";
@@ -92,13 +92,15 @@ export function ObsidianWorkbench({
     [onUpdateSettings],
   );
 
-  const [preferences, setPreferences] = useState<CanvasPreferences>(() =>
-    loadPreferences(localStorage),
-  );
+  const [preferences, setPreferences] = useState<CanvasPreferences>(() => {
+    const storage = getLocalStorage();
+    return storage ? loadPreferences(storage) : { ...defaultPreferences };
+  });
   const [preferencesSaved, setPreferencesSaved] = useState(true);
   const changePreferences = (next: CanvasPreferences) => {
     setPreferences(next);
-    setPreferencesSaved(savePreferences(localStorage, next));
+    const storage = getLocalStorage();
+    setPreferencesSaved(!!storage && savePreferences(storage, next));
   };
 
   const [options, setOptions] = useState<ViewOptionsState>(() => ({
@@ -138,7 +140,7 @@ export function ObsidianWorkbench({
 
   const triggerBadgeBump = useCallback(() => {
     setBadgeBump(false);
-    requestAnimationFrame(() => setBadgeBump(true));
+    mainRef.current?.ownerDocument.defaultView?.requestAnimationFrame(() => setBadgeBump(true));
   }, []);
 
   const unsorted = useUnsortedSync({
@@ -313,7 +315,7 @@ export function ObsidianWorkbench({
             pointerEvents: w.screen === "home" ? "none" : undefined,
             left: w.panel.mode === "left" ? consoleWidth : 0,
             right: w.panel.mode === "right" ? consoleWidth : 0,
-          } as CSSProperties
+          }
         }
       >
         <Canvas

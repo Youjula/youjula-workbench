@@ -1,6 +1,6 @@
 import type { ExampleKey } from "../../core/domain.ts";
 import { tr } from "../../shared/index.ts";
-import { renderLunarCover } from "./lunar-cover.ts";
+import { createCoverCanvas, renderLunarCover } from "./lunar-cover.ts";
 
 type Ink = string | CanvasGradient;
 
@@ -287,9 +287,7 @@ function kyoto({ c, fill, line, box, oval, sky, rand }: Print) {
 
 export async function renderExampleCover(key: ExampleKey): Promise<Uint8Array> {
   if (key === "lunar-podcast") return renderLunarCover();
-  const canvas = document.createElement("canvas");
-  canvas.width = 960;
-  canvas.height = 660;
+  const canvas = createCoverCanvas();
   const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
   if (!context) throw Error(tr("无法绘制示例封面", "Could not draw the example cover"));
   const print = palette(context);

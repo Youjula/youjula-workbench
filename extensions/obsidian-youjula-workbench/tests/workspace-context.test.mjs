@@ -513,13 +513,12 @@ function installDomShim() {
 let tempDir;
 let mod;
 let doc;
-let origFetch;
+let unregisterHost;
 let fetchUrls = [];
 
 before(async () => {
   doc = installDomShim();
-  origFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => {
+  const handleLocalApi = async (url) => {
     fetchUrls.push(String(url));
     return {
       ok: true,
@@ -601,6 +600,7 @@ before(async () => {
       contents: `
         import * as React from "react";
         export { React };
+        export { registerHostRuntime } from ${JSON.stringify(resolve(root, "src/shared/index.ts"))};
         export { memo, act, useState } from "react";
         export { createRoot } from "react-dom/client";
         export {
@@ -645,10 +645,11 @@ before(async () => {
   });
 
   mod = await import(pathToFileURL(outFile).href);
+  unregisterHost = mod.registerHostRuntime(doc.body, handleLocalApi);
 });
 
 after(async () => {
-  globalThis.fetch = origFetch;
+  unregisterHost?.();
   doc?.__restoreMessageChannel?.();
   if (tempDir) await rm(tempDir, { recursive: true, force: true });
 });

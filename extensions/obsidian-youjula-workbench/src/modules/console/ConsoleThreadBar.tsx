@@ -49,14 +49,16 @@ export function ConsoleThreadBar({
   }, [activeThreadId]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    const bar = barRef.current;
+    if (!menuOpen || !bar) return;
+    const doc = bar.ownerDocument;
     const onPointerDown = (e: PointerEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) {
+      if (!e.composedPath().includes(bar)) {
         setMenuOpen(false);
       }
     };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    doc.addEventListener("pointerdown", onPointerDown);
+    return () => doc.removeEventListener("pointerdown", onPointerDown);
   }, [menuOpen]);
 
   useEffect(() => {

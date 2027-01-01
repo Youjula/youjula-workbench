@@ -104,14 +104,12 @@ export async function extractPdfWithObsidianPdfJs(
   opts?: { maxPages?: number; maxChars?: number; renderScannedPages?: number },
 ): Promise<ExtractedPdfContent | null> {
   if (!bytes || bytes.byteLength < 16) return null;
-  const loader =
-    loadPdfJsFn ??
-    (typeof (globalThis as { loadPdfJs?: unknown }).loadPdfJs === "function"
-      ? ((globalThis as unknown as { loadPdfJs: () => Promise<unknown> }).loadPdfJs)
-      : undefined);
-  const libRaw = loader
-    ? await loader()
-    : (globalThis as { pdfjsLib?: unknown }).pdfjsLib;
+  const host = typeof window === "undefined" ? undefined : window as Window & {
+    loadPdfJs?: () => Promise<unknown>;
+    pdfjsLib?: unknown;
+  };
+  const loader = loadPdfJsFn ?? host?.loadPdfJs;
+  const libRaw = typeof loader === "function" ? await loader() : host?.pdfjsLib;
   if (!libRaw || typeof (libRaw as PdfJsLibLike).getDocument !== "function") {
     return null;
   }
@@ -181,11 +179,13 @@ export async function extractPdfWithObsidianPdfJs(
   } catch {
     return null;
   } finally {
-    try {
-      await doc?.destroy?.();
-    } catch {}
-    try {
-      await loadingTask.destroy?.();
-    } catch {}
+    for (const handle of [doc, loadingTask]) {
+      try {
+        await handle?.destroy?.();
+      } catch {
+        // Still release the loading task if the document has already closed.
+        continue;
+      }
+    }
   }
 }

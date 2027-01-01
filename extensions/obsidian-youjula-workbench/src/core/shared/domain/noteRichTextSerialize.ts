@@ -7,6 +7,10 @@ import {
   type RichDocNode,
 } from "./noteRichText.ts";
 
+function stringAttribute(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 function wrapCodeSpan(text: string): string {
   if (!text.includes("`")) return `\`${text}\``;
   const maxRun = Math.max(...(text.match(/`+/g) ?? []).map((m) => m.length), 1);
@@ -29,7 +33,7 @@ function serializeInlineNodes(nodes?: RichDocNode[]): string {
       if (marks.some((m) => m.type === "code")) {
         let out = wrapCodeSpan(rawText);
         const link = marks.find((m) => m.type === "link");
-        const safeHref = link ? isSafeRichHref(String(link.attrs?.href ?? "")) : null;
+        const safeHref = link ? isSafeRichHref(stringAttribute(link.attrs?.href)) : null;
         if (safeHref) out = `[${out}](${safeHref})`;
         return out;
       }
@@ -42,7 +46,7 @@ function serializeInlineNodes(nodes?: RichDocNode[]): string {
 
       const hl = marks.find((m) => m.type === "highlight");
       if (hl) {
-        const color = isSafeRichColor(String(hl.attrs?.color ?? ""));
+        const color = isSafeRichColor(stringAttribute(hl.attrs?.color));
         if (!color || color === DEFAULT_HIGHLIGHT_YELLOW) {
           out = `==${out}==`;
         } else {
@@ -52,7 +56,7 @@ function serializeInlineNodes(nodes?: RichDocNode[]): string {
 
       const ts = marks.find((m) => m.type === "textStyle");
       if (ts && ts.attrs?.color) {
-        const safeColor = isSafeRichColor(String(ts.attrs.color));
+        const safeColor = isSafeRichColor(stringAttribute(ts.attrs.color));
         if (safeColor) {
           out = `<span style="color:${safeColor}">${out}</span>`;
         }
@@ -60,7 +64,7 @@ function serializeInlineNodes(nodes?: RichDocNode[]): string {
 
       const link = marks.find((m) => m.type === "link");
       if (link) {
-        const safeHref = isSafeRichHref(String(link.attrs?.href ?? ""));
+        const safeHref = isSafeRichHref(stringAttribute(link.attrs?.href));
         if (safeHref) out = `[${out}](${safeHref})`;
       }
 

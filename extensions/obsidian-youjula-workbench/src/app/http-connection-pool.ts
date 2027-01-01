@@ -65,7 +65,7 @@ const agents = new Map<NodeHttpTransportLike, { http?: AgentLike; https?: AgentL
  * Returns `false` when the transport exposes no `Agent` constructor (unit-test mocks),
  * so callers fall back to `agent: false` + `Connection: close`.
  */
-export function getKeepAliveAgent(isHttps: boolean, transport: NodeHttpTransportLike): unknown | false {
+export function getKeepAliveAgent(isHttps: boolean, transport: NodeHttpTransportLike): unknown {
   const Agent = (transport as { Agent?: AgentCtor }).Agent;
   if (typeof Agent !== "function") return false;
   const slot = agents.get(transport) ?? {};
@@ -82,7 +82,7 @@ export function getKeepAliveAgent(isHttps: boolean, transport: NodeHttpTransport
 export function destroyHttpAgents(): void {
   for (const slot of agents.values()) {
     for (const agent of [slot.http, slot.https]) {
-      try { agent?.destroy?.(); } catch {}
+      try { agent?.destroy?.(); } catch { continue; }
     }
   }
   agents.clear();

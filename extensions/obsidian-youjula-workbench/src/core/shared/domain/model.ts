@@ -211,7 +211,7 @@ export function project(state: Snapshot, boardId: string): Card[] {
   for (const p of onBoard) {
     if (p.frame || p.subBoardId) continue;
     const s = sources.get(p.sourceId);
-    if (s) neededVersions.add((p.versionId ?? s.versionId) as string);
+    if (s) neededVersions.add(p.versionId ?? s.versionId);
   }
   const versions = new Map<string, Version>();
   for (const v of state.versions) if (neededVersions.has(v.id)) versions.set(v.id, v);

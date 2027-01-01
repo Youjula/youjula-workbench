@@ -232,7 +232,7 @@ export function buildCockpitDigestPrompt(currentMd: string, chunk: DigestSourceC
     "1. 只输出严格 JSON 数组（不要输出任何解释文字），最多 12 项；无明确状态变化时必须输出 []。",
     "2. 宁缺毋滥：大白话阶段总结、纯调研对比、历史旧交接、无新待办的发布回执，不要为了填满 4 个区块而硬造假待办、假指标或重复推进项；不要用旧阶段内容把「当前阶段」往回改，不要随意改写已有 warn 底线指标。只有确有新增待办、真实进度变化或明确新决定时才提议。",
     "3. 每项格式：{ op, summary, verbatimQuote, sourceLabel, confidence, payload }。",
-    `4. verbatimQuote 必须从来源片段原样逐字摘录（禁止改写或编造）；sourceLabel 填写「${label}」；confidence 取 \"high\" | \"medium\" | \"low\"。`,
+    `4. verbatimQuote 必须从来源片段原样逐字摘录（禁止改写或编造）；sourceLabel 填写「${label}」；confidence 取 "high" | "medium" | "low"。`,
     "5. 精炼与视角：用用户本人第一人称视角写短标题（建议 18 字以内，禁止「向用户确认」「请用户拍板」等 AI 口吻）；约束/验收标准放 detail 字段。行动清单只保留最要紧的 3～5 件（优先合并同类项），不要拆成零碎条目；推进项 summary 尽量简短。",
     "6. 允许的 op 与 payload：add_action { title, detail?, priority?: \"P0\"|\"P1\"|\"P2\" } | update_action { lineIndex?, matchTitle?, title?, detail?, priority?, done?: boolean } | add_track { name, summary? } | update_track { lineIndex?, matchName?, name?, summary? } | add_step { trackLineIndex?, trackName?, label, state?: \"ok\"|\"mid\"|\"run\"|\"wait\"|\"todo\" } | update_step { lineIndex?, trackName?, matchLabel?, label?, state? } | set_quote { trackLineIndex?, trackName?, quote, source? } | set_pipeline { pipeline } | add_kpi { label, value, sub?, tone?: \"neutral\"|\"warn\" } | update_kpi { lineIndex?, matchLabel?, label?, value?, sub?, tone?: \"neutral\"|\"warn\" }。",
     "7. 仅在确有新增/完成行动或阶段变化时，才同步提议 `update_kpi` 更新「待处理项」或「当前阶段」；有新流程阶段时才提议 `set_pipeline`。",
@@ -276,7 +276,7 @@ function parseOpPayload(op: DigestProposalOp, p: Record<string, unknown>): Diges
     case "add_action": {
       const title = optNonEmpty(p.title);
       if (!title || badEnum(p.priority, VALID_PRIOS)) return null;
-      return cleanObj({ title, detail: optTrim(p.detail), priority: optEnum<CockpitPriority>(p.priority, VALID_PRIOS) }) as unknown as DigestActionAddPayload;
+      return cleanObj({ title, detail: optTrim(p.detail), priority: optEnum<CockpitPriority>(p.priority, VALID_PRIOS) });
     }
     case "update_action": {
       const lineIndex = optLineIndex(p.lineIndex), matchTitle = optNonEmpty(p.matchTitle);
@@ -284,34 +284,34 @@ function parseOpPayload(op: DigestProposalOp, p: Record<string, unknown>): Diges
       if ((!matchTitle && lineIndex === undefined) || badOptText(p.title) || badEnum(p.priority, VALID_PRIOS)) return null;
       if (p.done !== undefined && typeof p.done !== "boolean") return null;
       if (title === undefined && detail === undefined && priority === undefined && p.done === undefined) return null;
-      return cleanObj({ lineIndex, matchTitle, title, detail, priority, done: p.done }) as unknown as DigestActionUpdatePayload;
+      return cleanObj({ lineIndex, matchTitle, title, detail, priority, done: p.done });
     }
     case "add_track": {
       const name = optNonEmpty(p.name);
-      return name ? (cleanObj({ name, summary: optTrim(p.summary) }) as unknown as DigestTrackAddPayload) : null;
+      return name ? cleanObj({ name, summary: optTrim(p.summary) }) : null;
     }
     case "update_track": {
       const lineIndex = optLineIndex(p.lineIndex), matchName = optNonEmpty(p.matchName);
       const name = optNonEmpty(p.name), summary = optTrim(p.summary);
       if ((!matchName && lineIndex === undefined) || badOptText(p.name) || (name === undefined && summary === undefined)) return null;
-      return cleanObj({ lineIndex, matchName, name, summary }) as unknown as DigestTrackUpdatePayload;
+      return cleanObj({ lineIndex, matchName, name, summary });
     }
     case "add_step": {
       const trackLineIndex = optLineIndex(p.trackLineIndex), trackName = optNonEmpty(p.trackName), label = optNonEmpty(p.label);
       if ((!trackName && trackLineIndex === undefined) || !label || badEnum(p.state, VALID_STEP_STATES)) return null;
-      return cleanObj({ trackLineIndex, trackName, label, state: optEnum<CockpitEditorStepState>(p.state, VALID_STEP_STATES) }) as unknown as DigestStepAddPayload;
+      return cleanObj({ trackLineIndex, trackName, label, state: optEnum<CockpitEditorStepState>(p.state, VALID_STEP_STATES) });
     }
     case "update_step": {
       const lineIndex = optLineIndex(p.lineIndex), trackName = optNonEmpty(p.trackName), matchLabel = optNonEmpty(p.matchLabel);
       const label = optNonEmpty(p.label), state = optEnum<CockpitEditorStepState>(p.state, VALID_STEP_STATES);
       if ((!matchLabel && lineIndex === undefined) || badOptText(p.label) || badEnum(p.state, VALID_STEP_STATES) || (label === undefined && state === undefined)) return null;
-      return cleanObj({ lineIndex, trackName, matchLabel, label, state }) as unknown as DigestStepUpdatePayload;
+      return cleanObj({ lineIndex, trackName, matchLabel, label, state });
     }
     case "set_quote": {
       const trackLineIndex = optLineIndex(p.trackLineIndex), trackName = optNonEmpty(p.trackName), quote = optNonEmpty(p.quote);
       return (!trackName && trackLineIndex === undefined) || !quote
         ? null
-        : (cleanObj({ trackLineIndex, trackName, quote, source: optTrim(p.source) }) as unknown as DigestQuotePayload);
+        : cleanObj({ trackLineIndex, trackName, quote, source: optTrim(p.source) });
     }
     case "set_pipeline": {
       const pipeline = optNonEmpty(p.pipeline);
@@ -320,14 +320,14 @@ function parseOpPayload(op: DigestProposalOp, p: Record<string, unknown>): Diges
     case "add_kpi": {
       const label = optNonEmpty(p.label), value = optNonEmpty(p.value);
       if (!label || !value || badEnum(p.tone, VALID_KPI_TONES)) return null;
-      return cleanObj({ label, value, sub: optTrim(p.sub), tone: optEnum<CockpitKpiTone>(p.tone, VALID_KPI_TONES) }) as unknown as DigestKpiAddPayload;
+      return cleanObj({ label, value, sub: optTrim(p.sub), tone: optEnum<CockpitKpiTone>(p.tone, VALID_KPI_TONES) });
     }
     case "update_kpi": {
       const lineIndex = optLineIndex(p.lineIndex), matchLabel = optNonEmpty(p.matchLabel);
       const label = optNonEmpty(p.label), value = optNonEmpty(p.value), sub = optTrim(p.sub), tone = optEnum<CockpitKpiTone>(p.tone, VALID_KPI_TONES);
       if ((!matchLabel && lineIndex === undefined) || badOptText(p.label) || badOptText(p.value) || badEnum(p.tone, VALID_KPI_TONES)) return null;
       if (label === undefined && value === undefined && sub === undefined && tone === undefined) return null;
-      return cleanObj({ lineIndex, matchLabel, label, value, sub, tone }) as unknown as DigestKpiUpdatePayload;
+      return cleanObj({ lineIndex, matchLabel, label, value, sub, tone });
     }
     default:
       return null;

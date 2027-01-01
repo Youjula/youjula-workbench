@@ -1,3 +1,4 @@
+import { viewFrame } from "../application/viewWindow";
 // yj-patch: uiLanguage:CockpitCard
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/CockpitCard.tsx:cockpitZone
@@ -141,8 +142,7 @@ export function CockpitCard({
   const openActionCount = useMemo(() => parsed.actions.filter((a) => !a.done).length, [parsed.actions]);
   useEffect(() => {
     if (expanded || !autoHeight) return;
-    const raf = requestAnimationFrame(() => updateNodeInternals(card.id));
-    return () => cancelAnimationFrame(raf);
+    return viewFrame(sync.rootElRef.current, () => updateNodeInternals(card.id));
   }, [
     expanded,
     autoHeight,
@@ -156,6 +156,7 @@ export function CockpitCard({
     parsed.extraSections?.length ?? 0,
     stepTotal,
     sync.unacknowledged,
+    sync.rootElRef,
     updateNodeInternals,
   ]);
 

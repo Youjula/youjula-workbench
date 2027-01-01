@@ -102,7 +102,7 @@ export function LiveFramePicker({
       ?.closest(".youjula-workbench-root")
       ?.querySelector<HTMLElement>(".canvas");
     onClose();
-    setTimeout(() => canvasEl?.focus({ preventScroll: true }), 20);
+    canvasEl?.ownerDocument.defaultView?.setTimeout(() => canvasEl.focus({ preventScroll: true }), 20);
   };
   const handleClose = () => handleCloseRef.current();
 
@@ -116,17 +116,19 @@ export function LiveFramePicker({
       .finally(() => {
         if (active) setLoading(false);
       });
-    const timer = setTimeout(() => inputRef.current?.focus(), 20);
+    const view = inputRef.current?.ownerDocument.defaultView ?? window;
+    const timer = view.setTimeout(() => inputRef.current?.focus(), 20);
     return () => {
       active = false;
-      clearTimeout(timer);
+      view.clearTimeout(timer);
     };
   }, []);
 
   useEffect(() => {
     if (placeholderOpen) {
-      const t = setTimeout(() => placeholderInputRef.current?.focus(), 16);
-      return () => clearTimeout(t);
+      const view = placeholderInputRef.current?.ownerDocument.defaultView ?? window;
+      const t = view.setTimeout(() => placeholderInputRef.current?.focus(), 16);
+      return () => view.clearTimeout(t);
     }
   }, [placeholderOpen]);
 

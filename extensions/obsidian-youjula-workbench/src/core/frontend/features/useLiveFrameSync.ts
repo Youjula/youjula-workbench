@@ -1,3 +1,4 @@
+import { viewTimeout, viewWindow } from "../application/viewWindow";
 // yj-patch: features/useLiveFrameSync.ts:liveFrameSync
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -58,7 +59,7 @@ export function useLiveFrameSync({
 }) {
   const rootElRef = useRef<HTMLDivElement>(null);
   const mdHostRef = useRef<HTMLDivElement>(null);
-  const pulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pulseTimerRef = useRef<(() => void) | null>(null);
   const loadSeqRef = useRef(0);
 
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -105,8 +106,8 @@ export function useLiveFrameSync({
           (entry.updatedAt !== prev.updatedAt || entry.lastContent !== prev.content);
         if (becameUpdated) {
           setSyncPulse(true);
-          if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
-          pulseTimerRef.current = setTimeout(() => {
+          pulseTimerRef.current?.();
+          pulseTimerRef.current = viewTimeout(rootElRef.current, () => {
             pulseTimerRef.current = null;
             setSyncPulse(false);
           }, 1600);
@@ -128,16 +129,17 @@ export function useLiveFrameSync({
 
   useEffect(() => {
     return () => {
-      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+      pulseTimerRef.current?.();
     };
   }, []);
 
   useEffect(() => {
     if (!state.unacknowledged) return;
-    const timer = setInterval(() => {
+    const view = viewWindow(rootElRef.current);
+    const timer = view.setInterval(() => {
       setAgeTick((t) => t + 1);
     }, 30_000);
-    return () => clearInterval(timer);
+    return () => view.clearInterval(timer);
   }, [state.unacknowledged]);
 
   useEffect(() => {
@@ -146,6 +148,7 @@ export function useLiveFrameSync({
       setInteractive(false);
       return;
     }
+    const view = viewWindow(rootElRef.current);
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (target && rootElRef.current?.contains(target)) return;
@@ -156,11 +159,11 @@ export function useLiveFrameSync({
         setInteractive(false);
       }
     };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown, true);
+    view.addEventListener("pointerdown", onPointerDown, true);
+    view.addEventListener("keydown", onKeyDown, true);
     return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown, true);
+      view.removeEventListener("pointerdown", onPointerDown, true);
+      view.removeEventListener("keydown", onKeyDown, true);
     };
   }, [interactive, isSelected, format, expanded]);
 
@@ -245,8 +248,8 @@ export function useLiveFrameSync({
               latest.lastContent !== prev.content);
           if (becameUpdated) {
             setSyncPulse(true);
-            if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
-            pulseTimerRef.current = setTimeout(() => {
+            pulseTimerRef.current?.();
+            pulseTimerRef.current = viewTimeout(rootElRef.current, () => {
               pulseTimerRef.current = null;
               setSyncPulse(false);
             }, 1600);
@@ -330,7 +333,7 @@ export function useLiveFrameSync({
     if (!hostEl) return;
     let active = true;
     let cleanup: (() => void) | null = null;
-    const stage = document.createElement("div");
+    const stage = hostEl.ownerDocument.createElement("div");
     void hostRenderMarkdown(state.content, stage, filePath, rootElRef.current)
       .then((dispose) => {
         if (!active || !mdHostRef.current) {
@@ -342,7 +345,7 @@ export function useLiveFrameSync({
       })
       .catch(() => {
         if (active && mdHostRef.current) {
-          const fallback = document.createElement("pre");
+          const fallback = mdHostRef.current.ownerDocument.createElement("pre");
           fallback.className = "yj-live-pre";
           fallback.textContent = state.content ?? "";
           mdHostRef.current.replaceChildren(fallback);
@@ -399,7 +402,7 @@ export function useLiveFrameSync({
       const canvasEl = rootElRef.current
         ?.closest(".youjula-workbench-root")
         ?.querySelector<HTMLElement>(".canvas");
-      setTimeout(() => canvasEl?.focus({ preventScroll: true }), 0);
+      if (canvasEl) viewWindow(canvasEl).setTimeout(() => canvasEl.focus({ preventScroll: true }), 0);
     }
     setInteractive(next);
   }, [interactive, isSelected, onSelectCard, cardId]);

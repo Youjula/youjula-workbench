@@ -121,8 +121,9 @@ export function normalizeStatus(
 }
 
 export function sanitizeNoteFilename(raw: string, fallback = "闪念"): string {
-  const cleaned = raw
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+  const cleaned = Array.from(raw, (char) => char.charCodeAt(0) < 32 ? " " : char)
+    .join("")
+    .replace(/[<>:"/\\|?*]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 48);

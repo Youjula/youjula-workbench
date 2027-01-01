@@ -1,3 +1,4 @@
+import { useConsoleTimeout } from "./useConsoleTimers.ts";
 import { tr, getUiLanguage, subscribeUiLanguage } from "../../shared/index.ts";
 import { memo, useSyncExternalStore, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -68,16 +69,7 @@ export const ConsoleComposerDeck = memo(function ConsoleComposerDeck({
   const [mentionDismissed, setMentionDismissed] = useState(false);
 
   const lastSyncedRef = useRef(draftInput);
-  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (syncTimerRef.current !== null) {
-        clearTimeout(syncTimerRef.current);
-        syncTimerRef.current = null;
-      }
-    };
-  }, []);
+  const { schedule: scheduleSync, cancel: cancelSync } = useConsoleTimeout(taRef);
 
   useEffect(() => {
     if (draftInput !== lastSyncedRef.current) {
@@ -88,22 +80,17 @@ export const ConsoleComposerDeck = memo(function ConsoleComposerDeck({
   }, [draftInput]);
 
   const syncDraftNow = (val: string) => {
-    if (syncTimerRef.current !== null) {
-      clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = null;
-    }
+    cancelSync();
     if (val === lastSyncedRef.current) return;
     lastSyncedRef.current = val;
     onChangeDraftInput(val);
   };
 
   const scheduleDraftSync = (val: string) => {
-    if (syncTimerRef.current !== null) clearTimeout(syncTimerRef.current);
     const hasAt =
       val.length <= 16000 &&
       (val.includes("@") || lastSyncedRef.current.includes("@"));
-    syncTimerRef.current = setTimeout(() => {
-      syncTimerRef.current = null;
+    scheduleSync(() => {
       if (val === lastSyncedRef.current) return;
       lastSyncedRef.current = val;
       onChangeDraftInput(val);
@@ -149,7 +136,7 @@ export const ConsoleComposerDeck = memo(function ConsoleComposerDeck({
     setMentionIdx(0);
     setMentionDismissed(true);
     syncDraftNow(nextValue);
-    requestAnimationFrame(() => {
+    taRef.current?.ownerDocument.defaultView?.requestAnimationFrame(() => {
       taRef.current?.focus();
       taRef.current?.setSelectionRange(nextPos, nextPos);
     });

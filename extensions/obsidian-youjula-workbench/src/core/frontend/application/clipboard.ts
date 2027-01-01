@@ -8,7 +8,7 @@ export function plainTextFromMarkdown(md: string): string {
 
 export async function writeClipboardText(value: string): Promise<void> {
   try {
-    const req = (globalThis as { require?: (id: string) => unknown }).require;
+    const req = typeof window === "undefined" ? undefined : (window as { require?: (id: string) => unknown }).require;
     const electron = req?.("electron") as
       | { clipboard?: { writeText: (text: string) => void } }
       | undefined;
@@ -16,6 +16,9 @@ export async function writeClipboardText(value: string): Promise<void> {
       electron.clipboard.writeText(value);
       return;
     }
-  } catch {}
+  } catch (error) {
+    // A restricted Electron host can still grant the browser clipboard permission.
+    if (!navigator.clipboard?.writeText) throw error;
+  }
   await navigator.clipboard.writeText(value);
 }

@@ -1,3 +1,4 @@
+import offlineLayout from "../../src/modules/vault/offline-layout.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { basename, resolve } from "node:path";
 
@@ -29,6 +30,7 @@ export function assertCssPxWithin(raw, [min, max], message) {
 export function resolveCdpConfig(root, evidenceSubdir = "") {
   const port = (process.env.YJ_CDP_PORT || "19225").trim();
   const vaultDir = resolve(root, process.env.YJ_TEST_VAULT || ".local/test-vault");
+  const pluginDir = resolve(vaultDir, offlineLayout.defaultConfigDir, "plugins/youjula-workbench");
   const evidenceDir = resolve(
     root,
     process.env.YJ_EVIDENCE_DIR ||
@@ -42,15 +44,15 @@ export function resolveCdpConfig(root, evidenceSubdir = "") {
     vaultName: basename(vaultDir),
     evidenceDir,
     m3ShotDir: process.env.YJ_M3_SHOT_DIR ? resolve(process.env.YJ_M3_SHOT_DIR) : "",
-    statePath: resolve(vaultDir, ".obsidian/plugins/youjula-workbench/state.json"),
-    dataJsonPath: resolve(vaultDir, ".obsidian/plugins/youjula-workbench/data.json"),
-    legacyStatePath: resolve(vaultDir, "Youjula Workbench/state.json"),
+    statePath: resolve(pluginDir, "state.json"),
+    dataJsonPath: resolve(pluginDir, "data.json"),
+    legacyStatePath: resolve(vaultDir, offlineLayout.legacyStatePath),
     boardsNotesDir: resolve(vaultDir, "Youjula Workbench/画板"),
     boardNotesDir: resolve(vaultDir, "Youjula Workbench/画板/示例工作台 · 链接卡与画布"),
     trashBoardNotesDir: resolve(vaultDir, "Youjula Workbench/回收站/示例工作台 · 链接卡与画布"),
     attachmentsDir: resolve(vaultDir, "Youjula Workbench/attachments"),
     dailyRootDir: resolve(vaultDir, "Youjula Workbench/日常"),
-    discussionsDir: resolve(vaultDir, ".obsidian/plugins/youjula-workbench/discussions"),
+    discussionsDir: resolve(pluginDir, "discussions"),
     agentOutputDir: resolve(vaultDir, "Youjula Workbench/Agent产出"),
   };
 }

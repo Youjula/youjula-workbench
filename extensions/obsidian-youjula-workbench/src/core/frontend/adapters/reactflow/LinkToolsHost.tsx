@@ -1,3 +1,4 @@
+import { viewWindow } from "../../application/viewWindow";
 import {
   hostClientBottom,
   hostClientLeft,
@@ -25,6 +26,7 @@ export function LinkToolsHost({
   useLayoutEffect(() => {
     const el = element.current;
     if (!visible || !el) return;
+    const view = viewWindow(el);
     if (!el.style.transform) {
       offsetRef.current = { dx: 0, dy: 0 };
     }
@@ -45,7 +47,7 @@ export function LinkToolsHost({
             .querySelector<HTMLElement>(`[data-node="${CSS.escape(cardId)}"]`)
             ?.getBoundingClientRect()
         : undefined;
-      const editingInput = el.contains(document.activeElement);
+      const editingInput = el.contains(el.ownerDocument.activeElement);
       const inView = anchor
         ? Math.min(anchor.right, vRight) - Math.max(anchor.left, vLeft) >= 24 &&
           Math.min(anchor.bottom, vBottom) - Math.max(anchor.top, vTop) >= 24
@@ -85,18 +87,18 @@ export function LinkToolsHost({
         el.style.transform = `translate(${dx}px, ${dy}px)`;
       }
     };
-    let rafId = 0;
+    let rafId: number | undefined;
     const scheduleClamp = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
+      if (rafId !== undefined) return;
+      rafId = view.requestAnimationFrame(() => {
+        rafId = undefined;
         clampLinkTools();
       });
     };
     clampLinkTools();
-    const resize = new ResizeObserver(scheduleClamp);
+    const resize = new view.ResizeObserver(scheduleClamp);
     resize.observe(el);
-    const position = new MutationObserver(scheduleClamp);
+    const position = new view.MutationObserver(scheduleClamp);
     if (el.parentElement)
       position.observe(el.parentElement, {
         attributes: true,
@@ -104,15 +106,15 @@ export function LinkToolsHost({
       });
     const unsubHostResize = subscribeHostResize(scheduleClamp);
     const unsubViewport = isViewportHost(w) ? w.subscribeViewport(scheduleClamp) : undefined;
-    window.addEventListener("resize", scheduleClamp);
+    view.addEventListener("resize", scheduleClamp);
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId !== undefined) view.cancelAnimationFrame(rafId);
       offsetRef.current = { dx: 0, dy: 0 };
       resize.disconnect();
       position.disconnect();
       unsubHostResize();
       unsubViewport?.();
-      window.removeEventListener("resize", scheduleClamp);
+      view.removeEventListener("resize", scheduleClamp);
     };
   }, [visible, cardId, w]);
   return (

@@ -255,7 +255,7 @@ export async function executeVaultCommand(
   raw: unknown,
 ): Promise<Result> {
   validateCommand(raw);
-  const c = raw as Command;
+  const c = raw;
   const rawFingerprint = canonical(c.action);
   const fingerprint = compactLedgerFingerprint(rawFingerprint);
   const cachedEphemeral = ctx.ephemeralCommandCache.get(c.commandId);

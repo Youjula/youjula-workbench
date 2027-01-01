@@ -27,11 +27,11 @@ export function shallowEqual<T>(a: T, b: T): boolean {
   ) {
     return false;
   }
-  const keysA = Object.keys(a as Record<string, unknown>);
-  const keysB = Object.keys(b as Record<string, unknown>);
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
   if (keysA.length !== keysB.length) return false;
   for (let i = 0; i < keysA.length; i++) {
-    const k = keysA[i]!;
+    const k = keysA[i];
     if (
       !Object.prototype.hasOwnProperty.call(b, k) ||
       !Object.is(

@@ -1,4 +1,4 @@
-import { uiText } from "../../shared/index.ts";
+import { hostReadVaultText, hostWriteVaultText, uiText } from "../../shared/index.ts";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -7,12 +7,10 @@ import {
 } from "lucide-react";
 import {
   COCKPIT_DIGEST_SYSTEM_PROMPT, MAX_DIGEST_SOURCE_CHARS, applyDigestProposals, buildCockpitDigestPrompt,
-  countCockpitPlaceholders, decisionCandidatesToProposals,
+  countCockpitPlaceholders, decisionCandidatesToProposals, stripCockpitPlaceholders,
   detectProposalConflicts, normalizeDigestSource, parseAndVerifyDigestProposalsWithStats,
-  stripCockpitPlaceholders,
   type DecisionSkippedLine, type DigestDropReason, type DigestProposal, type DigestSourceFormat, type DigestSourceResult,
 } from "../../core/domain.ts";
-import { hostReadVaultText, hostWriteVaultText } from "../../shared/index.ts";
 import { buildAiScopeSnapshot, resolveCockpitFastExtract, useObsidianConsole } from "../console/index.ts";
 import { DigestSkippedLines } from "./DigestSkippedLines.tsx";
 import { DigestInboxStrip } from "./DigestInboxStrip.tsx";
@@ -101,16 +99,22 @@ function CockpitDigestInlinePanel({ target, boardId, scopeEl, inbox, onClose, pu
       setStep("input"); setError(""); setStatusNote(uiText("已带入右侧对话结论，点「快筛」或「AI 提炼」即可审阅更新"));
     }
   }, [target.seedNonce, target.initialRawText, target.initialSourceLabel]);
-  useEffect(() => { if (step === "input") requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true })); }, [step]);
   useEffect(() => {
+    if (step !== "input") return;
+    const view = textareaRef.current?.ownerDocument.defaultView ?? window;
+    const frame = view.requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
+    return () => view.cancelAnimationFrame(frame);
+  }, [step]);
+  useEffect(() => {
+    const view = panelRef.current?.ownerDocument.defaultView ?? window;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.isComposing) return;
-      const active = document.activeElement;
-      if (!panelRef.current || (active && !panelRef.current.contains(active) && active !== document.body)) return;
+      const active = view.document.activeElement;
+      if (!panelRef.current || (active && !panelRef.current.contains(active) && active !== view.document.body)) return;
       e.preventDefault(); e.stopPropagation(); abortRef.current?.abort(); onClose();
     };
-    window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); abortRef.current?.abort(); };
+    view.addEventListener("keydown", onKey, true);
+    return () => { view.removeEventListener("keydown", onKey, true); abortRef.current?.abort(); };
   }, [onClose]);
 
   const enterReview = useCallback((parsed: DigestProposal[], mode: ExtractMode, source: DigestSourceResult) => {
@@ -352,8 +356,8 @@ function CockpitDigestInlinePanel({ target, boardId, scopeEl, inbox, onClose, pu
           ))}
           {placeholderCount > 0 && (
             <label className={`yj-digest-clean-row ${cleanPlaceholders ? "is-selected" : ""}`}>
+              <input type="checkbox" className="yj-digest-item-input" checked={cleanPlaceholders} disabled={applying} onChange={(e) => setCleanPlaceholders(e.target.checked)} />
               <span className="yj-digest-checkbox">
-                <input type="checkbox" className="yj-digest-item-input" checked={cleanPlaceholders} disabled={applying} onChange={(e) => setCleanPlaceholders(e.target.checked)} />
                 {cleanPlaceholders && <Check size={10} strokeWidth={2.8} aria-hidden="true" />}
               </span>
               <span>{uiText("顺便清理")} {placeholderCount} {uiText("条初始模板占位项")}</span>

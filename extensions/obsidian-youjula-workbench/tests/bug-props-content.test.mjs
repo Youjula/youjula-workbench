@@ -25,7 +25,8 @@ before(async () => {
       export { boundedLinkHeight } from ${src("src/core/frontend/application/linkCardLayout.ts")};
       export { TitleDraft, titleKey } from ${src("src/core/frontend/application/titleDrafts.ts")};
     `,
-    workspace: `export { Workspace } from ${src("src/core/frontend/application/workspace.ts")};`,
+    workspace: `export { registerHostRuntime } from ${src("src/shared/index.ts")};
+      export { Workspace } from ${src("src/core/frontend/application/workspace.ts")};`,
     lp: `export { LinkPreviewCache } from ${src("src/modules/link-preview/index.ts")};`,
     console: `
       export { AiProviderService } from ${src("src/modules/console/ai-provider.ts")};
@@ -389,17 +390,16 @@ test("[f7efdf6] Workspace.api gives link-preview a 75 s budget (slow first uncac
   await check("api timeout budget", pathGen, async (path) => {
     const seen = [];
     const origTimeout = AbortSignal.timeout;
-    const origFetch = globalThis.fetch;
     AbortSignal.timeout = (ms) => {
       seen.push(ms);
       return origTimeout.call(AbortSignal, ms);
     };
-    globalThis.fetch = async () => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+    const unregister = m.workspace.registerHostRuntime({}, async () => Response.json({ ok: true }));
     try {
       await ws.api(path, { x: 1 });
     } finally {
       AbortSignal.timeout = origTimeout;
-      globalThis.fetch = origFetch;
+      unregister();
     }
     assert.deepEqual(seen, [path === "link-preview" ? 75000 : 10000], `timeout for ${path}`);
   }, { runs: 60 });

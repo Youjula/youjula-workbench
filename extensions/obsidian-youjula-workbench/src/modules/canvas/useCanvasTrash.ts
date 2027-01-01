@@ -30,7 +30,7 @@ export function useCanvasTrash({
 
   const reloadTrash = useCallback(async () => {
     try {
-      const list = (await w.api("trash")) as TrashedPlacement[];
+      const list = await w.api<TrashedPlacement[]>("trash");
       if (Array.isArray(list)) {
         setTrashItems(list);
       }
@@ -95,14 +95,10 @@ export function useCanvasTrash({
       trashBusyRef.current = true;
       setTrashBusy(true);
       try {
-        const res = (await w.api("trash/restore", {
-          trashId,
-          fallbackBoardId: w.active || undefined,
-        })) as {
-          boardId: string;
-          placementId: string;
-          boardRevision: number;
-        };
+        const res = await w.api<{ boardId: string; placementId: string; boardRevision: number }>(
+          "trash/restore",
+          { trashId, fallbackBoardId: w.active || undefined },
+        );
         let switchedBoard = true;
         if (
           res.boardId &&

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import timers from "node:timers";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, before, test } from "node:test";
@@ -3502,9 +3503,9 @@ test("Plan A paste preflight warms link-preview once, is consumed by the first r
   assert.equal(calls.length, 3, "failed preflight retried once by the refresh");
 
   // watchLink default interval is 120ms (self-stop behaviour untouched).
-  const realSetInterval = globalThis.setInterval;
+  const realSetInterval = timers.setInterval;
   const intervals = [];
-  globalThis.setInterval = (fn, ms) => { intervals.push(ms); return realSetInterval(fn, 1e9); };
+  timers.setInterval = (fn, ms) => { intervals.push(ms); return realSetInterval(fn, 1e9); };
   try {
     const pendingPort = { ...port, api: () => new Promise(() => {}) };
     void mod.refreshLink(pendingPort, card, true); // marks the source as requested => watchable work
@@ -3513,7 +3514,7 @@ test("Plan A paste preflight warms link-preview once, is consumed by the first r
     stop();
     assert.deepEqual(intervals, [120]);
   } finally {
-    globalThis.setInterval = realSetInterval;
+    timers.setInterval = realSetInterval;
   }
 });
 

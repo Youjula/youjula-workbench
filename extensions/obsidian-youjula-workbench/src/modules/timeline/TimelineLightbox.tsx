@@ -1,5 +1,5 @@
 import { tr } from "../../shared/index.ts";
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { Plus } from "lucide-react";
 
 export interface LightboxState {
@@ -17,9 +17,11 @@ export function TimelineLightbox({
   lightbox,
   setLightbox,
 }: TimelineLightboxProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!lightbox) return;
-    const onKey = (e: globalThis.KeyboardEvent) => {
+    const view = rootRef.current?.ownerDocument.defaultView ?? window;
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -46,14 +48,15 @@ export function TimelineLightbox({
         );
       }
     };
-    window.addEventListener("keydown", onKey, { capture: true });
-    return () => window.removeEventListener("keydown", onKey, { capture: true });
+    view.addEventListener("keydown", onKey, { capture: true });
+    return () => view.removeEventListener("keydown", onKey, { capture: true });
   }, [lightbox, setLightbox]);
 
   if (!lightbox) return null;
 
   return (
     <div
+      ref={rootRef}
       className="yj-lightbox"
       role="dialog"
       aria-modal="true"

@@ -56,7 +56,7 @@ export function TimelineComposer({
   useEffect(() => {
     if (quickCaptureFocusSignal > 0) {
       setComposerOpen(true);
-      setTimeout(() => textareaRef.current?.focus(), 0);
+      textareaRef.current?.focus();
     }
   }, [quickCaptureFocusSignal]);
 
@@ -66,7 +66,7 @@ export function TimelineComposer({
       if (!f.type.startsWith("image/")) continue;
       const bytes = new Uint8Array(await f.arrayBuffer());
       next.push({
-        id: globalThis.crypto.randomUUID(),
+        id: crypto.randomUUID(),
         name: f.name || `image-${Date.now()}.png`,
         bytes,
         previewUrl: URL.createObjectURL(f),
@@ -143,10 +143,7 @@ export function TimelineComposer({
         <button
           type="button"
           className="yj-composer-trigger"
-          onClick={() => {
-            setComposerOpen(true);
-            setTimeout(() => textareaRef.current?.focus(), 0);
-          }}
+          onClick={() => setComposerOpen(true)}
         >
           <span className="yj-composer-trigger-left">
             <Plus size={15} strokeWidth={1.75} />
@@ -168,6 +165,7 @@ export function TimelineComposer({
 
           <textarea
             ref={textareaRef}
+            autoFocus
             className="yj-composer-textarea"
             placeholder={tr("记一句闪念、整理灵感，支持 [[双链]]、#标签 与直接粘贴图片（Ctrl+Enter 存入 Vault）…", "Write a note, add [[links]] or #tags, or paste images. Press Ctrl+Enter to save…")}
             value={draftBody}

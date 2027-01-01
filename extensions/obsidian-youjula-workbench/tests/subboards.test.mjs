@@ -126,6 +126,7 @@ before(async () => {
       build.onLoad({ filter: /.*/, namespace: "stub-obs" }, () => ({
         contents: `
           export class Plugin {}
+          export class TFile {}
           export class PluginSettingTab {}
           export class Setting {}
           export async function requestUrl() { throw new Error("stub"); }
@@ -1412,16 +1413,15 @@ test("ObsidianWorkspace restores last active board across init(), ignores delete
   await store.execute(cmd({ type: "board.create", id: "b2", title: "BoardTwo" }));
 
   const mem = new Map();
-  const prevStorage = globalThis.localStorage;
   const prevWindow = globalThis.window;
-  globalThis.window = { innerWidth: 1280, innerHeight: 800 };
-  globalThis.localStorage = {
+  const localStorage = {
     get length() { return mem.size; },
     key: (i) => Array.from(mem.keys())[i] ?? null,
     getItem: (k) => (mem.has(k) ? mem.get(k) : null),
     setItem: (k, v) => { mem.set(k, String(v)); },
     removeItem: (k) => { mem.delete(k); },
   };
+  globalThis.window = { innerWidth: 1280, innerHeight: 800, localStorage };
   try {
     const w1 = new bridgeMod.ObsidianWorkspace(store);
     await w1.init();
@@ -1445,7 +1445,6 @@ test("ObsidianWorkspace restores last active board across init(), ignores delete
     assert.equal(w3.active, "b1");
     assert.equal(w3.screen, "canvas");
   } finally {
-    globalThis.localStorage = prevStorage;
     globalThis.window = prevWindow;
   }
 });

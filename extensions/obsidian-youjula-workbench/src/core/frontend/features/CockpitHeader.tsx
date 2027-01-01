@@ -55,18 +55,19 @@ export function CockpitHeader({
   }, [editMode]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    const doc = menuWrapRef.current?.ownerDocument;
+    if (!menuOpen || !doc) return;
     const onPointerDown = (e: PointerEvent) => {
       if (!menuWrapRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.stopPropagation(); setMenuOpen(false); }
     };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown, true);
+    doc.addEventListener("pointerdown", onPointerDown, true);
+    doc.addEventListener("keydown", onKeyDown, true);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown, true);
+      doc.removeEventListener("pointerdown", onPointerDown, true);
+      doc.removeEventListener("keydown", onKeyDown, true);
     };
   }, [menuOpen]);
 

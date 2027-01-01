@@ -61,7 +61,7 @@
 
 /* Silence legacy static bottom watermark & unused settings overlay */
 .youjula-workbench-root .image-import-hint {
-  display: none !important;
+  display: none;
 }
 
 /* Multi-select bar upgraded to frosted glass */

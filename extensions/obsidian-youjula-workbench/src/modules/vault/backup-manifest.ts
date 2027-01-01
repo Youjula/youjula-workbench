@@ -1,7 +1,7 @@
 import { resolveAgentOutputDir } from "../../core/domain.ts";
 import { normalizeSettings, type YoujulaWorkbenchSettings } from "../../shared/index.ts";
 import { trashNotesRootDir } from "./markdown-codec.ts";
-import { normalizeRelPath } from "./vault-types.ts";
+import { DEFAULT_CONFIG_DIR, normalizeRelPath } from "./vault-types.ts";
 
 export const BACKUP_MANIFEST_SCHEMA_VERSION = 1 as const;
 export const BACKUP_MANIFEST_FORMAT = "youjula-workbench-backup" as const;
@@ -55,7 +55,7 @@ export interface SanitizeDataJsonResult {
 
 const WINDOWS_RESERVED_RE = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i;
 const WINDOWS_ILLEGAL_CHARS_RE = /[<>:"|?*]/;
-const CONTROL_CHARS_RE = /[\u0000-\u001f]/;
+const CONTROL_CHARS_RE = /[^\u0020-\uffff]/; // C0 controls only.
 const SENSITIVE_KEY_RE =
   /token|secret|api[-_]?key|password|passwd|cookie|credential|oauth|authorization/i;
 const AUTH_BOUNDARY_RE = /(?:^|[_-])auth(?:$|[_-])/i;
@@ -160,7 +160,7 @@ export function assertSafeVaultRelPath(
   const rawLower = raw.toLowerCase();
   const cfgLower = configDir.toLowerCase();
   const inHiddenRoot =
-    segs[0].toLowerCase() === ".obsidian" ||
+    segs[0].toLowerCase() === DEFAULT_CONFIG_DIR ||
     rawLower === cfgLower ||
     rawLower.startsWith(`${cfgLower}/`);
   if (inHiddenRoot) {
@@ -175,7 +175,7 @@ export function resolveWorkbenchBackupRoots(
   savedSettings?: Partial<YoujulaWorkbenchSettings> | null,
   opts?: { configDir?: string; pluginId?: string },
 ): BackupRoots {
-  const configDir = assertSafeConfigDir(opts?.configDir ?? ".obsidian");
+  const configDir = assertSafeConfigDir(opts?.configDir ?? DEFAULT_CONFIG_DIR);
   const pluginId = assertSafePluginId(opts?.pluginId ?? "youjula-workbench");
   const normalized = normalizeSettings(savedSettings);
   const check = (dir: string) =>
@@ -249,7 +249,7 @@ function redactAllStrings(
 ): void {
   if (Array.isArray(node)) {
     for (let i = 0; i < node.length; i++) {
-      const item = node[i];
+      const item: unknown = node[i];
       const dotPath = `${prefix}[${i}]`;
       if (typeof item === "string") {
         if (item.length > 0) {
@@ -360,7 +360,7 @@ export function sanitizeDataJsonForBackup(rawText: string): SanitizeDataJsonResu
 
   return {
     sanitizedText: JSON.stringify(cloned, null, 2) + "\n",
-    parsedSettings: cloned as Partial<YoujulaWorkbenchSettings>,
+    parsedSettings: cloned,
     redactedFields: [...redacted].sort(),
   };
 }

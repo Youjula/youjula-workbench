@@ -139,7 +139,7 @@ function invalid(): never {
 function record(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
-function text(v: unknown) {
+function text(v: unknown): v is string {
   return typeof v === "string" && v.length > 0 && v.length <= 256;
 }
 function keys(v: Record<string, unknown>, allowed: string[]) {
@@ -182,6 +182,9 @@ export function parseCollection(textValue: string): Collection | null {
   )
     invalid();
   const ids = new Set<string>();
+  const frames = new Set<string>();
+  const cards = new Set<string>();
+  const parents = new Set<string>();
   for (const p of v.placements) {
     if (!record(p)) invalid();
     keys(p, [
@@ -198,7 +201,7 @@ export function parseCollection(textValue: string): Collection | null {
     ]);
     if (
       !text(p.id) ||
-      ids.has(p.id as string) ||
+      ids.has(p.id) ||
       p.boardId !== v.boardId ||
       ![p.x, p.y, p.w, p.h].every(
         (n) =>
@@ -210,10 +213,11 @@ export function parseCollection(textValue: string): Collection | null {
       (p.h as number) <= 0
     )
       invalid();
-    ids.add(p.id as string);
+    ids.add(p.id);
     // yj-patch: collectionClipboard:frameLayout
     if (p.frame !== undefined) {
       if (!record(p.frame)) invalid();
+      frames.add(p.id);
       keys(p.frame, ["schemaVersion", "title", "layout"]);
       if (
         p.frame.schemaVersion !== 1 ||
@@ -227,38 +231,30 @@ export function parseCollection(textValue: string): Collection | null {
         p.versionId !== undefined
       )
         invalid();
-    } else if (
-      !text(p.sourceId) ||
-      (p.versionId !== undefined && !text(p.versionId))
-    )
-      invalid();
+    } else {
+      if (!text(p.sourceId) || (p.versionId !== undefined && !text(p.versionId))) invalid();
+      cards.add(p.id);
+      if (p.frameId !== undefined) {
+        if (!text(p.frameId)) invalid();
+        parents.add(p.frameId);
+      }
+    }
   }
-  for (const p of v.placements)
-    if (
-      p.frameId !== undefined &&
-      (!text(p.frameId) ||
-        !v.placements.some((f) => f.id === p.frameId && f.frame))
-    )
-      invalid();
+  for (const parent of parents) if (!frames.has(parent)) invalid();
   for (const e of v.relations) {
     if (!record(e)) invalid();
     keys(e, ["id", "boardId", "from", "to", "fromPort", "toPort"]);
     if (
       !text(e.id) ||
-      ids.has(e.id as string) ||
+      ids.has(e.id) ||
       e.boardId !== v.boardId ||
-      !ids.has(e.from as string) ||
-      !ids.has(e.to as string) ||
+      !text(e.from) || !cards.has(e.from) ||
+      !text(e.to) || !cards.has(e.to) ||
       !text(e.fromPort) ||
       !text(e.toPort)
     )
       invalid();
-    if (
-      !v.placements.some((p) => p.id === e.from && !p.frame) ||
-      !v.placements.some((p) => p.id === e.to && !p.frame)
-    )
-      invalid();
-    ids.add(e.id as string);
+    ids.add(e.id);
   }
   return v as Collection;
 }

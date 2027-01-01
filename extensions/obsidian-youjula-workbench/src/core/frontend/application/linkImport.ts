@@ -1,5 +1,5 @@
 // yj-patch: uiLanguage:linkImport
-import { uiText } from "../../../shared/index.ts";
+import { runtimeTimers, uiText } from "../../../shared/index.ts";
 import type { Card, Snapshot } from "../../shared/domain/model.ts";
 import { applyColumnReflow } from "../../shared/domain/frames.ts";
 import { boundedLinkHeight, measuredLinkHeight } from "./linkCardLayout";
@@ -131,7 +131,7 @@ export class LinkImport {
         true,
         () => {
           this.done = true;
-          const ids = automatic.get(w) ?? new Map();
+          const ids = automatic.get(w) ?? new Map<string, { version?: string; measuring?: boolean }>();
           ids.set(this.placementId, {});
           automatic.set(w, ids);
         },
@@ -392,8 +392,8 @@ export async function refreshLink(
     )
       return;
     if (!w.writable || w.busy || w.drafts.get(card.sourceId)?.dirty) {
-      const pending = stages.get(w) ?? new Map();
-      pending.set(card.sourceId, { version: card.resolvedVersionId!, link });
+      const pending = stages.get(w) ?? new Map<string, { version: string; link: LinkMetadata }>();
+      pending.set(card.sourceId, { version: card.resolvedVersionId, link });
       stages.set(w, pending);
       return;
     }
@@ -445,12 +445,12 @@ export function watchLink(
 ) {
   // A+B boundary: do not replay legacy resume/reconcile work on board entry.
   // Only finish an already received, locally staged result when writable.
-  let timer: ReturnType<typeof setInterval> | undefined;
+  let timer: ReturnType<typeof runtimeTimers.setInterval> | undefined;
   let stopped = false;
   const stop = () => {
     stopped = true;
     if (timer !== undefined) {
-      clearInterval(timer);
+      runtimeTimers.clearInterval(timer);
       timer = undefined;
     }
   };
@@ -478,7 +478,7 @@ export function watchLink(
       return;
     }
     if (stages.get(w)?.has(card.sourceId)) {
-      void refreshLink(w, card, true).finally(settleCheck);
+      void refreshLink(w, card, true).catch((error) => w.fail(error)).finally(settleCheck);
     } else {
       void fitNewLink(w, card)
         .catch((error) => w.fail(error))
@@ -487,7 +487,7 @@ export function watchLink(
   };
   tick();
   if (!stopped) {
-    timer = setInterval(tick, interval);
+    timer = runtimeTimers.setInterval(tick, interval);
   }
   return stop;
 }

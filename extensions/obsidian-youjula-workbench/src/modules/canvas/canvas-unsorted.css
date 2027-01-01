@@ -49,9 +49,9 @@
 }
 
 .youjula-workbench-root .yj-unsorted-tray.yj-drop-receive {
-  border-left-color: var(--yj-accent) !important;
+  border-left-color: var(--yj-accent);
   outline: none;
-  box-shadow: inset 2px 0 0 var(--yj-accent), -4px 0 20px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: inset 2px 0 0 var(--yj-accent), -4px 0 20px rgba(15, 23, 42, 0.08);
 }
 
 .youjula-workbench-root .yj-unsorted-tray[data-drop-blocked="true"] {

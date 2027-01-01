@@ -82,7 +82,7 @@ export function sharedLink(value: string): string | null {
   if (direct) return direct;
   if (value.length > 20000) return null;
   const matches =
-    value.match(/https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+/gi) ?? [];
+    value.match(/https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/gi) ?? [];
   return matches.length === 1 ? singleLink(trimExtractedUrl(matches[0])) : null;
 }
 export function validateLink(value: unknown): asserts value is LinkMetadata {

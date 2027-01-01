@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 import {
   getBoardAncestors,
   getBoardBreadcrumbTitles,
@@ -409,7 +410,7 @@ export async function syncSourceMarkdown(
     if (port.rename) {
       const renameKey = `${normalizeRelPath(previousPath)}\0${normalizeRelPath(desiredPath)}`;
       internalRenames.add(renameKey);
-      setTimeout(() => internalRenames.delete(renameKey), 5000);
+      runtimeTimers.setTimeout(() => internalRenames.delete(renameKey), 5000);
       await port.rename(previousPath, desiredPath);
       ctx.onDiskMove?.({ from: previousPath, to: desiredPath, prevRaw: previousRaw });
       if (previousRaw !== markdown) {

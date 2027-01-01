@@ -156,11 +156,12 @@ function deriveDocStrings(kind: string, v: Version | undefined) {
 
   if (kind === "link") {
     const urlStr = v?.link?.originalUrl || "";
-    let host = v?.link?.siteName || tr("链接", "Link");
-    if (urlStr) {
-      try { host = new URL(urlStr).hostname || host; } catch {}
+    const fallback = v?.link?.siteName || tr("链接", "Link");
+    try {
+      metaLabel = (urlStr && new URL(urlStr).hostname) || fallback;
+    } catch {
+      metaLabel = fallback;
     }
-    metaLabel = host;
     extraPlain = [v?.link?.title, v?.link?.description, v?.link?.siteName, urlStr].filter(Boolean).join(" ");
   } else if (kind === "checklist") {
     const summary = summarizeChecklist(v?.text || "");

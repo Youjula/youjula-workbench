@@ -1,10 +1,5 @@
-import { tr, getUiLanguage } from "../../shared/index.ts";
-import {
-  consumeNodeIncomingResponse,
-  MAX_HTTP_RESPONSE_BYTES,
-  MAX_SSE_STREAM_BYTES,
-} from "./ai-node-stream.ts";
-import { isSseContentType } from "./ai-sse.ts";
+import { runtimeTimers, tr, getUiLanguage } from "../../shared/index.ts";
+import { consumeNodeIncomingResponse } from "./ai-node-stream.ts";
 import { formatTransportError } from "./error-redaction.ts";
 
 const MAX_CLI_OUTPUT_BYTES = 4 * 1024 * 1024;
@@ -45,6 +40,21 @@ export interface CliRunResponse {
 
 export type CliRunner = (req: CliRunRequest) => Promise<CliRunResponse>;
 
+// Prefer the desktop loader. In Node ESM use the runtime's built-ins so the
+// same streaming, size-limit and cancellation logic runs in both hosts.
+function loadHttpModule(protocol: "http:" | "https:") {
+  const id = protocol === "https:" ? "node:https" : "node:http";
+  const load = typeof require === "function" ? require : undefined;
+  if (load) {
+    try {
+      return load(id) as typeof import("node:http") | typeof import("node:https");
+    } catch {
+      // An ESM bundler may expose a loader stub without CommonJS support.
+    }
+  }
+  return typeof process === "undefined" ? undefined : process.getBuiltinModule?.(id);
+}
+
 /**
  * Node http/https transport for Electron desktop & tests:
  * bypasses browser CORS for local loopback, streams UTF-8 chunks live,
@@ -52,204 +62,100 @@ export type CliRunner = (req: CliRunRequest) => Promise<CliRunResponse>;
  */
 export function createDesktopHttpTransport(): HttpTransport {
   return async (req) => {
-    const dynRequire = (globalThis as { require?: (id: string) => unknown }).require;
-    if (typeof dynRequire === "function") {
-      let nodeHttp: typeof import("node:http") | null = null;
-      let nodeHttps: typeof import("node:https") | null = null;
-      try {
-        nodeHttp = dynRequire("node:http") as typeof import("node:http");
-        nodeHttps = dynRequire("node:https") as typeof import("node:https");
-      } catch {
-        nodeHttp = null;
-      }
-
-      if (nodeHttp && nodeHttps) {
-        const parsed = new URL(req.url);
-        const mod = parsed.protocol === "https:" ? nodeHttps : nodeHttp;
-        return await new Promise<HttpTransportResponse>((resolve, reject) => {
-          if (req.signal?.aborted) {
-            reject(new DOMException("Aborted", "AbortError"));
-            return;
-          }
-          let settled = false;
-          let timer: ReturnType<typeof setTimeout>;
-          let clientReq: import("node:http").ClientRequest;
-          let activeRes: import("node:http").IncomingMessage | null = null;
-
-          const destroyStreams = () => {
-            if (activeRes && !activeRes.destroyed) {
-              activeRes.destroy();
-            }
-            if (!clientReq.destroyed) {
-              clientReq.destroy();
-            }
-          };
-
-          const finishErr = (err: unknown) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            req.signal?.removeEventListener("abort", onAbort);
-            destroyStreams();
-            if (err instanceof Error && err.name === "AbortError") {
-              reject(err);
-            } else {
-              reject(Error(formatTransportError(err)));
-            }
-          };
-          const finishOk = (res: HttpTransportResponse) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            req.signal?.removeEventListener("abort", onAbort);
-            resolve(res);
-          };
-
-          const onTimeout = () => {
-            const timeoutErr = Error((getUiLanguage() === "en" ? `Request timed out (>${Math.round(req.timeoutMs / 1000)}s)` : `请求超时（>${Math.round(req.timeoutMs / 1000)}s）`));
-            finishErr(timeoutErr);
-          };
-
-          const resetTimer = () => {
-            clearTimeout(timer);
-            timer = setTimeout(onTimeout, req.timeoutMs);
-          };
-
-          clientReq = mod.request(
-            parsed,
-            {
-              method: req.method,
-              headers: {
-                ...(req.headers ?? {}),
-                ...(req.body
-                  ? { "Content-Length": String(Buffer.byteLength(req.body, "utf8")) }
-                  : {}),
-              },
-            },
-            (res) => {
-              activeRes = res;
-              consumeNodeIncomingResponse(res, {
-                isSettled: () => settled,
-                resetTimer,
-                onChunk: req.onChunk,
-                finishOk,
-                finishErr,
-              });
-            },
-          );
-
-          const onAbort = () => {
-            finishErr(new DOMException("Aborted", "AbortError"));
-          };
-          req.signal?.addEventListener("abort", onAbort, { once: true });
-
-          timer = setTimeout(onTimeout, req.timeoutMs);
-
-          clientReq.on("error", finishErr);
-          if (req.body) clientReq.write(req.body, "utf8");
-          clientReq.end();
-        });
-      }
+    if (req.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const parsed = new URL(req.url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      throw Error(tr("仅支持 HTTP 和 HTTPS 接口", "Only HTTP and HTTPS endpoints are supported"));
     }
-
-    if (req.signal?.aborted) {
-      throw new DOMException("Aborted", "AbortError");
+    const mod = loadHttpModule(parsed.protocol);
+    if (!mod) {
+      throw Error(tr("当前环境无法使用桌面网络模块", "Desktop networking is unavailable in this environment"));
     }
+    return await new Promise<HttpTransportResponse>((resolve, reject) => {
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout>;
+      let clientReq: import("node:http").ClientRequest;
+      let activeRes: import("node:http").IncomingMessage | null = null;
 
-    const controller = new AbortController();
-    const onParentAbort = () => controller.abort();
-    req.signal?.addEventListener("abort", onParentAbort, { once: true });
-    let timer: ReturnType<typeof setTimeout>;
-    const resetFetchTimer = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => controller.abort(), req.timeoutMs);
-    };
-    timer = setTimeout(() => controller.abort(), req.timeoutMs);
-    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
-
-    try {
-      const resp = await globalThis.fetch(req.url, {
-        method: req.method,
-        headers: req.headers,
-        body: req.body,
-        signal: controller.signal,
-      });
-      const contentType = resp.headers.get("content-type") ?? "";
-      if (req.onChunk && resp.ok && resp.body) {
-        reader = resp.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        const streamOnlySse = isSseContentType(contentType);
-        let fullBody = "";
-        let totalBytes = 0;
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          resetFetchTimer();
-          totalBytes += value.byteLength;
-          const limit = streamOnlySse ? MAX_SSE_STREAM_BYTES : MAX_HTTP_RESPONSE_BYTES;
-          if (totalBytes > limit) {
-            throw Error(tr("响应体超出大小上限", "Response exceeds the size limit"));
-          }
-          const text = decoder.decode(value, { stream: true });
-          if (text) {
-            if (!streamOnlySse) fullBody += text;
-            req.onChunk(text, { status: resp.status, contentType });
-          }
+      const destroyStreams = () => {
+        if (activeRes && !activeRes.destroyed) {
+          activeRes.destroy();
         }
-        const tail = decoder.decode();
-        if (tail) {
-          if (!streamOnlySse) fullBody += tail;
-          req.onChunk(tail, { status: resp.status, contentType });
+        if (!clientReq.destroyed) {
+          clientReq.destroy();
         }
-        return { status: resp.status, body: fullBody, contentType };
-      }
-      if (resp.body) {
-        reader = resp.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let fullBody = "";
-        let totalBytes = 0;
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          resetFetchTimer();
-          totalBytes += value.byteLength;
-          if (totalBytes > MAX_HTTP_RESPONSE_BYTES) {
-            throw Error(tr("响应体超出 8 MB 上限", "Response exceeds 8 MB"));
-          }
-          fullBody += decoder.decode(value, { stream: true });
-        }
-        fullBody += decoder.decode();
-        return {
-          status: resp.status,
-          body: fullBody,
-          contentType,
-        };
-      }
-      const bodyText = await resp.text();
-      if (bodyText.length > MAX_HTTP_RESPONSE_BYTES) {
-        throw Error(tr("响应体超出 8 MB 上限", "Response exceeds 8 MB"));
-      }
-      return {
-        status: resp.status,
-        body: bodyText,
-        contentType,
       };
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") throw err;
-      throw Error(formatTransportError(err));
-    } finally {
-      clearTimeout(timer);
-      req.signal?.removeEventListener("abort", onParentAbort);
-      if (reader) {
-        void reader.cancel().catch(() => {});
-      }
-    }
+
+      const finishErr = (err: unknown) => {
+        if (settled) return;
+        settled = true;
+        runtimeTimers.clearTimeout(timer);
+        req.signal?.removeEventListener("abort", onAbort);
+        destroyStreams();
+        if (err instanceof Error && err.name === "AbortError") {
+          reject(err);
+        } else {
+          reject(Error(formatTransportError(err)));
+        }
+      };
+      const finishOk = (res: HttpTransportResponse) => {
+        if (settled) return;
+        settled = true;
+        runtimeTimers.clearTimeout(timer);
+        req.signal?.removeEventListener("abort", onAbort);
+        resolve(res);
+      };
+
+      const onTimeout = () => {
+        const timeoutErr = Error((getUiLanguage() === "en" ? `Request timed out (>${Math.round(req.timeoutMs / 1000)}s)` : `请求超时（>${Math.round(req.timeoutMs / 1000)}s）`));
+        finishErr(timeoutErr);
+      };
+
+      const resetTimer = () => {
+        runtimeTimers.clearTimeout(timer);
+        timer = runtimeTimers.setTimeout(onTimeout, req.timeoutMs);
+      };
+
+      clientReq = mod.request(
+        parsed,
+        {
+          method: req.method,
+          headers: {
+            ...(req.headers ?? {}),
+            ...(req.body
+              ? { "Content-Length": String(Buffer.byteLength(req.body, "utf8")) }
+              : {}),
+          },
+        },
+        (res) => {
+          activeRes = res;
+          consumeNodeIncomingResponse(res, {
+            isSettled: () => settled,
+            resetTimer,
+            onChunk: req.onChunk,
+            finishOk,
+            finishErr,
+          });
+        },
+      );
+
+      const onAbort = () => {
+        finishErr(new DOMException("Aborted", "AbortError"));
+      };
+      req.signal?.addEventListener("abort", onAbort, { once: true });
+
+      timer = runtimeTimers.setTimeout(onTimeout, req.timeoutMs);
+
+      clientReq.on("error", finishErr);
+      if (req.body) clientReq.write(req.body, "utf8");
+      clientReq.end();
+    });
   };
 }
 
 export function createDesktopCliRunner(): CliRunner {
   return async (req) => {
-    const dynRequire = (globalThis as { require?: (id: string) => unknown }).require;
+    const dynRequire = typeof require === "function" ? require : undefined;
     if (typeof dynRequire !== "function") {
       throw Error(tr("当前运行环境不支持本地 CLI 进程调用", "Local CLI commands are unavailable in this environment"));
     }
@@ -304,24 +210,28 @@ export function createDesktopCliRunner(): CliRunner {
             );
             killer.on("error", () => {});
             killer.unref();
-          } catch {}
+          } catch {
+            // A missing taskkill must not prevent the direct kill below.
+          }
         }
         try {
           child.kill();
-        } catch {}
+        } catch {
+          // The process may already have exited. Preserve the original cancellation or timeout.
+        }
       };
 
       const onAbort = () => {
         killChild();
         if (!settled) {
           settled = true;
-          clearTimeout(timer);
+          runtimeTimers.clearTimeout(timer);
           reject(new DOMException("Aborted", "AbortError"));
         }
       };
       req.signal?.addEventListener("abort", onAbort, { once: true });
 
-      const timer = setTimeout(() => {
+      const timer = runtimeTimers.setTimeout(() => {
         killChild();
         if (!settled) {
           settled = true;
@@ -335,7 +245,7 @@ export function createDesktopCliRunner(): CliRunner {
         stdoutBytes += d.byteLength;
         if (stdoutBytes > MAX_CLI_OUTPUT_BYTES) {
           settled = true;
-          clearTimeout(timer);
+          runtimeTimers.clearTimeout(timer);
           req.signal?.removeEventListener("abort", onAbort);
           killChild();
           reject(Error(tr("Hermes CLI 输出超出 4 MB 上限", "Hermes CLI output exceeds 4 MB")));
@@ -348,7 +258,7 @@ export function createDesktopCliRunner(): CliRunner {
         stderrBytes += d.byteLength;
         if (stderrBytes > MAX_CLI_OUTPUT_BYTES) {
           settled = true;
-          clearTimeout(timer);
+          runtimeTimers.clearTimeout(timer);
           req.signal?.removeEventListener("abort", onAbort);
           killChild();
           reject(Error(tr("Hermes CLI 错误输出超出 4 MB 上限", "Hermes CLI error output exceeds 4 MB")));
@@ -359,7 +269,7 @@ export function createDesktopCliRunner(): CliRunner {
       child.on("error", (err) => {
         if (!settled) {
           settled = true;
-          clearTimeout(timer);
+          runtimeTimers.clearTimeout(timer);
           req.signal?.removeEventListener("abort", onAbort);
           const code = (err as NodeJS.ErrnoException | undefined)?.code;
           if (code === "ENOENT") {
@@ -372,7 +282,7 @@ export function createDesktopCliRunner(): CliRunner {
       child.on("close", (code) => {
         if (!settled) {
           settled = true;
-          clearTimeout(timer);
+          runtimeTimers.clearTimeout(timer);
           req.signal?.removeEventListener("abort", onAbort);
           stdout += stdoutDecoder.decode();
           stderr += stderrDecoder.decode();

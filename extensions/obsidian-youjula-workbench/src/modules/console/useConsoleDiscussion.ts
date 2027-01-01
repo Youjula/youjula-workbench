@@ -1,3 +1,4 @@
+import { useConsoleFrame } from "./useConsoleTimers.ts";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useWorkspace, type Panel } from "../../core/index.ts";
 import { tr, getUiLanguage, type AiConsoleSettings } from "../../shared/index.ts";
@@ -55,8 +56,9 @@ export function useConsoleDiscussion({
   const streamSeqRef = useRef(0);
   const activeStreamSeqRef = useRef(0);
   const streamingTextRef = useRef("");
-  const streamRafRef = useRef<number | null>(null);
-  const scrollRafRef = useRef<number | null>(null);
+  const anchor = panelRef ?? chatScrollRef;
+  const { schedule: renderReply, cancel: cancelStreamRaf } = useConsoleFrame(anchor);
+  const { schedule: scrollChat } = useConsoleFrame(chatScrollRef);
 
   const activeBoardId = w.active || "global";
   const activeBoardIdRef = useRef(activeBoardId);
@@ -72,29 +74,13 @@ export function useConsoleDiscussion({
   aiSettingsRef.current = aiSettings;
 
   const exporter = useConsoleExport({
+    anchor,
     aiSettings,
     activeThreadId: boardData?.activeThreadId,
     onSetChatError: setChatError,
   });
   const exporterRef = useRef(exporter);
   exporterRef.current = exporter;
-
-  const cancelStreamRaf = useCallback(() => {
-    if (streamRafRef.current !== null) {
-      cancelAnimationFrame(streamRafRef.current);
-      streamRafRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (scrollRafRef.current !== null) {
-        cancelAnimationFrame(scrollRafRef.current);
-        scrollRafRef.current = null;
-      }
-      cancelStreamRaf();
-    };
-  }, [cancelStreamRaf]);
 
   useEffect(() => {
     let alive = true;
@@ -114,6 +100,8 @@ export function useConsoleDiscussion({
         boardDataRef.current = loaded;
         setBoardData(loaded);
       }
+    }).catch(() => {
+      if (alive) setChatError(tr("读取对话失败，请检查笔记库。", "Couldn’t load this chat. Check your vault."));
     });
     return () => {
       alive = false;
@@ -136,7 +124,7 @@ export function useConsoleDiscussion({
     copiedMsgId, handleCreateThread, handleSwitchThread, handleRenameThread,
     handleDeleteThread, handleToggleSegment, handleCopyMessage,
   } = useConsoleThreadActions({
-    activeBoardId, discussionStore, boardDataRef, streamingRef,
+    anchor, activeBoardIdRef, activeBoardId, discussionStore, boardDataRef, streamingRef,
     setBoardData, setChatError, setPopover, setUnpinnedThreadId,
   });
 
@@ -148,16 +136,12 @@ export function useConsoleDiscussion({
   }, [w]);
 
   const scrollChatBottom = useCallback(() => {
-    if (scrollRafRef.current !== null) {
-      cancelAnimationFrame(scrollRafRef.current);
-    }
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = null;
+    scrollChat(() => {
       if (chatScrollRef.current) {
         chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
       }
     });
-  }, []);
+  }, [scrollChat]);
 
   const handleSend = useCallback(
     async (overrideQuestion?: string) => {
@@ -168,7 +152,14 @@ export function useConsoleDiscussion({
       const currentAiSettings = aiSettingsRef.current;
       let currentBoard = boardDataRef.current;
       if (!currentBoard || currentBoard.boardId !== activeBoardId) {
-        currentBoard = await discussionStore.loadBoard(activeBoardId);
+        try {
+          currentBoard = await discussionStore.loadBoard(activeBoardId);
+        } catch {
+          if (activeBoardIdRef.current === activeBoardId) {
+            setChatError(tr("读取对话失败，请检查笔记库。", "Couldn’t load this chat. Check your vault."));
+          }
+          return;
+        }
         if (activeBoardIdRef.current !== activeBoardId || streamingRef.current) return;
         boardDataRef.current = currentBoard;
         setBoardData(currentBoard);
@@ -212,7 +203,7 @@ export function useConsoleDiscussion({
       }));
 
       const userMsg: DiscussionMessage = {
-        id: `msg-${globalThis.crypto.randomUUID()}`,
+        id: `msg-${crypto.randomUUID()}`,
         role: "user",
         text: q,
         createdAt: new Date().toISOString(),
@@ -243,7 +234,11 @@ export function useConsoleDiscussion({
       setChatError("");
       boardDataRef.current = withUser;
       setBoardData(withUser);
-      void discussionStore.saveBoard(withUser);
+      void discussionStore.saveBoard(withUser).catch(() => {
+        if (activeBoardIdRef.current === sentBoardId) {
+          setChatError(tr("问题未能保存，请检查笔记库。", "Couldn’t save your question. Check your vault."));
+        }
+      });
       scrollChatBottom();
 
       const controller = new AbortController();
@@ -308,15 +303,12 @@ export function useConsoleDiscussion({
             localFullText = full;
             if (!isSameActiveStream()) return;
             streamingTextRef.current = full;
-            if (streamRafRef.current === null) {
-              streamRafRef.current = requestAnimationFrame(() => {
-                streamRafRef.current = null;
-                if (isSameActiveStream()) {
-                  setReasoningActive(false);
-                  setStreamingText(streamingTextRef.current);
-                }
-              });
-            }
+            renderReply(() => {
+              if (isSameActiveStream()) {
+                setReasoningActive(false);
+                setStreamingText(streamingTextRef.current);
+              }
+            });
           },
         });
 
@@ -328,15 +320,15 @@ export function useConsoleDiscussion({
 
         const segs = parseAnswerSegments(reply.text);
         const updated = await discussionStore.appendMessage(sentBoardId, sentThreadId, {
-          id: `msg-${globalThis.crypto.randomUUID()}`,
+          id: `msg-${crypto.randomUUID()}`,
           role: "assistant",
           text: reply.text,
           createdAt: new Date().toISOString(),
           provider: reply.provider,
           model: reply.model,
           latencyMs: reply.latencyMs,
-          snapshotId: `snap-${globalThis.crypto.randomUUID()}`,
-          taskId: `task-${globalThis.crypto.randomUUID()}`,
+          snapshotId: `snap-${crypto.randomUUID()}`,
+          taskId: `task-${crypto.randomUUID()}`,
           sources: sourceRefs,
           pickedSegments: segs.map((s) => s.index).slice(0, 2),
         });
@@ -361,20 +353,23 @@ export function useConsoleDiscussion({
           if (partial.length > 0) {
             const segs = parseAnswerSegments(partial);
             const updated = await discussionStore.appendMessage(sentBoardId, sentThreadId, {
-              id: `msg-${globalThis.crypto.randomUUID()}`,
+              id: `msg-${crypto.randomUUID()}`,
               role: "assistant",
               text: partial,
               createdAt: new Date().toISOString(),
               provider: currentAiSettings.provider,
               model: activeConfiguredModelName(currentAiSettings),
               latencyMs: Math.max(1, Date.now() - streamStartMs),
-              snapshotId: `snap-${globalThis.crypto.randomUUID()}`,
-              taskId: `task-${globalThis.crypto.randomUUID()}`,
+              snapshotId: `snap-${crypto.randomUUID()}`,
+              taskId: `task-${crypto.randomUUID()}`,
               sources: sourceRefs,
               pickedSegments: segs.map((s) => s.index).slice(0, 2),
               interrupted: true,
+            }).catch(() => {
+              if (isSameActiveStream()) setChatError(tr("未能保存中断的回复。", "Couldn’t save the interrupted reply."));
+              return null;
             });
-            if (isSameActiveStream()) {
+            if (updated && isSameActiveStream()) {
               boardDataRef.current = updated;
               setBoardData(updated);
             }
@@ -411,6 +406,7 @@ export function useConsoleDiscussion({
       w,
       onSetProbeResult,
       cancelStreamRaf,
+      renderReply,
       scrollChatBottom,
     ],
   );

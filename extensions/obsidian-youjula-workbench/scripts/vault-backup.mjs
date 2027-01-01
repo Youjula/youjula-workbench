@@ -111,7 +111,7 @@ export async function runVaultBackupCli(argv) {
     const sourcePort = await createSafeNodeVaultPort(vaultDir);
     const backupPort = await createSafeNodeVaultPort(outDir);
     const res = await mod.exportWorkbenchBackup(sourcePort, backupPort, {
-      configDir: flags.get("config-dir") || ".obsidian",
+      configDir: flags.get("config-dir") || undefined,
       pluginId: flags.get("plugin-id") || "youjula-workbench",
       pluginVersion: await readPluginVersion(),
       sanitizeDataJson: !booleans.has("no-sanitize"),

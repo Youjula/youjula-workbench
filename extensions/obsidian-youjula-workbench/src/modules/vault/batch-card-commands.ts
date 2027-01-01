@@ -57,7 +57,7 @@ export function applySourceMutation(
     }
   }
 
-  const versionId = globalThis.crypto.randomUUID();
+  const versionId = crypto.randomUUID();
   put("versions", versionId, {
     id: versionId,
     sourceId: a.id,
@@ -86,7 +86,7 @@ export function applyAnswerExcerpt(
   if (getEntity(data, "placements", a.placement.id)) throw Error("Placement exists");
   check("board", a.placement.boardId);
 
-  const versionId = globalThis.crypto.randomUUID();
+  const versionId = crypto.randomUUID();
   put("versions", versionId, {
     id: versionId,
     sourceId: a.id,
@@ -159,7 +159,7 @@ export function applyCardsCreate(
 
   data.sourceBoardIds ??= {};
   for (const item of a.items) {
-    const versionId = globalThis.crypto.randomUUID();
+    const versionId = crypto.randomUUID();
     put("versions", versionId, {
       id: versionId,
       sourceId: item.id,
@@ -266,7 +266,7 @@ export function applyCardsDuplicate(
         newlyCreated.has(item.id) ? "Duplicate cloned source id" : "Source exists",
       );
     }
-    const versionId = globalThis.crypto.randomUUID();
+    const versionId = crypto.randomUUID();
     put("versions", versionId, {
       id: versionId,
       sourceId: item.id,

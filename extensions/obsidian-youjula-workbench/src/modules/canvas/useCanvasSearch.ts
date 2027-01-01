@@ -154,6 +154,7 @@ export function useCanvasSearch({
       mainRef.current?.closest<HTMLElement>(".youjula-workbench-root") ??
       mainRef.current?.parentElement ??
       mainRef.current;
+    const view = hostEl?.ownerDocument.defaultView ?? window;
     const onCustomOpen = () => openSearch();
     hostEl?.addEventListener("yj:open-global-search", onCustomOpen);
 
@@ -161,15 +162,15 @@ export function useCanvasSearch({
       if (w.screen !== "canvas" || e.isComposing || !hostEl) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f") {
         const target = e.target;
-        if (!(target instanceof Node) || !hostEl.contains(target)) return;
+        if (!(target instanceof view.Node) || !hostEl.contains(target)) return;
         if (
           !searchOpen &&
-          target instanceof Element &&
+          target instanceof view.Element &&
           target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')
         ) {
           return;
         }
-        if (document.querySelector(".modal-container, .prompt")) return;
+        if (hostEl.ownerDocument.querySelector(".modal-container, .prompt")) return;
         e.preventDefault();
         e.stopPropagation();
         if (!searchOpen) {
@@ -196,7 +197,8 @@ export function useCanvasSearch({
     if (!target || w.active !== target.boardId) return;
     const found = w.cards.find((c) => c.id === target.placementId);
     if (!found) return;
-    const raf = requestAnimationFrame(() => {
+    const view = mainRef.current?.ownerDocument.defaultView ?? window;
+    const raf = view.requestAnimationFrame(() => {
       if (pendingJumpRef.current?.placementId === target.placementId) {
         pendingJumpRef.current = null;
       }
@@ -206,8 +208,8 @@ export function useCanvasSearch({
       );
       onPulsePlacement(found.id);
     });
-    return () => cancelAnimationFrame(raf);
-  }, [w.active, w.cards, controlsRef, onPulsePlacement]);
+    return () => view.cancelAnimationFrame(raf);
+  }, [w.active, w.cards, mainRef, controlsRef, onPulsePlacement]);
 
   const language = getUiLanguage();
   const searchIndex = useMemo(() => {
@@ -222,12 +224,14 @@ export function useCanvasSearch({
 
   const centerAndPulseOnActive = useCallback(
     (ref: { placementId: string; x: number; y: number; w: number; h: number }) => {
-      requestAnimationFrame(() => {
+      const board = w.active;
+      mainRef.current?.ownerDocument.defaultView?.requestAnimationFrame(() => {
+        if (!mainRef.current || w.active !== board) return;
         controlsRef.current?.centerOn?.(ref.x + ref.w / 2, ref.y + ref.h / 2);
         onPulsePlacement(ref.placementId);
       });
     },
-    [controlsRef, onPulsePlacement],
+    [w, mainRef, controlsRef, onPulsePlacement],
   );
 
   const transcludeDocToActiveBoard = useCallback(
@@ -248,7 +252,7 @@ export function useCanvasSearch({
         let sourceId = doc.sourceId;
         let kind = doc.kind;
         if (!sourceId && doc.attachmentId) {
-          sourceId = globalThis.crypto.randomUUID();
+          sourceId = crypto.randomUUID();
           kind = isImageAttachmentName(doc.title)
             ? "image"
             : isVideoAttachmentName(doc.title)
@@ -280,7 +284,7 @@ export function useCanvasSearch({
           boardItems,
         );
         const placement: Placement = {
-          id: globalThis.crypto.randomUUID(),
+          id: crypto.randomUUID(),
           boardId: w.active,
           sourceId,
           x: spot.x,

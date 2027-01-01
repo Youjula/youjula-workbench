@@ -563,6 +563,32 @@ test("1-byte tampering, missing attachment, or dangling board/version attachment
   await assert.rejects(() => mod.verifyWorkbenchBackup(backupPort), /未登记的附件 ID/);
 });
 
+test("backups use the host config directory and continue to protect legacy config data", async () => {
+  const source = await createSafeNodeVaultPort(join(tempDir, "host-config"), { createIfMissing: true });
+  const backup = await createSafeNodeVaultPort(join(tempDir, "host-config-backup"), { createIfMissing: true });
+  const configDir = "meta/.custom";
+  const pluginId = "youjula-workbench";
+  const statePath = `${configDir}/plugins/${pluginId}/state.json`;
+  await source.writeText(statePath, JSON.stringify({
+    schemaVersion: 1,
+    workspaceId: "ws-config",
+    snapshot: { boards: [], sources: [], versions: [], placements: [], relations: [], views: [] },
+    ledger: {},
+    attachments: {},
+    sourceNotePaths: {},
+  }));
+  await source.writeText(`.obsidian/plugins/${pluginId}/state.json`, "not a valid snapshot");
+  const port = { ...source, configDir };
+  const { manifest } = await mod.exportWorkbenchBackup(port, backup);
+  assert.equal(manifest.configDir, configDir);
+  assert.deepEqual(manifest.entries.map(entry => entry.path), [statePath]);
+  for (const path of [".obsidian/app.json", "meta/.custom/app.json"]) {
+    assert.throws(() => mod.assertSafeVaultRelPath(path, { configDir, pluginId, allowPluginData: true }));
+  }
+  await assert.rejects(mod.exportWorkbenchBackup({ ...port, configDir: "../unsafe" }, backup));
+  await assert.rejects(mod.exportWorkbenchBackup(port, backup, { configDir: "../unsafe" }));
+});
+
 test("path security, Windows reserved names, nested custom roots deduplication, and corrupt data.json guard", async () => {
   assert.throws(() => mod.assertSafeVaultRelPath("../escape.md", { configDir: ".obsidian", pluginId: "youjula-workbench", allowPluginData: true }));
   assert.throws(() => mod.assertSafeVaultRelPath("C:/Windows/win.ini", { configDir: ".obsidian", pluginId: "youjula-workbench", allowPluginData: true }));

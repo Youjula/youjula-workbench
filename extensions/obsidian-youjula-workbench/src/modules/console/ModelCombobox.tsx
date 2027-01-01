@@ -39,10 +39,12 @@ export function ModelCombobox({
   }, [filterMode, models, value]);
 
   useEffect(() => {
-    if (!open) return;
+    const wrap = wrapRef.current;
+    if (!open || !wrap) return;
+    const doc = wrap.ownerDocument;
+    const view = doc.defaultView;
     const onPointerDown = (e: PointerEvent) => {
-      const target = e.target;
-      if (target instanceof Node && !wrapRef.current?.contains(target)) {
+      if (!e.composedPath().includes(wrap)) {
         setOpen(false);
       }
     };
@@ -53,11 +55,11 @@ export function ModelCombobox({
       setOpen(false);
       inputRef.current?.focus();
     };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown, true);
+    doc.addEventListener("pointerdown", onPointerDown, true);
+    view?.addEventListener("keydown", onKeyDown, true);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown, true);
+      doc.removeEventListener("pointerdown", onPointerDown, true);
+      view?.removeEventListener("keydown", onKeyDown, true);
     };
   }, [open]);
 

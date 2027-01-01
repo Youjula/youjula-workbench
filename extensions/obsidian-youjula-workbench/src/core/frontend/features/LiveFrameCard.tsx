@@ -131,10 +131,14 @@ export function LiveFrameCard({
     const outerCard = sync.rootElRef.current?.closest<HTMLElement>(".card.live-frame");
     if (!outerCard) return;
     outerCard.toggleAttribute("data-placeholder-waiting", isPlaceholderWaiting);
+    outerCard.toggleAttribute("data-cockpit", isCockpitView);
+    outerCard.toggleAttribute("data-cockpit-auto-height", isCockpitView && !card.frameId && !expanded);
     return () => {
       outerCard.removeAttribute("data-placeholder-waiting");
+      outerCard.removeAttribute("data-cockpit");
+      outerCard.removeAttribute("data-cockpit-auto-height");
     };
-  }, [isPlaceholderWaiting, sync.rootElRef]);
+  }, [isPlaceholderWaiting, isCockpitView, card.frameId, expanded, sync.rootElRef]);
 
   if (isCockpitView) {
     return (

@@ -255,7 +255,7 @@ export async function execExternalSlotDispatch({
   }
   if (!relPath) return { ok: false, error: uiText("无法生成外部回传路径") };
 
-  const slotSourceId = globalThis.crypto.randomUUID();
+  const slotSourceId = crypto.randomUUID();
   const [rawPlacement] = computeMultiCardPlacements(
     boardId,
     [slotSourceId],
@@ -264,7 +264,7 @@ export async function execExternalSlotDispatch({
   );
   const slotPlacement = { ...rawPlacement, w: 304, h: 264 };
   const rel: Relation = {
-    id: globalThis.crypto.randomUUID(),
+    id: crypto.randomUUID(),
     boardId,
     from: primaryTarget.id,
     to: slotPlacement.id,

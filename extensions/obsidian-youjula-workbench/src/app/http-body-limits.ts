@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import { UnsafeUrlError, type HttpFetchOptions } from "../modules/link-preview/index.ts";
 
@@ -40,10 +41,10 @@ export function abortableDelay(ms: number, signal?: AbortSignal): Promise<void> 
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(Error(uiText("请求已取消")));
     const onAbort = () => {
-      clearTimeout(timer);
+      runtimeTimers.clearTimeout(timer);
       reject(Error(uiText("请求已取消")));
     };
-    const timer = setTimeout(() => {
+    const timer = runtimeTimers.setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
       resolve();
     }, ms);

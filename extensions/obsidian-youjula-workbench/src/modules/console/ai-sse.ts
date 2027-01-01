@@ -31,7 +31,7 @@ function textOfContent(content: unknown): string | null {
 function extractDeltaPiece(parsed: Record<string, unknown>): string {
   const choices = parsed.choices;
   if (!Array.isArray(choices) || choices.length === 0) return "";
-  const first = choices[0];
+  const first: unknown = choices[0];
   if (!first || typeof first !== "object") return "";
   const choice = first as Record<string, unknown>;
 
@@ -48,7 +48,7 @@ function extractDeltaPiece(parsed: Record<string, unknown>): string {
 function extractReasoningPiece(parsed: Record<string, unknown>): string {
   const choices = parsed.choices;
   if (!Array.isArray(choices) || choices.length === 0) return "";
-  const first = choices[0];
+  const first: unknown = choices[0];
   if (!first || typeof first !== "object") return "";
   const delta = (first as Record<string, unknown>).delta as
     | Record<string, unknown>

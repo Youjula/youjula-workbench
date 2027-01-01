@@ -1,3 +1,4 @@
+import { viewFrame, viewTimeout, viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:NoteMarkdownSourceEditor
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/NoteMarkdownSourceEditor.tsx:tableSourceEditor
@@ -38,8 +39,8 @@ export function NoteMarkdownSourceEditor({
   textRef.current = text;
   const lastLocalMdRef = useRef(draftValue);
   const pendingEditRef = useRef(false);
-  const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editTimerRef = useRef<(() => void) | null>(null);
+  const saveTimerRef = useRef<(() => void) | null>(null);
   const cardRef = useRef(card);
   cardRef.current = card;
   const editableRef = useRef(editable);
@@ -50,7 +51,7 @@ export function NoteMarkdownSourceEditor({
 
   const flushPendingEdit = useCallback((): boolean => {
     if (editTimerRef.current) {
-      clearTimeout(editTimerRef.current);
+      editTimerRef.current();
       editTimerRef.current = null;
     }
     if (!pendingEditRef.current || !editableRef.current) {
@@ -66,8 +67,8 @@ export function NoteMarkdownSourceEditor({
   }, [w]);
 
   const scheduleSave = useCallback(() => {
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
+    saveTimerRef.current?.();
+    saveTimerRef.current = viewTimeout(textareaRef.current, () => {
       saveTimerRef.current = null;
       void w.saveSource(cardRef.current);
     }, SAVE_DEBOUNCE_MS);
@@ -78,8 +79,8 @@ export function NoteMarkdownSourceEditor({
     textRef.current = nextVal;
     if (!editableRef.current) return;
     pendingEditRef.current = true;
-    if (editTimerRef.current) clearTimeout(editTimerRef.current);
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    editTimerRef.current?.();
+    saveTimerRef.current?.();
     // Leading dirty flush mirrors NoteRichEditor so rapid Escape/close never drops edits
     if (!w.draft(cardRef.current).dirty) {
       editTimerRef.current = null;
@@ -88,7 +89,7 @@ export function NoteMarkdownSourceEditor({
       }
       return;
     }
-    editTimerRef.current = setTimeout(() => {
+    editTimerRef.current = viewTimeout(textareaRef.current, () => {
       editTimerRef.current = null;
       if (flushPendingEdit() || w.draft(cardRef.current).dirty) {
         scheduleSave();
@@ -99,7 +100,7 @@ export function NoteMarkdownSourceEditor({
   useEffect(() => {
     if (draftValue === lastLocalMdRef.current) return;
     if (editTimerRef.current) {
-      clearTimeout(editTimerRef.current);
+      editTimerRef.current();
       editTimerRef.current = null;
     }
     pendingEditRef.current = false;
@@ -113,7 +114,7 @@ export function NoteMarkdownSourceEditor({
     const applyFocus = () => {
       const el = textareaRef.current;
       if (!el) return;
-      if (document.activeElement !== el) {
+      if (el.ownerDocument.activeElement !== el) {
         el.focus({ preventScroll: true });
       }
       if (!expanded) {
@@ -122,15 +123,14 @@ export function NoteMarkdownSourceEditor({
       }
     };
     applyFocus();
-    const frame = requestAnimationFrame(applyFocus);
-    return () => cancelAnimationFrame(frame);
+    return viewFrame(textareaRef.current, applyFocus);
   }, [editable, expanded]);
 
   useEffect(() => {
     return () => {
       flushPendingEdit();
       if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current();
         saveTimerRef.current = null;
       }
       if (w.draft(cardRef.current).dirty) {
@@ -142,7 +142,7 @@ export function NoteMarkdownSourceEditor({
   const flushAndExit = useCallback(() => {
     flushPendingEdit();
     if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current();
       saveTimerRef.current = null;
     }
     if (w.draft(cardRef.current).dirty) {
@@ -157,8 +157,9 @@ export function NoteMarkdownSourceEditor({
   // Match LiveFrameBody InlineSourceEditor: capture on window so Obsidian Scope
   // does not swallow Escape / Ctrl+Enter before React's root sees the keydown.
   useEffect(() => {
+    const view = viewWindow(textareaRef.current);
     const onWindowKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || document.activeElement !== textareaRef.current) return;
+      if (e.isComposing || view.document.activeElement !== textareaRef.current) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
@@ -169,8 +170,8 @@ export function NoteMarkdownSourceEditor({
         flushAndExitRef.current();
       }
     };
-    window.addEventListener("keydown", onWindowKeyDown, true);
-    return () => window.removeEventListener("keydown", onWindowKeyDown, true);
+    view.addEventListener("keydown", onWindowKeyDown, true);
+    return () => view.removeEventListener("keydown", onWindowKeyDown, true);
   }, []);
 
   return (

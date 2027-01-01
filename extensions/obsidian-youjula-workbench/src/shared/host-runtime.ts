@@ -88,6 +88,12 @@ interface HostBinding {
   liveBridge: HostLiveBridge | null;
 }
 
+/** Obsidian migrates DOM between windows. A standalone demo never does. */
+export function onHostWindowChange(el: HTMLElement, listener: (owner: Window) => void) {
+  type MigratingElement = HTMLElement & { onWindowMigrated?: (fn: typeof listener) => () => void };
+  return (el as MigratingElement).onWindowMigrated?.(listener);
+}
+
 const bindings: HostBinding[] = [];
 let activeBinding: HostBinding | null = null;
 
@@ -95,6 +101,16 @@ const resizeListeners = new Set<() => void>();
 const vaultFileChangeListeners = new Set<(event: LiveFileChangeEvent) => void>();
 const externalSourceSyncListeners = new Set<(event: ExternalSourceSyncEvent) => void>();
 const agentCopyFeedbackListeners = new Set<(event: AgentCopyFeedbackEvent) => void>();
+
+function notifyListeners<T>(listeners: Set<(value: T) => void>, value: T): void {
+  listeners.forEach((listener) => {
+    try {
+      listener(value);
+    } catch {
+      console.warn("Youjula Workbench: an event listener failed. Other listeners will still be notified.");
+    }
+  });
+}
 
 /** Emit an agent copy event scoped to the originating workbench root so split panes stay isolated. */
 export function emitHostAgentCopyFeedback(
@@ -108,11 +124,7 @@ export function emitHostAgentCopyFeedback(
     binding?.root ??
     null;
   const payload: AgentCopyFeedbackEvent = { ...event, rootEl };
-  agentCopyFeedbackListeners.forEach((listener) => {
-    try {
-      listener(payload);
-    } catch {}
-  });
+  notifyListeners(agentCopyFeedbackListeners, payload);
 }
 
 /** Subscribe to agent copy feedback events; returns an unsubscribe function. */
@@ -127,11 +139,7 @@ export function subscribeHostAgentCopyFeedback(
 
 /** Emit a normalized Vault file change event to all live-frame cards. */
 export function emitHostVaultFileChange(event: LiveFileChangeEvent): void {
-  vaultFileChangeListeners.forEach((listener) => {
-    try {
-      listener(event);
-    } catch {}
-  });
+  notifyListeners(vaultFileChangeListeners, event);
 }
 
 /** Subscribe to normalized Vault file change events; returns an unsubscribe function. */
@@ -146,11 +154,7 @@ export function subscribeHostVaultFileChange(
 
 /** Emit an external VaultStore source sync event (never fired on local/Undo writes). */
 export function emitHostExternalSourceSync(event: ExternalSourceSyncEvent): void {
-  externalSourceSyncListeners.forEach((listener) => {
-    try {
-      listener(event);
-    } catch {}
-  });
+  notifyListeners(externalSourceSyncListeners, event);
 }
 
 /** Subscribe to external VaultStore source sync events; returns an unsubscribe function. */
@@ -165,11 +169,7 @@ export function subscribeHostExternalSourceSync(
 
 /** Notify pane-local resize subscribers when the Obsidian ItemView bounds change. */
 export function emitHostResize(): void {
-  resizeListeners.forEach((listener) => {
-    try {
-      listener();
-    } catch {}
-  });
+  notifyListeners(resizeListeners, undefined);
 }
 
 /** Subscribe to pane-local resize events; returns an unsubscribe function. */
@@ -207,6 +207,8 @@ function resolveBinding(anchorEl?: Element | null): HostBinding | null {
         return candidate;
       }
     }
+    // A callback from a mounting or closed pane must not run in its sibling.
+    if (nearestRoot) return null;
   }
   return activeBinding ?? bindings[bindings.length - 1] ?? null;
 }
@@ -229,10 +231,8 @@ function resolveHostRoot(anchorEl?: Element | null): HTMLElement | null {
         return candidate.root;
       }
     }
-    if (typeof anchorEl.querySelector === "function") {
-      const inner = anchorEl.querySelector<HTMLElement>(".youjula-workbench-root");
-      if (inner) return inner;
-    }
+    const inner = anchorEl.querySelector?.<HTMLElement>(".youjula-workbench-root");
+    if (inner) return inner;
     if (
       "clientWidth" in anchorEl &&
       typeof anchorEl.getBoundingClientRect === "function"
@@ -476,24 +476,20 @@ export function hostClientBottom(anchorEl?: Element | null): number {
 
 /** Return the portal mount container inside the scoped workbench view. */
 export function hostPortalRoot(anchorEl?: Element | null): HTMLElement {
-  return resolveHostRoot(anchorEl) ?? document.body;
+  return resolveHostRoot(anchorEl) ?? (anchorEl?.ownerDocument ?? window.document).body;
 }
 
-/** Route `/api/*` requests through the resolved VaultStore adapter; pass other URLs to native fetch. */
+/** Internal requests can contain a workspace token. Never send them to
+ * the network, including while a pane is being mounted or detached. */
 export function hostFetch(
-  input: RequestInfo | URL,
+  input: string,
   init?: RequestInit,
   anchorEl?: Element | null,
 ): Promise<Response> {
-  const url =
-    typeof input === "string"
-      ? input
-      : input instanceof URL
-        ? input.toString()
-        : input.url;
-  const handler = resolveBinding(anchorEl)?.handler;
-  if (url.startsWith("/api/") && handler) {
-    return handler(input, init);
+  if (typeof input !== "string" || !input.startsWith("/api/")) {
+    return Promise.reject(Error("Expected a local workbench API path"));
   }
-  return globalThis.fetch(input, init);
+  const handler = resolveBinding(anchorEl)?.handler;
+  if (!handler) return Promise.reject(Error("Workbench view is not connected"));
+  return handler(input, init);
 }

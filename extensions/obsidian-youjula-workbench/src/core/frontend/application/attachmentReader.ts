@@ -1,7 +1,7 @@
 // yj-patch: uiLanguage:attachmentReader
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: application/attachmentReader.ts:fetch
-import { hostFetch, readRasterDimensions } from "../../../shared/index.ts";
+import { hostFetch, hostPortalRoot, readRasterDimensions, runtimeTimers } from "../../../shared/index.ts";
 import { imageMime, MAX_FILE_BYTES } from "../../shared/domain/files.ts";
 export async function inspectImageBlob(
   bytes: Uint8Array,
@@ -44,7 +44,7 @@ export async function readVideoDimensions(
   }
   const playbackMime = mime === "video/quicktime" ? "video/mp4" : mime || "video/mp4";
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: playbackMime }));
-  const video = document.createElement("video");
+  const video = hostPortalRoot().ownerDocument.createElement("video");
   video.muted = true;
   video.preload = "metadata";
   video.src = url;
@@ -54,10 +54,10 @@ export async function readVideoDimensions(
       const done = (res: { width: number; height: number } | null) => {
         if (settled) return;
         settled = true;
-        clearTimeout(timer);
+        runtimeTimers.clearTimeout(timer);
         resolve(res);
       };
-      const timer = setTimeout(() => done(null), 2500);
+      const timer = runtimeTimers.setTimeout(() => done(null), 2500);
       video.onloadedmetadata = () => {
         done(
           video.videoWidth > 0 && video.videoHeight > 0
@@ -107,14 +107,15 @@ export async function downloadAttachment(
   const url = URL.createObjectURL(
     new Blob([bytes], { type: "application/octet-stream" }),
   );
-  const a = document.createElement("a");
+  const doc = hostPortalRoot().ownerDocument;
+  const a = doc.createElement("a");
   a.href = url;
   a.download = name;
-  document.body.append(a);
+  doc.body.append(a);
   a.click();
   a.remove();
   // Keep the object alive until the browser has accepted the download.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  runtimeTimers.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 // yj-patch: attachmentReader:copyImage
 export async function copyImageAttachmentToClipboard(
@@ -127,7 +128,7 @@ export async function copyImageAttachmentToClipboard(
   if (blob.type !== "image/png") {
     const bmp = await createImageBitmap(blob);
     try {
-      const canvas = document.createElement("canvas");
+      const canvas = hostPortalRoot().ownerDocument.createElement("canvas");
       canvas.width = bmp.width;
       canvas.height = bmp.height;
       const ctx = canvas.getContext("2d");

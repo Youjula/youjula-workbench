@@ -1,4 +1,4 @@
-import { uiText } from "../../shared/index.ts";
+import { runtimeTimers, tr, uiText } from "../../shared/index.ts";
 import {
   applyColumnReflow,
   basenameOfPath,
@@ -31,7 +31,7 @@ export async function waitWorkspaceIdle(
 ): Promise<void> {
   const deadline = Date.now() + maxMs;
   while ((w.busy || w.pending) && Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => runtimeTimers.setTimeout(r, 30));
   }
 }
 
@@ -103,7 +103,7 @@ export async function execPlaceUnsortedEntry({
               )
             : null;
         const base: Placement = {
-          id: `unsorted-place-${globalThis.crypto.randomUUID()}`,
+          id: `unsorted-place-${crypto.randomUUID()}`,
           boardId,
           sourceId: existingSrc.id,
           x: dropPt.x,
@@ -149,7 +149,7 @@ export async function execPlaceUnsortedEntry({
       if (timelineService && prevStatus === "待整理") {
         try {
           await timelineService.updateStatus(entry, "整理中");
-        } catch {}
+        } catch { /* The link is already on the board. Keep undo available if its source note moved. */ }
       }
       await reloadUnsorted();
       pushToast(uiText("已将「{}」放到画布", entry.title || uiText("链接")), async () => {
@@ -157,15 +157,15 @@ export async function execPlaceUnsortedEntry({
         if (timelineService && prevStatus === "待整理") {
           try {
             await timelineService.restoreNoteStatus(entry.path, "待整理");
-          } catch {}
+          } catch (err) { pushToast(uiText("状态更新失败：") + String(err)); }
         }
         await reloadUnsorted();
       });
       return;
     }
 
-    const sourceId = `unsorted-src-${globalThis.crypto.randomUUID()}`;
-    const placementId = `unsorted-place-${globalThis.crypto.randomUUID()}`;
+    const sourceId = `unsorted-src-${crypto.randomUUID()}`;
+    const placementId = `unsorted-place-${crypto.randomUUID()}`;
     const kind: "note" | "checklist" = entry.kind === "checklist" ? "checklist" : "note";
     const { title, text } = buildExcerptText(entry);
     const base: Placement = {
@@ -212,7 +212,7 @@ export async function execPlaceUnsortedEntry({
     if (timelineService && prevStatus === "待整理") {
       try {
         await timelineService.updateStatus(entry, "整理中");
-      } catch {}
+      } catch { /* The placement is committed. Refresh from disk even if the source note changed. */ }
     }
     await reloadUnsorted();
     pushToast(uiText("已将「{}」放到画布", title), async () => {
@@ -220,7 +220,7 @@ export async function execPlaceUnsortedEntry({
       if (timelineService && prevStatus === "待整理") {
         try {
           await timelineService.restoreNoteStatus(entry.path, "待整理");
-        } catch {}
+        } catch (err) { pushToast(uiText("状态更新失败：") + String(err)); }
       }
       await reloadUnsorted();
     });
@@ -269,6 +269,7 @@ export async function execStashCanvasCards({
   onAfterStashKeys?: (keys: readonly string[]) => void;
 }): Promise<boolean> {
   if (!w.active || !w.writable || cardIds.length === 0) return false;
+  const boardId = w.active;
   const uniqueIds = [...new Set(cardIds)];
   const candidates = uniqueIds
     .map((id) => w.cards.find((c) => c.id === id))
@@ -282,34 +283,43 @@ export async function execStashCanvasCards({
     return false;
   }
 
+  const savingMessage = uiText("画布正在保存上一项移动，请稍后再收进待整理");
+  const saveFailed = tr("有修改未能保存，已取消移入待整理。", "Some changes could not be saved. The cards remain on the board.");
   await waitWorkspaceIdle(w, 2500);
+  if (w.busy || w.pending || w.active !== boardId || !w.writable) {
+    pushToast(savingMessage);
+    return false;
+  }
   if (w.hasDirty()) {
     try {
       await w.flush();
-    } catch {}
+    } catch {
+      pushToast(saveFailed);
+      return false;
+    }
+    // Draft conflicts and failed view saves can leave flush resolved with edits pending.
     await waitWorkspaceIdle(w, 1500);
+    if (w.busy || w.pending || w.hasDirty() || w.error) {
+      pushToast(saveFailed);
+      return false;
+    }
   }
 
   const stashIds = stashable.map((c) => c.id);
-  const tryRemove = async () => {
-    w.selected = stashIds;
-    w.selectedRelations = [];
-    await w.remove(stashIds, [], { trashReason: "stash" });
-    return stashIds.every((id) => !w.state.placements.some((p) => p.id === id));
-  };
-
-  let removed = await tryRemove();
-  if (!removed) {
-    await waitWorkspaceIdle(w, 2000);
-    w.error = "";
-    removed = await tryRemove();
+  if (w.active !== boardId || !w.writable || stashIds.some((id) => !w.cards.some((c) => c.id === id))) {
+    pushToast(tr("画板已变更，请重新选择卡片。", "The board changed. Select the cards again."));
+    return false;
   }
-  if (!removed) {
-    pushToast(uiText("画布正在保存上一项移动，请稍后再收进待整理"));
+  w.selected = stashIds;
+  w.selectedRelations = [];
+  await w.remove(stashIds, [], { trashReason: "stash" });
+  if (w.state.placements.some((p) => stashIds.includes(p.id))) {
+    pushToast(w.error || savingMessage);
     return false;
   }
 
   const records: StashedCardRecord[] = [];
+  let statusFailed = false;
   const addedLivePaths: string[] = [];
   for (const card of stashable) {
     if (card.kind === "live-frame") {
@@ -338,7 +348,9 @@ export async function execStashCanvasCards({
           notePath: meta.notePath,
           prevStatus: meta.prevStatus,
         });
-      } catch {}
+      } catch {
+        statusFailed = true;
+      }
     }
   }
   if (addedLivePaths.length > 0) onAddStashedLivePaths(addedLivePaths);
@@ -357,14 +369,17 @@ export async function execStashCanvasCards({
       ? `「${stashable[0].link?.displayTitle || stashable[0].title || uiText("卡片")}」`
       : uiText("{} 张卡片", stashable.length);
   const skipNote = skippedSubboard ? uiText("（已跳过子画板入口）") : "";
-  pushToast(uiText("已将{}收进待整理{}", label, skipNote), async () => {
+  const message = statusFailed
+    ? tr("卡片已移出画板，部分笔记状态未更新。", "Cards removed from the board. Some note statuses could not be updated.")
+    : uiText("已将{}收进待整理{}", label, skipNote);
+  pushToast(message, async () => {
     await w.undo(false);
     if (timelineService) {
       for (const rec of records) {
         if (rec.notePath && rec.prevStatus) {
           try {
             await timelineService.restoreNoteStatus(rec.notePath, rec.prevStatus);
-          } catch {}
+          } catch (err) { pushToast(uiText("状态更新失败：") + String(err)); }
         }
       }
     }

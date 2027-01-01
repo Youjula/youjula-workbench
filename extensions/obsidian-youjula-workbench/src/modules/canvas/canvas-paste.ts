@@ -166,14 +166,14 @@ export function dispatchBoardPaste(
       ) {
         const boardId = workspace.active;
         const items = proposed.map((d, idx) => {
-          const sourceId = globalThis.crypto.randomUUID();
+          const sourceId = crypto.randomUUID();
           return {
             id: sourceId,
             kind: d.kind,
             title: d.title,
             text: d.body,
             placement: {
-              id: globalThis.crypto.randomUUID(),
+              id: crypto.randomUUID(),
               sourceId,
               boardId,
               x: Math.round(baseX + (idx % 2) * 328),
@@ -241,8 +241,8 @@ export function dispatchBoardPaste(
         workspace.active
       ) {
         const boardId = workspace.active;
-        const sourceId = globalThis.crypto.randomUUID();
-        const placementId = globalThis.crypto.randomUUID();
+        const sourceId = crypto.randomUUID();
+        const placementId = crypto.randomUUID();
         void workspace
           .run(
             {

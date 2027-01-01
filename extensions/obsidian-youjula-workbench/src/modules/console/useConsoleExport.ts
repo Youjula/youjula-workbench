@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useConsoleTimeout } from "./useConsoleTimers.ts";
+import { useMemo, useState, type RefObject } from "react";
 import { computeChecklistHeight, parseLiveFrameConfig } from "../../core/domain.ts";
 import { isViewportHost, useWorkspace, type Citation, type Relation } from "../../core/index.ts";
 import { tr, getUiLanguage, hostReadVaultText, type AiConsoleSettings } from "../../shared/index.ts";
@@ -42,10 +43,12 @@ function computeExportCardSize(
 }
 
 export function useConsoleExport({
+  anchor,
   aiSettings,
   activeThreadId,
   onSetChatError,
 }: {
+  anchor: RefObject<HTMLElement | null>;
   aiSettings: AiConsoleSettings;
   activeThreadId: string | undefined;
   onSetChatError: (msg: string) => void;
@@ -53,13 +56,7 @@ export function useConsoleExport({
   const w = useWorkspace();
   const [undoToast, setUndoToast] = useState<{ message: string } | null>(null);
   const [exporting, setExporting] = useState(false);
-  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
-    };
-  }, []);
+  const { schedule: hideUndoAfter, cancel: cancelUndoTimer } = useConsoleTimeout(anchor);
 
   const activeCockpit = useMemo(() => {
     for (const c of w.cards) {
@@ -74,8 +71,7 @@ export function useConsoleExport({
 
   const showUndoToast = (message: string) => {
     setUndoToast({ message });
-    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
-    undoTimerRef.current = setTimeout(() => setUndoToast(null), 6500);
+    hideUndoAfter(() => setUndoToast(null), 6500);
   };
 
   const exportNoteCards = async (
@@ -84,7 +80,7 @@ export function useConsoleExport({
     toastMessage: string,
   ) => {
     if (!w.active || !w.writable || w.busy || exporting || cards.length === 0) return;
-    const sourceIds = cards.map(() => globalThis.crypto.randomUUID());
+    const sourceIds = cards.map(() => crypto.randomUUID());
     const sizeHints = cards.map((c) => computeExportCardSize(c.kind ?? "note", c.text));
     const placements = computeMultiCardPlacements(
       w.active,
@@ -113,8 +109,8 @@ export function useConsoleExport({
       .sort((a, b) => b.x + b.w - (a.x + a.w))[0]?.id;
     const relations: Relation[] = primarySourceId
       ? placements.map((pl) => ({
-          id: globalThis.crypto.randomUUID(),
-          boardId: w.active!,
+          id: crypto.randomUUID(),
+          boardId: w.active,
           from: primarySourceId,
           to: pl.id,
           fromPort: "out",
@@ -188,7 +184,7 @@ export function useConsoleExport({
       (msg.sources ?? []).map((s) => s.title),
       providerDisplayName(msg.provider ?? aiSettings.provider),
     );
-    const newSourceId = globalThis.crypto.randomUUID();
+    const newSourceId = crypto.randomUUID();
     const placement = computeNextExcerptPlacement(
       w.active,
       newSourceId,
@@ -358,7 +354,10 @@ export function useConsoleExport({
     exporting,
     undoToast,
     hasActiveCockpit: Boolean(activeCockpit),
-    dismissUndoToast: () => setUndoToast(null),
+    dismissUndoToast: () => {
+      cancelUndoTimer();
+      setUndoToast(null);
+    },
     handleExportFullNote,
     handleExportSingleProposal,
     handleExportMergedNote,

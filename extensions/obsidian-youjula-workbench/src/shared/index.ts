@@ -1,3 +1,5 @@
+export { getLocalStorage } from "./local-storage.ts";
+export { runtimeTimers } from "./runtime-timers.ts";
 export { describeLinkReason, uiText } from "./messages.ts";
 export { tr, normalizeLanguage, setUiLanguage, getUiLanguage, resolveUiLanguage, subscribeUiLanguage, type UiLanguage, type LanguagePreference } from "./language.ts";
 export {
@@ -28,6 +30,7 @@ export {
   hostStatVaultFile,
   hostVaultBasePath,
   hostViewportHeight,
+  onHostWindowChange,
   hostViewportWidth,
   hostWarmLiveFiles,
   hostWriteVaultText,

@@ -1,3 +1,4 @@
+import { viewTimeout, viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:NoteRichEditor
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/NoteRichEditor.tsx:tiptapEditor
@@ -84,7 +85,7 @@ const SafeLink = Mark.create({
       {
         tag: "a[href]",
         getAttrs: (dom) => {
-          const href = isSafeRichHref((dom as HTMLElement).getAttribute("href") ?? "");
+          const href = isSafeRichHref(dom.getAttribute("href") ?? "");
           return href ? { href } : false;
         },
       },
@@ -145,8 +146,8 @@ export function NoteRichEditor({
   const [, forceToolbarSync] = useReducer((x: number) => x + 1, 0);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editTimerRef = useRef<(() => void) | null>(null);
+  const timerRef = useRef<(() => void) | null>(null);
   const pendingEditRef = useRef(false);
   const editorRef = useRef<Editor | null>(null);
   const baselineDocMdRef = useRef<string | null>(null);
@@ -198,7 +199,7 @@ export function NoteRichEditor({
 
   const flushPendingEdit = useCallback((): boolean => {
     if (editTimerRef.current) {
-      clearTimeout(editTimerRef.current);
+      editTimerRef.current();
       editTimerRef.current = null;
     }
     const ed = editorRef.current;
@@ -223,11 +224,11 @@ export function NoteRichEditor({
     content: initialHtml,
     extensions,
     onCreate: ({ editor: ed }) => {
-      editorRef.current = ed as Editor;
+      editorRef.current = ed;
       baselineDocMdRef.current = tiptapDocToMarkdown(ed.getJSON() as RichDocNode);
       lastLocalMdRef.current = draftValue;
       if (editable) {
-        requestAnimationFrame(() => {
+        viewWindow(ed.view.dom).requestAnimationFrame(() => {
           if (!ed.isDestroyed) ed.commands.focus(expanded ? "start" : "end");
         });
       }
@@ -235,33 +236,33 @@ export function NoteRichEditor({
     // yj-patch: NoteRichEditor:leadingDirtyFlush
     onUpdate: ({ editor: ed, transaction }) => {
       if (!transaction.docChanged || !editable) return;
-      editorRef.current = ed as Editor;
+      editorRef.current = ed;
       pendingEditRef.current = true;
-      if (editTimerRef.current) clearTimeout(editTimerRef.current);
-      if (timerRef.current) clearTimeout(timerRef.current);
+      editTimerRef.current?.();
+      timerRef.current?.();
       if (!w.draft(cardRef.current).dirty) {
         editTimerRef.current = null;
         const edited = flushPendingEdit();
         if (!edited && !w.draft(cardRef.current).dirty) return;
-        timerRef.current = setTimeout(() => {
+        timerRef.current = viewTimeout(wrapperRef.current, () => {
           timerRef.current = null;
           void w.saveSource(cardRef.current);
         }, SAVE_DEBOUNCE_MS);
         return;
       }
-      editTimerRef.current = setTimeout(() => {
+      editTimerRef.current = viewTimeout(wrapperRef.current, () => {
         editTimerRef.current = null;
         const edited = flushPendingEdit();
         if (!edited && !w.draft(cardRef.current).dirty) return;
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
+        timerRef.current?.();
+        timerRef.current = viewTimeout(wrapperRef.current, () => {
           timerRef.current = null;
           void w.saveSource(cardRef.current);
         }, SAVE_DEBOUNCE_MS);
       }, EDIT_DEBOUNCE_MS);
     },
   });
-  editorRef.current = editor as Editor | null;
+  editorRef.current = editor;
 
   useEffect(() => {
     if (!editor) return;
@@ -282,7 +283,7 @@ export function NoteRichEditor({
     if (!editor || editor.isDestroyed) return;
     if (draftValue === lastLocalMdRef.current) return;
     if (editTimerRef.current) {
-      clearTimeout(editTimerRef.current);
+      editTimerRef.current();
       editTimerRef.current = null;
     }
     pendingEditRef.current = false;
@@ -299,7 +300,7 @@ export function NoteRichEditor({
     return () => {
       flushPendingEdit();
       if (timerRef.current) {
-        clearTimeout(timerRef.current);
+        timerRef.current();
         timerRef.current = null;
       }
       if (w.draft(cardRef.current).dirty) {
@@ -311,7 +312,7 @@ export function NoteRichEditor({
   const flushAndExit = () => {
     flushPendingEdit();
     if (timerRef.current) {
-      clearTimeout(timerRef.current);
+      timerRef.current();
       timerRef.current = null;
     }
     void w.saveSource(cardRef.current);
@@ -320,7 +321,8 @@ export function NoteRichEditor({
   };
 
   const isInsideEditorOrToolbar = (target: EventTarget | null): boolean => {
-    if (!(target instanceof Node)) return false;
+    const view = viewWindow(wrapperRef.current);
+    if (!(target instanceof view.Node)) return false;
     if (wrapperRef.current?.contains(target)) return true;
     // yj-patch: NoteRichEditor:multiToolbarQuery
     const toolbarEls = hostPortalRoot(wrapperRef.current).querySelectorAll<HTMLElement>(
@@ -331,8 +333,9 @@ export function NoteRichEditor({
 
   const handleBlurGuard = (relatedTarget: EventTarget | null) => {
     if (isInsideEditorOrToolbar(relatedTarget)) return;
-    requestAnimationFrame(() => {
-      if (isInsideEditorOrToolbar(document.activeElement)) return;
+    const view = viewWindow(wrapperRef.current);
+    view.requestAnimationFrame(() => {
+      if (!wrapperRef.current || isInsideEditorOrToolbar(view.document.activeElement)) return;
       flushAndExit();
     });
   };
@@ -361,7 +364,7 @@ export function NoteRichEditor({
     >
       {expanded && editor && editable && (
         <NoteFormatToolbar
-          editor={editor as Editor}
+          editor={editor}
           cardId={card.id}
           mode="dialog-inline"
           popover={popover}
@@ -374,7 +377,7 @@ export function NoteRichEditor({
       </div>
       {!expanded && editor && editable && (
         <NoteFormatToolbar
-          editor={editor as Editor}
+          editor={editor}
           cardId={card.id}
           mode="canvas-portal"
           popover={popover}

@@ -5,7 +5,7 @@
    Zero underlined inputs; straight left accent bar on single active row;
    reserved 48px tool rail preventing horizontal shift on hover.
    ===================================================================== */
-.youjula-workbench-root .card.live-frame[data-node-mode="edit-body"][data-save-state="idle"]:has(> .yj-cockpit-zone.is-editing) > .node-feedback {
+.youjula-workbench-root .card.live-frame[data-node-mode="edit-body"][data-save-state="idle"][data-cockpit] > .node-feedback {
   display: none;
 }
 
@@ -50,7 +50,7 @@
   box-shadow: inset 2.5px 0 0 var(--yj-accent);
   background: color-mix(in srgb, var(--yj-accent) 7%, var(--yj-bg-card));
 }
-.youjula-workbench-root .yj-ck-todos:has(.yj-ck-todo.is-edit) { gap: 3px; }
+.youjula-workbench-root .yj-cockpit-zone.is-editing .yj-ck-todos { gap: 3px; }
 .youjula-workbench-root .yj-ck-todo.is-edit.yj-ck-add-inline-row {
   grid-template-columns: auto minmax(0, 1fr); margin: 0 -8px 2px; padding: 7px 8px;
 }

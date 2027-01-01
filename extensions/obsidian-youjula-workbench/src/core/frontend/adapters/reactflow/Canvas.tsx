@@ -1,3 +1,4 @@
+import { viewWindow, isElementTarget } from "../../application/viewWindow";
 // yj-patch: uiLanguage:Canvas
 import { getUiLanguage, subscribeUiLanguage, uiText } from "../../../../shared/index.ts";
 import { hostPortalRoot, hostClientRight, hostClientBottom, hostOpenSourceNote, hostOpenVaultFile, subscribeHostResize } from "../../../../shared/index.ts";
@@ -370,21 +371,17 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     return () => { detach?.(); internals.clear(); };
   }, [internals]);
   const [nodes, setNodes] = useState<FlowNode[]>([]);
-  const [keyboardPreview, setKeyboardPreview] = useState<Placement[] | null>(
-    null,
-  );
-  const keyboard = useMemo(
-    () => createKeyboardMove(w, setKeyboardPreview),
-    [w],
-  );
+  const [keyboardPreview, setKeyboardPreview] = useState<Placement[] | null>(null);
+  const keyboard = useMemo(() => createKeyboardMove(w, setKeyboardPreview), [w]);
   useEffect(() => {
+    const view = viewWindow(container.current);
     const up = (e: KeyboardEvent) => keyboard.keyup(e.key);
     const blur = () => keyboard.finish();
-    window.addEventListener("keyup", up);
-    window.addEventListener("blur", blur);
+    view.addEventListener("keyup", up);
+    view.addEventListener("blur", blur);
     return () => {
-      window.removeEventListener("keyup", up);
-      window.removeEventListener("blur", blur);
+      view.removeEventListener("keyup", up);
+      view.removeEventListener("blur", blur);
       keyboard.cancel();
     };
   }, [keyboard]);
@@ -414,7 +411,6 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   const magnetDomRef = useRef<HTMLElement | null>(null);
   const magnetIdRef = useRef<string | null>(null);
   const wireTargetRectsRef = useRef<FlowCardRect[]>([]);
-  const wireRafRef = useRef<number>(0);
   const wireMoveCleanupRef = useRef<(() => void) | null>(null);
   const collectCardFlowRects = (excludeNodeId: string): FlowCardRect[] => {
     const rfNodes = instance.current?.getNodes();
@@ -490,10 +486,6 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     return null;
   };
   const clearWireMagnet = () => {
-    if (wireRafRef.current) {
-      cancelAnimationFrame(wireRafRef.current);
-      wireRafRef.current = 0;
-    }
     if (magnetDomRef.current) {
       magnetDomRef.current.classList.remove("yj-wire-magnet");
       magnetDomRef.current = null;
@@ -571,14 +563,15 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   }, [appearanceCardId, selectedForAppearance]);
   useEffect(() => {
     if (!appearanceCardId) return;
+    const view = viewWindow(container.current);
     const closeOnEsc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
       setAppearanceCardId(null);
     };
-    window.addEventListener("keydown", closeOnEsc, true);
-    return () => window.removeEventListener("keydown", closeOnEsc, true);
+    view.addEventListener("keydown", closeOnEsc, true);
+    return () => view.removeEventListener("keydown", closeOnEsc, true);
   }, [appearanceCardId]);
   // yj-patch: Canvas:twoTierContextMenu
   const [menu, setMenu] = useState<{
@@ -602,7 +595,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   ) => {
     // yj-patch: Canvas:menuIgnoreNewControls
     if (
-      e.target instanceof Element &&
+      isElementTarget(e.target) &&
       e.target.closest(
         'input, textarea, [contenteditable="true"], .yj-spine-wrap, .yj-spine-unfold, .yj-trash-pill, .yj-trash-drawer, .yj-unsorted-trigger-fixed, .yj-unsorted-tray, .yj-a3-island, .yj-a3-nav, .yj-library-pop, .yj-inline-ai-pop, [data-yj-popover]',
       )
@@ -639,11 +632,12 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     place();
     element.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
     // yj-patch: Canvas:menuHostResize
+    const view = viewWindow(element);
     const unsubHostResize = subscribeHostResize(place);
-    window.addEventListener("resize", place);
+    view.addEventListener("resize", place);
     return () => {
       unsubHostResize();
-      window.removeEventListener("resize", place);
+      view.removeEventListener("resize", place);
     };
   }, [menu]);
   const gesture = useRef<{
@@ -661,6 +655,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   // yj-patch: Canvas:gestureActiveAttr (media/iframe must not swallow pointerup mid-gesture)
   useEffect(() => {
     const el = container.current;
+    const view = viewWindow(el);
     const cancel = (e: KeyboardEvent) => {
       const g = gesture.current;
       if (e.key !== "Escape" || !g) return;
@@ -672,8 +667,8 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
       setFeedback((prev) => (prev.length ? [] : prev));
       setCopyPreview(false);
     };
-    window.addEventListener("keydown", cancel, true);
-    return () => { window.removeEventListener("keydown", cancel, true); setGestureActive(el, false); };
+    view.addEventListener("keydown", cancel, true);
+    return () => { view.removeEventListener("keydown", cancel, true); setGestureActive(el, false); };
   }, []);
   // yj-patch: Canvas:externalDropCancel
   const beginDrag = (e: { altKey: boolean }, dragged: FlowNode[]) => {
@@ -1187,7 +1182,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
       onPointerLeave={() => { lastPointerRef.current = null; }}
       onPointerDownCapture={(e) => {
         // Only an explicit resize owns this card's dimensions; clicks/moves do not.
-        if (e.target instanceof Element && e.target.closest(".react-flow__resize-control")) {
+        if (isElementTarget(e.target) && e.target.closest(".react-flow__resize-control")) {
           const id = e.target.closest<HTMLElement>(".react-flow__node")?.dataset.id;
           if (id) cancelLinkAutoSize(w, id);
         }
@@ -1195,7 +1190,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         // Chromium's native media controls can swallow even window capture
         // mouseup. Own only an Alt drag started on non-interactive card chrome;
         // native controls keep their ordinary pointer behavior.
-        if (!e.altKey || e.button !== 0 || !(e.target instanceof Element))
+        if (!e.altKey || e.button !== 0 || !isElementTarget(e.target))
           return;
         if (
           e.target.closest(
@@ -1314,8 +1309,8 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
               parsed.kind !== "checklist" && sources.length > 0
                 ? uiText("{}\n\n---\n来源卡片：{}", rawText, sources.map((t) => `[[${t}]]`).join(" "))
                 : rawText;
-            const sourceId = globalThis.crypto.randomUUID();
-            const placementId = globalThis.crypto.randomUUID();
+            const sourceId = crypto.randomUUID();
+            const placementId = crypto.randomUUID();
             void w.run(
               {
                 type: "cards.create",
@@ -1345,7 +1340,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
                 w.selectedRelations = [];
               },
             );
-          } catch {}
+          } catch (error) { w.fail(error); }
           return;
         }
         e.preventDefault();
@@ -1440,10 +1435,12 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
           const startId = params.nodeId;
           wireTargetRectsRef.current = collectCardFlowRects(startId);
           container.current?.setAttribute("data-yj-connecting", "true");
+          const view = viewWindow(container.current);
+          let pendingFrame: number | undefined;
           let lastX = 0;
           let lastY = 0;
           const applyMagnetAt = () => {
-            wireRafRef.current = 0;
+            pendingFrame = undefined;
             const hitId = findTargetCardIdAt(
               lastX,
               lastY,
@@ -1467,22 +1464,21 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
           const onWireMove = (ev: PointerEvent) => {
             lastX = ev.clientX;
             lastY = ev.clientY;
-            if (!wireRafRef.current) {
-              wireRafRef.current = requestAnimationFrame(applyMagnetAt);
-            }
+            pendingFrame ??= view.requestAnimationFrame(applyMagnetAt);
           };
           const onWireAbort = () => {
             connectingFromRef.current = null;
             didConnectRef.current = false;
             clearWireMagnet();
           };
-          window.addEventListener("pointermove", onWireMove);
-          window.addEventListener("pointercancel", onWireAbort);
-          window.addEventListener("blur", onWireAbort);
+          view.addEventListener("pointermove", onWireMove);
+          view.addEventListener("pointercancel", onWireAbort);
+          view.addEventListener("blur", onWireAbort);
           wireMoveCleanupRef.current = () => {
-            window.removeEventListener("pointermove", onWireMove);
-            window.removeEventListener("pointercancel", onWireAbort);
-            window.removeEventListener("blur", onWireAbort);
+            if (pendingFrame !== undefined) view.cancelAnimationFrame(pendingFrame);
+            view.removeEventListener("pointermove", onWireMove);
+            view.removeEventListener("pointercancel", onWireAbort);
+            view.removeEventListener("blur", onWireAbort);
           };
         }}
         onConnect={(c) => {
@@ -1584,7 +1580,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         }}
         onPaneContextMenu={(e) => openMenu(e, "pane")}
         onNodeContextMenu={(event, node) => {
-          if (event.target instanceof Element &&
+          if (isElementTarget(event.target) &&
             event.target.closest('input, textarea, [contenteditable="true"]')) return;
           if (!w.selected.includes(node.id)) {
             w.selected = [node.id];
@@ -1824,8 +1820,8 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
                           : uiText("已达最大嵌套层级（{} 层）", MAX_SUBBOARD_DEPTH + 1)
                       }
                       onClick={() => {
-                        const id = globalThis.crypto.randomUUID();
-                        const pid = globalThis.crypto.randomUUID();
+                        const id = crypto.randomUUID();
+                        const pid = crypto.randomUUID();
                         const accent =
                           SUBBOARD_ACCENTS[
                             siblingCount % SUBBOARD_ACCENTS.length
@@ -1980,7 +1976,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
                       disabled={!linkUrl}
                       onClick={() => {
                         if (linkUrl) {
-                          window.open(linkUrl, "_blank", "noopener,noreferrer");
+                          viewWindow(container.current).open(linkUrl, "_blank", "noopener,noreferrer");
                         }
                         setMenu(null);
                       }}
@@ -2182,8 +2178,8 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
                               snapshot: w.state,
                               parentBoardId: w.active,
                               selectedIds: w.selected,
-                              newSubBoardId: globalThis.crypto.randomUUID(),
-                              portalPlacementId: globalThis.crypto.randomUUID(),
+                              newSubBoardId: crypto.randomUUID(),
+                              portalPlacementId: crypto.randomUUID(),
                             });
                             setMenu(null);
                             if (!built.ok) {

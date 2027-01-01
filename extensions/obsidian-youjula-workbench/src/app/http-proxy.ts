@@ -1,3 +1,5 @@
+import { desktopRequire, disposeTransport } from "./desktop-runtime.ts";
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import { assertPublicUrl, type NodePinnedLookup } from "../modules/link-preview/index.ts";
 import { getCachedProxyDirectives, setCachedProxyDirectives } from "./http-connection-pool.ts";
@@ -132,12 +134,7 @@ function safeDecode(value: string): string {
 }
 
 function encodeBase64Utf8(text: string): string {
-  const bufCtor = (globalThis as {
-    Buffer?: { from(input: string, enc: string): { toString(enc: string): string } };
-  }).Buffer;
-  if (bufCtor) {
-    return bufCtor.from(text, "utf8").toString("base64");
-  }
+  if (typeof Buffer !== "undefined") return Buffer.from(text, "utf8").toString("base64");
   const bytes = new TextEncoder().encode(text);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
@@ -152,11 +149,7 @@ export function resolveEnvProxyForUrl(
   targetUrl: string,
   env?: Record<string, string | undefined>,
 ): ProxyDirective[] {
-  const sourceEnv =
-    env ??
-    (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
-      ?.env ??
-    {};
+  const sourceEnv = env ?? (typeof process === "undefined" ? undefined : process.env) ?? {};
   let u: URL;
   try {
     u = new URL(targetUrl);
@@ -224,17 +217,8 @@ export function resolveEnvProxyForUrl(
 }
 
 function loadElectronResolveProxy(): ((url: string) => Promise<string>) | null {
-  const proc = (globalThis as {
-    process?: { mainModule?: { require?: (id: string) => unknown } };
-  }).process;
-  const gReq = (globalThis as { require?: (id: string) => unknown }).require;
-  const req =
-    typeof gReq === "function"
-      ? gReq
-      : typeof proc?.mainModule?.require === "function"
-        ? proc.mainModule.require.bind(proc.mainModule)
-        : null;
-  if (typeof req !== "function") return null;
+  const req = desktopRequire();
+  if (!req) return null;
   for (const modName of ["@electron/remote", "electron"]) {
     try {
       const loaded = req(modName) as ElectronRemoteSessionLike | undefined;
@@ -243,7 +227,9 @@ function loadElectronResolveProxy(): ((url: string) => Promise<string>) | null {
       if (typeof defaultSession?.resolveProxy === "function") {
         return (targetUrl) => defaultSession.resolveProxy!(targetUrl);
       }
-    } catch {}
+    } catch {
+      continue; // Try the other Electron bridge when this one is unavailable.
+    }
   }
   return null;
 }
@@ -262,7 +248,7 @@ async function resolveViaElectronWithGuard(
   try {
     const guards: Array<Promise<string | null>> = [
       new Promise<string | null>((resolve) => {
-        timer = setTimeout(() => resolve(null), timeoutMs);
+        timer = runtimeTimers.setTimeout(() => resolve(null), timeoutMs);
       }),
     ];
     if (signal) {
@@ -278,7 +264,7 @@ async function resolveViaElectronWithGuard(
       .catch(() => null);
     return await Promise.race([call, ...guards]);
   } finally {
-    if (timer !== undefined) clearTimeout(timer);
+    if (timer !== undefined) runtimeTimers.clearTimeout(timer);
     if (onAbort && signal) {
       signal.removeEventListener("abort", onAbort);
     }
@@ -373,6 +359,8 @@ export interface NodeIncomingBase {
   statusCode?: number;
   destroy(error?: Error): this;
 }
+export type NodeIncomingMessage = import("node:http").IncomingMessage;
+
 export interface NodeClientRequestBase {
   on(event: "error", listener: (err: Error) => void): this;
   on(event: "connect", listener: (res: NodeIncomingBase, socket: NodeDuplexSocketLike, head?: Uint8Array) => void): this;
@@ -395,12 +383,9 @@ export interface NodeHttpRequestOpts {
   rejectUnauthorized?: boolean;
 }
 export interface NodeHttpTransportLike {
-  request(options: NodeHttpRequestOpts, callback?: (res: never) => void): NodeClientRequestBase;
+  request(options: NodeHttpRequestOpts, callback?: (res: NodeIncomingMessage) => void): NodeClientRequestBase;
 }
 
-const safeDestroy = (target: { destroy?: () => void } | null | undefined): void => {
-  try { target?.destroy?.(); } catch {}
-};
 
 /**
  * Opens a direct, HTTP-proxied, or CONNECT-tunneled TLS Node request while ensuring
@@ -417,12 +402,12 @@ export function openNodeHttpRequest(params: {
   lookup?: NodePinnedLookup;
   keepAliveAgent?: unknown;
   isSettled: () => boolean;
-  onResponse: (res: never) => void;
+  onResponse: (res: NodeIncomingMessage) => void;
   onFail: (err: Error) => void;
   onCleanupHandle: (destroyAll: () => void) => void;
 }): void {
   let req: NodeClientRequestBase | null = null, connectReq: NodeClientRequestBase | null = null, tunnelSocket: NodeDuplexSocketLike | null = null;
-  params.onCleanupHandle(() => { safeDestroy(req); safeDestroy(connectReq); safeDestroy(tunnelSocket); });
+  params.onCleanupHandle(() => { disposeTransport(req); disposeTransport(connectReq); disposeTransport(tunnelSocket); });
   const parsed = new URL(params.targetUrl), method = params.method ?? "GET";
   const sendReq = (target: NodeClientRequestBase) => {
     target.on("error", params.onFail);
@@ -452,11 +437,11 @@ export function openNodeHttpRequest(params: {
   const authority = formatConnectAuthority(parsed);
   connectReq = params.http.request({ host: params.proxy.host, port: params.proxy.port, method: "CONNECT", path: authority, headers: { Host: authority, ...proxyAuth }, agent: false });
   connectReq.on("error", params.onFail);
-  connectReq.on("response", (pRes) => { safeDestroy(pRes); params.onFail(Error(uiText("代理拒绝连接 (HTTP {})", pRes.statusCode ?? 0))); });
+  connectReq.on("response", (pRes) => { disposeTransport(pRes); params.onFail(Error(uiText("代理拒绝连接 (HTTP {})", pRes.statusCode ?? 0))); });
   connectReq.on("connect", (pRes, socket, head) => {
     tunnelSocket = socket;
-    if (params.isSettled()) return safeDestroy(socket);
-    if ((pRes.statusCode ?? 0) !== 200) { safeDestroy(pRes); safeDestroy(socket); return params.onFail(Error(uiText("代理隧道失败 (HTTP {})", pRes.statusCode ?? 0))); }
+    if (params.isSettled()) return disposeTransport(socket);
+    if ((pRes.statusCode ?? 0) !== 200) { disposeTransport(pRes); disposeTransport(socket); return params.onFail(Error(uiText("代理隧道失败 (HTTP {})", pRes.statusCode ?? 0))); }
     if (head && head.byteLength > 0 && socket.unshift) socket.unshift(head);
     socket.on("error", params.onFail);
     const hostOnly = parsed.hostname.replace(/^\[|\]$/g, ""), servername = isIpHostname(hostOnly) ? undefined : hostOnly;

@@ -30,7 +30,7 @@ const { outputFiles, metafile } = await build({
   entryNames: "demo-[hash]", outdir: site, write: false, metafile: true,
   bundle: true, platform: "browser", format: "iife", target: "es2022",
   jsx: "automatic", charset: "utf8", minify: true, sourcemap: false,
-  define: { __YJ_DEMO_VERSION__: JSON.stringify(version), "process.env.NODE_ENV": '"production"', localStorage: "yjDemoSessionStorage", "globalThis.localStorage": "yjDemoSessionStorage" },
+  define: { __YJ_DEMO_VERSION__: JSON.stringify(version), "process.env.NODE_ENV": '"production"', "window.localStorage": "yjDemoSessionStorage" },
   inject: [fromDemo("preferences.ts")], plugins: [offline],
 });
 

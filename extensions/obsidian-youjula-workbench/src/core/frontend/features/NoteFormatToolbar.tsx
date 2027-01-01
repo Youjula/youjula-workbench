@@ -1,3 +1,4 @@
+import { viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:NoteFormatToolbar
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/NoteFormatToolbar.tsx:richToolbar
@@ -113,16 +114,17 @@ export function NoteFormatToolbar({
     };
 
     placePopover();
-    const ro = new ResizeObserver(placePopover);
+    const view = viewWindow(tb);
+    const ro = new view.ResizeObserver(placePopover);
     ro.observe(tb);
     const dialogEl = tb.closest<HTMLElement>(".node-dialog");
     if (dialogEl) ro.observe(dialogEl);
     const unsubHost = subscribeHostResize(placePopover);
-    window.addEventListener("resize", placePopover);
+    view.addEventListener("resize", placePopover);
     return () => {
       ro.disconnect();
       unsubHost();
-      window.removeEventListener("resize", placePopover);
+      view.removeEventListener("resize", placePopover);
     };
   }, [mode, popover]);
 
@@ -212,18 +214,19 @@ export function NoteFormatToolbar({
       `[data-node="${CSS.escape(cardId)}"]`,
     );
     const canvasTarget = portalRoot.querySelector<HTMLElement>(".canvas");
-    const ro = new ResizeObserver(reposition);
+    const view = viewWindow(tb);
+    const ro = new view.ResizeObserver(reposition);
     ro.observe(tb);
     if (cardTarget) ro.observe(cardTarget);
     if (canvasTarget) ro.observe(canvasTarget);
     const unsubHost = subscribeHostResize(reposition);
     const unsubVp = isViewportHost(w) ? w.subscribeViewport(reposition) : undefined;
-    window.addEventListener("resize", reposition);
+    view.addEventListener("resize", reposition);
     return () => {
       ro.disconnect();
       unsubHost();
       unsubVp?.();
-      window.removeEventListener("resize", reposition);
+      view.removeEventListener("resize", reposition);
     };
   }, [mode, cardId, w]);
 

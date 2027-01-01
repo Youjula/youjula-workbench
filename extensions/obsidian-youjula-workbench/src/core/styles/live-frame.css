@@ -330,7 +330,7 @@
 }
 
 .youjula-workbench-root .yj-live-md[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .youjula-workbench-root .yj-live-md > :first-child {

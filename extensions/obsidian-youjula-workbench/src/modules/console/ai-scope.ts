@@ -123,7 +123,9 @@ export function buildAiScopeSnapshot(
     } else {
       destinationLabel = (getUiLanguage() === "en" ? `OpenAI-compatible · ${new URL(settings.openaiBaseUrl).host}` : `OpenAI 兼容 · ${new URL(settings.openaiBaseUrl).host}`);
     }
-  } catch {}
+  } catch {
+    // Incomplete provider URLs are common during editing. Keep the provider name only.
+  }
 
   const imageCount = packed.filter((c) => Boolean(c.imageDataUrl)).length;
 

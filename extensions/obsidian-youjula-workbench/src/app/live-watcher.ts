@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import type { App, MarkdownRenderer, Component, Notice, TAbstractFile, TFile } from "obsidian";
 import type { VaultStore } from "../modules/vault/index.ts";
@@ -194,8 +195,8 @@ export function createVaultLiveWatcher(
     if (!norm) return;
     const key = norm.toLowerCase();
     const prev = sessionSyncTimers.get(key);
-    if (prev) clearTimeout(prev);
-    const timer = setTimeout(() => {
+    if (prev) runtimeTimers.clearTimeout(prev);
+    const timer = runtimeTimers.setTimeout(() => {
       sessionSyncTimers.delete(key);
       void syncLiveFileNow(norm);
     }, 150);
@@ -204,7 +205,7 @@ export function createVaultLiveWatcher(
 
   const pollWatchedFiles = async (): Promise<void> => {
     if (disposed) return;
-    if (typeof document !== "undefined" && document.hidden) return;
+    if (typeof activeDocument !== "undefined" && activeDocument.hidden) return;
     for (const entry of [...watchedLivePaths.values()]) {
       if (disposed) return;
       if (entry.vaultScope !== vaultScope) continue;
@@ -250,19 +251,19 @@ export function createVaultLiveWatcher(
   if (typeof window !== "undefined") {
     window.addEventListener("focus", onWindowFocus);
   }
-  const pollTimer = setInterval(() => {
+  const pollTimer = runtimeTimers.setInterval(() => {
     void pollWatchedFiles();
   }, 2500);
 
   const clearTimersForKey = (key: string): void => {
     const prevTimer = modifyTimers.get(key);
     if (prevTimer) {
-      clearTimeout(prevTimer);
+      runtimeTimers.clearTimeout(prevTimer);
       modifyTimers.delete(key);
     }
     const prevSync = sessionSyncTimers.get(key);
     if (prevSync) {
-      clearTimeout(prevSync);
+      runtimeTimers.clearTimeout(prevSync);
       sessionSyncTimers.delete(key);
     }
   };
@@ -282,8 +283,8 @@ export function createVaultLiveWatcher(
       if (file.extension.toLowerCase() !== "md") return;
       const key = normalizeRel(normalizePath, file.path).toLowerCase();
       const prevTimer = modifyTimers.get(key);
-      if (prevTimer) clearTimeout(prevTimer);
-      const timer = setTimeout(() => {
+      if (prevTimer) runtimeTimers.clearTimeout(prevTimer);
+      const timer = runtimeTimers.setTimeout(() => {
         modifyTimers.delete(key);
         void store.syncExternalMarkdownModify(file.path).catch(() => {});
       }, 180);
@@ -317,12 +318,12 @@ export function createVaultLiveWatcher(
     dispose(): void {
       disposed = true;
       watcherGeneration += 1;
-      clearInterval(pollTimer);
+      runtimeTimers.clearInterval(pollTimer);
       if (typeof window !== "undefined") {
         window.removeEventListener("focus", onWindowFocus);
       }
-      for (const timer of modifyTimers.values()) clearTimeout(timer);
-      for (const timer of sessionSyncTimers.values()) clearTimeout(timer);
+      for (const timer of modifyTimers.values()) runtimeTimers.clearTimeout(timer);
+      for (const timer of sessionSyncTimers.values()) runtimeTimers.clearTimeout(timer);
       modifyTimers.clear();
       sessionSyncTimers.clear();
       watchedLivePaths.clear();

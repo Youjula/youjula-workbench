@@ -47,11 +47,12 @@ export function CanvasSearchModal({
 
   useEffect(() => {
     if (!search.searchOpen) return;
-    const raf = requestAnimationFrame(() => {
+    const view = inputRef.current?.ownerDocument.defaultView ?? window;
+    const raf = view.requestAnimationFrame(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     });
-    return () => cancelAnimationFrame(raf);
+    return () => view.cancelAnimationFrame(raf);
   }, [search.searchOpen]);
 
   useEffect(() => {

@@ -65,12 +65,12 @@ export function detectBlockedUrl(url: URL): string | null {
 /** Detect unmistakable hard CAPTCHA/risk gates safe to run before state extraction. */
 export function detectHardBlock(html: string, finalUrl: string): string | null {
   let host = "";
-  try {
+  if (URL.canParse(finalUrl)) {
     const u = new URL(finalUrl);
     host = u.hostname.toLowerCase();
     const urlBlocked = detectBlockedUrl(u);
     if (urlBlocked) return urlBlocked;
-  } catch {}
+  }
 
   if (!html) return null;
 
@@ -116,10 +116,7 @@ export function detectBlockedPage(html: string, finalUrl: string): string | null
   const hard = detectHardBlock(html, finalUrl);
   if (hard) return hard;
 
-  let host = "";
-  try {
-    host = new URL(finalUrl).hostname.toLowerCase();
-  } catch {}
+  const host = URL.canParse(finalUrl) ? new URL(finalUrl).hostname.toLowerCase() : "";
 
   if (!html) return null;
 
@@ -197,6 +194,12 @@ export function parseStateJson(raw: string): unknown {
     (token) => (token === "undefined" ? "null" : token),
   );
   return JSON.parse(normalized);
+}
+
+// Missing IDs are optional. A supplied object or array must never match the target.
+export function matchesPlatformId(raw: unknown, expected: string): boolean {
+  if (raw == null || raw === "") return true;
+  return (typeof raw === "string" || typeof raw === "number") && String(raw).toLowerCase() === expected;
 }
 
 /** Normalize protocol-relative image URLs and enforce public http(s) SSRF constraints. */

@@ -43,10 +43,10 @@ function Guide({ close }: { close: () => void }) {
       <h2>{uiText("试试把灵感整理成稿")}</h2>
       <p>{uiText("从「切换示例」选一个场景。来回切换时，刚才的修改都会保留。")}</p>
       <ol>
-        <li><b>{uiText("收集素材")}</b>　{uiText("在时间轴写一条闪念，或在画布空白处粘贴文字和网址。")}</li>
-        <li><b>{uiText("整理画板")}</b>　{uiText("拖动卡片，双击便签编辑。从卡片右侧圆点拖向另一张卡，就能建立连线。")}</li>
-        <li><b>{uiText("复用资料")}</b>　{uiText("点放大镜搜「{}」，回车跳转，Shift + 回车引用到当前板。", sourceLanguage === "en" ? "eclipse" : "月食")}</li>
-        <li><b>{uiText("带走文稿")}</b>　{uiText("选择卡片后导出 Markdown，未选择时导出整张画板。文稿也会复制到剪贴板。")}</li>
+        <li><b>{uiText("收集素材")}</b>{" "}{uiText("在时间轴写一条闪念，或在画布空白处粘贴文字和网址。")}</li>
+        <li><b>{uiText("整理画板")}</b>{" "}{uiText("拖动卡片，双击便签编辑。从卡片右侧圆点拖向另一张卡，就能建立连线。")}</li>
+        <li><b>{uiText("复用资料")}</b>{" "}{uiText("点放大镜搜「{}」，回车跳转，Shift + 回车引用到当前板。", sourceLanguage === "en" ? "eclipse" : "月食")}</li>
+        <li><b>{uiText("带走文稿")}</b>{" "}{uiText("选择卡片后导出 Markdown，未选择时导出整张画板。文稿也会复制到剪贴板。")}</li>
       </ol>
       <p>{uiText("内容只在当前页面内，刷新或重置后清空。体验版不连接你的笔记库，不抓取网页或调用 AI。建议使用电脑体验。")}</p>
       <div className="yj-demo-resources">
@@ -77,14 +77,14 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
   const escapeBoard = useRef<(() => boolean) | null>(null);
   const escapeTimeline = useRef<(() => boolean) | null>(null);
   const notify = useCallback((text: string) => {
-    clearTimeout(timer.current);
+    window.clearTimeout(timer.current);
     setMessage(text);
     timer.current = window.setTimeout(() => setMessage(""), 3500);
   }, []);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const showBoard = useCallback(async () => {
     setTimeline(false);
-    requestAnimationFrame(() => w?.getHostRoot()?.querySelector<HTMLElement>(".canvas")?.focus({ preventScroll: true }));
+    window.requestAnimationFrame(() => w?.getHostRoot()?.querySelector<HTMLElement>(".canvas")?.focus({ preventScroll: true }));
   }, [w]);
   const updateSettings = async (next: typeof settings) => {
     setSettings(next);
@@ -166,7 +166,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       const unsub = w.subscribe(() => {
         if (!w.writable) return;
         unsub();
-        requestAnimationFrame(ready);
+        window.requestAnimationFrame(ready);
       });
       signal.addEventListener("abort", unsub);
     }
@@ -175,7 +175,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       void showBoard();
       void w.refresh().then(() => {
         if (w.active && w.openBoard(w.active)) {
-          requestAnimationFrame(() => host.querySelector<HTMLButtonElement>(uiText("[aria-label=\"适配全部\"]"))?.click());
+          window.requestAnimationFrame(() => host.querySelector<HTMLButtonElement>(uiText("[aria-label=\"适配全部\"]"))?.click());
         }
       });
     }, { signal });
@@ -189,7 +189,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
     const controller = new AbortController();
     const { signal } = controller;
     host.addEventListener("yj:frame-ai-action", (e) => {
-      const { frameId, mode } = (e as CustomEvent).detail;
+      const { frameId, mode } = (e as CustomEvent<{frameId: string; mode: string}>).detail;
       if (mode === "converge") void download([frameId]);
     }, { signal });
     window.addEventListener("keydown", (e) => {
@@ -205,7 +205,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         return;
       }
       if (inTimeline || !(e.metaKey || e.ctrlKey) || e.altKey || w.screen !== "canvas") return;
-      if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')) return;
+      if (e.target instanceof window.Element && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')) return;
       const key = e.key.toLowerCase();
       if (key === "f" && !e.shiftKey) {
         e.preventDefault();
@@ -216,9 +216,9 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       }
     }, { signal });
     host.addEventListener("keydown", (e) => {
-      if (e instanceof KeyboardEvent && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" &&
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" &&
         !e.isComposing && !e.altKey && !e.shiftKey && w.selected.length &&
-        !(e.target instanceof Element && e.target.closest("input,textarea,[contenteditable=true]"))) {
+        !(e.target instanceof window.Element && e.target.closest("input,textarea,[contenteditable=true]"))) {
         e.preventDefault();
         e.stopPropagation();
         notify(uiText("在线体验版未连接 AI 服务"));
@@ -245,7 +245,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
       <span className="yj-demo-note">{uiText("仅本页保存，刷新后重置")}</span>
       <div className="yj-demo-actions">
         {inTimeline
-          ? <button aria-label={uiText("返回画板")} onClick={showBoard}><ArrowLeft/>{uiText("返回画板")}</button>
+          ? <button aria-label={uiText("返回画板")} onClick={() => void showBoard()}><ArrowLeft/>{uiText("返回画板")}</button>
           : <button className="yj-demo-choose" aria-label={uiText("切换示例")} onClick={() => {
               w?.getHostRoot()?.dispatchEvent(new Event("yj:open-examples"));
             }}><PanelsTopLeft/>{uiText("切换示例")}</button>}
@@ -259,7 +259,7 @@ function DemoApp({ data, events }: { data: Demo; events: EventTarget }) {
         <button aria-label={uiText("切换主题")} title={dark ? uiText("切换浅色") : uiText("切换深色")}
           onClick={() => setDark(document.body.classList.toggle("theme-dark"))}>{dark ? <Sun/> : <Moon/>}</button>
         {document.fullscreenEnabled && <button className="yj-demo-full" aria-label={full ? uiText("退出全屏") : uiText("全屏")}
-          title={full ? uiText("退出全屏") : uiText("全屏")} onClick={toggleFull}>{full ? <Minimize/> : <Maximize/>}</button>}
+          title={full ? uiText("退出全屏") : uiText("全屏")} onClick={() => void toggleFull()}>{full ? <Minimize/> : <Maximize/>}</button>}
         <button aria-label={uiText("重置示例")} title={uiText("重置全部示例")} onClick={reset}><RotateCcw/><span>{uiText("重置示例")}</span></button>
         {!inTimeline && <button className="yj-demo-download" aria-label={uiText("导出 Markdown")}
           title={uiText("下载选中卡片或整张画板，并复制文稿")} disabled={exporting || !w}

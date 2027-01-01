@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../../shared/index.ts";
 import type { LinkPort } from "./linkImport";
 
 // Presentation measurements are optional; the persistence layer owns permission
@@ -15,7 +16,7 @@ export function registerLinkHeight(
   id: string,
   read: (version?: string) => Promise<number | undefined>,
 ) {
-  const map = readers.get(w) ?? new Map();
+  const map = readers.get(w) ?? new Map<string, typeof read>();
   readers.set(w, map);
   map.set(id, read);
   return () => {
@@ -27,7 +28,7 @@ export function registerLinkHeightSync(
   id: string,
   read: () => number | undefined,
 ) {
-  const map = syncReaders.get(w) ?? new Map();
+  const map = syncReaders.get(w) ?? new Map<string, typeof read>();
   syncReaders.set(w, map);
   map.set(id, read);
   return () => {
@@ -66,16 +67,15 @@ export function waitForLinkCardHeight(
   if (!element || blocked()) return Promise.resolve(undefined);
   if (isReady() && matches()) return Promise.resolve(read());
   return new Promise((resolve) => {
-    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb: () => void) => setTimeout(cb, 16) as unknown as number;
-    const caf = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : (id: number) => clearTimeout(id);
+    const view = element.ownerDocument?.defaultView;
     const watched = new Set<HTMLImageElement>();
-    let frame = 0;
+    let cancelFrame: (() => void) | undefined;
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
-      clearTimeout(timer);
-      if (frame) caf(frame);
+      runtimeTimers.clearTimeout(timer);
+      cancelFrame?.();
       observer?.disconnect();
       for (const img of watched) {
         img.removeEventListener("load", schedule);
@@ -93,17 +93,24 @@ export function waitForLinkCardHeight(
       }
     };
     const check = () => {
-      frame = 0;
+      cancelFrame = undefined;
       if (done) return;
       if (blocked() || (isReady() && matches())) return finish();
       watchImages();
     };
     function schedule() {
-      if (!done && !frame) frame = raf(check);
+      if (done || cancelFrame) return;
+      if (view?.requestAnimationFrame) {
+        const frame = view.requestAnimationFrame(check);
+        cancelFrame = () => view.cancelAnimationFrame(frame);
+      } else {
+        const frame = runtimeTimers.setTimeout(check, 16);
+        cancelFrame = () => runtimeTimers.clearTimeout(frame);
+      }
     }
-    const timer = setTimeout(finish, Math.max(0, maxWaitMs));
-    const observer =
-      typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
+    const timer = runtimeTimers.setTimeout(finish, Math.max(0, maxWaitMs));
+    const Observer = view?.MutationObserver ?? (typeof MutationObserver === "function" ? MutationObserver : null);
+    const observer = Observer ? new Observer(schedule) : null;
     observer?.observe(element, { subtree: true, childList: true, attributes: true, attributeFilter: PENDING_ATTRS });
     watchImages();
     schedule();

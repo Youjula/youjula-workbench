@@ -12,7 +12,7 @@ export function buildExampleBoard(key: ExampleKey, boardId: string, coverId: str
 
   // Use the language recorded on the command, even if the interface changed after the click.
   const copy = (zh: string, en: string) => language === "en" ? en : zh;
-  const id = () => globalThis.crypto.randomUUID();
+  const id = () => crypto.randomUUID();
   const sources: NewSource[] = [];
   const placements: Placement[] = [];
   const relations: Relation[] = [];

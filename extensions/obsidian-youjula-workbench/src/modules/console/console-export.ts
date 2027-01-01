@@ -274,7 +274,7 @@ export function splitPlainMarkdownIntoCards(
         extractHeadingOrFirstTitle(body, isChecklist ? tr("待办清单", "Checklist") : (getUiLanguage() === "en" ? `Point ${idx + 1}` : `要点 ${idx + 1}`));
       return {
         title,
-        kind: (isChecklist ? "checklist" : "note") as "note" | "checklist",
+        kind: isChecklist ? "checklist" : "note",
         body: isChecklist ? taskLines.map((l) => l.trim()).join("\n") : body,
       };
     })
@@ -461,7 +461,7 @@ export function computeMultiCardPlacements(
       }
       free = candidates.find((c) => !overlaps(c.x, c.y, w, h)) ?? { x: Math.round(maxRight + gap), y: minTop };
     }
-    const placement: Placement = { id: globalThis.crypto.randomUUID(), sourceId: sourceIds[idx], boardId, x: free.x, y: free.y, w, h };
+    const placement: Placement = { id: crypto.randomUUID(), sourceId: sourceIds[idx], boardId, x: free.x, y: free.y, w, h };
     created.push(placement);
     occupied.push({ x: placement.x, y: placement.y, w: placement.w, h: placement.h });
   }

@@ -9,11 +9,11 @@
   background: var(--yj-accent-soft, rgba(129, 140, 248, 0.16));
 }
 
-.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))) {
+.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not([data-cockpit])) {
   border-color: var(--yj-border-subtle, #272a33);
 }
 
-.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not(:has(> .yj-cockpit-zone))):hover {
+.theme-dark .youjula-workbench-root .card:where(:not(.frame):not(.cast):not(.image):not(.video):not(.selected):not([data-cockpit])):hover {
   border-color: var(--yj-border, #323640);
 }
 

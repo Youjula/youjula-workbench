@@ -157,13 +157,14 @@ export function CanvasUnsortedTray({
 
   useEffect(() => {
     if (!unsortedOpen || selectedKeys.length === 0) return;
+    const view = trayRef.current?.ownerDocument.defaultView ?? window;
     const onOutsidePointerDown = (e: PointerEvent) => {
-      if (trayRef.current && e.target instanceof Node && !trayRef.current.contains(e.target)) {
+      if (trayRef.current && !e.composedPath().includes(trayRef.current)) {
         setSelectedKeys([]);
       }
     };
-    window.addEventListener("pointerdown", onOutsidePointerDown, true);
-    return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
+    view.addEventListener("pointerdown", onOutsidePointerDown, true);
+    return () => view.removeEventListener("pointerdown", onOutsidePointerDown, true);
   }, [unsortedOpen, selectedKeys.length]);
 
   const handleSelectCard = (e: React.MouseEvent<HTMLElement>, key: string) => {
@@ -255,7 +256,8 @@ export function CanvasUnsortedTray({
           onPointerDownCapture={() => onFocusOverlay?.()}
           onKeyDownCapture={(e) => {
             const target = e.target;
-            if (target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+            const view = e.currentTarget.ownerDocument.defaultView ?? window;
+            if (target instanceof view.Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
             if (e.key === "Escape") {
               e.preventDefault();
               e.stopPropagation();

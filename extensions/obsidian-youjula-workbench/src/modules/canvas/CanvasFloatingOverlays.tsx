@@ -67,7 +67,7 @@ export function CanvasFloatingOverlays({
 }) {
   const [promptModalText, setPromptModalText] = useState<string | null>(null);
   const [recopied, setRecopied] = useState(false);
-  const recopyTimerRef = useRef<number | null>(null);
+  const cancelRecopyTimer = useRef<(() => void) | null>(null);
 
   const mountedCardIdByPath = useMemo(() => {
     const map = new Map<string, string>();
@@ -107,6 +107,7 @@ export function CanvasFloatingOverlays({
 
   useEffect(() => {
     if (promptModalText === null) return;
+    const view = fileInputRef.current?.ownerDocument.defaultView ?? window;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -114,31 +115,29 @@ export function CanvasFloatingOverlays({
         setPromptModalText(null);
       }
     };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [promptModalText]);
+    view.addEventListener("keydown", onKey, true);
+    return () => view.removeEventListener("keydown", onKey, true);
+  }, [promptModalText, fileInputRef]);
 
-  useEffect(() => {
-    return () => {
-      if (recopyTimerRef.current !== null) {
-        window.clearTimeout(recopyTimerRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => () => cancelRecopyTimer.current?.(), []);
 
   const handleRecopy = async () => {
     if (!promptModalText) return;
     try {
       await writeClipboardText(promptModalText);
+      const view = fileInputRef.current?.ownerDocument.defaultView;
+      if (!view) return;
       setRecopied(true);
-      if (recopyTimerRef.current !== null) {
-        window.clearTimeout(recopyTimerRef.current);
-      }
-      recopyTimerRef.current = window.setTimeout(() => {
-        recopyTimerRef.current = null;
+      cancelRecopyTimer.current?.();
+      const timer = view.setTimeout(() => {
+        cancelRecopyTimer.current = null;
         setRecopied(false);
       }, 1500);
-    } catch {}
+      cancelRecopyTimer.current = () => view.clearTimeout(timer);
+    } catch {
+      setRecopied(false);
+      pushToast(uiText("复制失败；请选中文字手动复制，草稿仍保留"));
+    }
   };
 
   return (

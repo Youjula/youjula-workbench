@@ -91,9 +91,9 @@ function sortCardsTopologically(
 }
 
 function sanitizeBaseFilename(raw: string): string {
-  const clean = (raw || "")
-    .trim()
-    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
+  const clean = Array.from((raw || "").trim(), (ch) => ch.charCodeAt(0) < 32 ? "-" : ch)
+    .join("")
+    .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^[-.]+|[-.]+$/g, "")

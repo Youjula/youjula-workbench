@@ -60,9 +60,7 @@ export function isSafeRichColor(raw: string): string | null {
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   const hex6 = /^#([0-9a-f]{6})$/i.exec(s);
-  if (hex6) {
-    return `#${hex6[1].toLowerCase()}`;
-  }
+  if (hex6) return `#${hex6[1].toLowerCase()}`;
   const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(?:1|1\.0+|0?\.\d+))?\s*\)$/i.exec(
     s,
   );
@@ -77,16 +75,17 @@ export function isSafeRichColor(raw: string): string | null {
 
 export function isSafeRichHref(raw: string): string | null {
   const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (/[\x00-\x20\x7f<>]/.test(trimmed)) return null;
+  if (!trimmed || /[<>]/.test(trimmed)) return null;
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 32 || code === 127) return null;
+  }
   if (trimmed.startsWith("//") || (trimmed.startsWith("/") && trimmed.includes("\\"))) return null;
   if (trimmed.startsWith("/") || trimmed.startsWith("#")) return trimmed;
   if (/^(?:https?|mailto):/i.test(trimmed)) {
     try {
       const u = new URL(trimmed);
-      if (u.protocol === "http:" || u.protocol === "https:" || u.protocol === "mailto:") {
-        return trimmed;
-      }
+      if (["http:", "https:", "mailto:"].includes(u.protocol)) return trimmed;
     } catch {
       return null;
     }

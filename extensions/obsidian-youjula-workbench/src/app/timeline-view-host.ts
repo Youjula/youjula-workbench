@@ -17,6 +17,7 @@ export interface TimelineViewDeps {
   app: App;
   leaf: WorkspaceLeaf;
   contentEl: HTMLElement;
+  isActive: () => boolean;
   emptyContent: () => void;
   service: TimelineService;
   plugin: TimelineHostPlugin;
@@ -25,6 +26,7 @@ export interface TimelineViewDeps {
 
 export class TimelineViewController {
   private root: Root | null = null;
+  private cancelFocus: (() => void) | null = null;
   private refreshSignal = 0;
   private quickCaptureFocusSignal = 0;
   private closeLightboxHandler: (() => boolean) | null = null;
@@ -36,8 +38,8 @@ export class TimelineViewController {
   }
 
   private handleEscape(evt: KeyboardEvent): false | undefined {
-    if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return undefined;
-    if (document.querySelector(".modal-container, .prompt")) return undefined;
+    if (!this.deps.isActive()) return undefined;
+    if (this.deps.contentEl.ownerDocument.querySelector(".modal-container, .prompt")) return undefined;
     if (this.closeLightboxHandler?.()) {
       evt.preventDefault();
       this.deps.contentEl
@@ -46,7 +48,7 @@ export class TimelineViewController {
       return false;
     }
     // Keep focus inside Timeline instead of letting Obsidian's global Escape handler bounce activeLeaf.
-    if (this.deps.contentEl.contains(document.activeElement)) {
+    if (this.deps.contentEl.contains(this.deps.contentEl.ownerDocument.activeElement)) {
       return false;
     }
     return undefined;
@@ -84,16 +86,21 @@ export class TimelineViewController {
     this.deps.emptyContent();
     this.root = createRoot(this.deps.contentEl);
     this.render();
-    setTimeout(() => {
-      if (this.deps.app.workspace.activeLeaf === this.deps.leaf) {
+    const owner = this.deps.contentEl.win;
+    const timer = owner.setTimeout(() => {
+      this.cancelFocus = null;
+      if (this.deps.isActive()) {
         this.deps.contentEl
           .querySelector<HTMLElement>(".youjula-timeline-root")
           ?.focus({ preventScroll: true });
       }
     }, 60);
+    this.cancelFocus = () => owner.clearTimeout(timer);
   }
 
   async close(): Promise<void> {
+    this.cancelFocus?.();
+    this.cancelFocus = null;
     this.closeLightboxHandler = null;
     this.root?.unmount();
     this.root = null;

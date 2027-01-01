@@ -47,15 +47,15 @@ export function useWorkbenchShell({
 }) {
   // Warn before closing window with unsaved drafts.
   useEffect(() => {
+    const view = mainRef.current?.ownerDocument.defaultView ?? window;
     const before = (e: BeforeUnloadEvent) => {
       if (w.busy || w.hasDirty()) {
         e.preventDefault();
-        e.returnValue = "";
       }
     };
-    window.addEventListener("beforeunload", before);
-    return () => window.removeEventListener("beforeunload", before);
-  }, [w]);
+    view.addEventListener("beforeunload", before);
+    return () => view.removeEventListener("beforeunload", before);
+  }, [w, mainRef]);
 
   // Measure console dock geometry so canvas-region & minimap stay flush without overlap.
   const [geometry, setGeometry] = useState(() => {
@@ -93,14 +93,15 @@ export function useWorkbenchShell({
       );
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const view = panelEl.ownerDocument.defaultView ?? window;
+    const observer = new view.ResizeObserver(measure);
     observer.observe(panelEl);
     const unsubHostResize = subscribeHostResize(measure);
-    window.addEventListener("resize", measure);
+    view.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
       unsubHostResize();
-      window.removeEventListener("resize", measure);
+      view.removeEventListener("resize", measure);
     };
   }, [mainRef, w.panel.mode, w.panel.collapsed, w.panel.w]);
 
@@ -156,9 +157,10 @@ export function useWorkbenchShell({
 
   // Close popovers on outside pointerdown or Escape; `[` toggles bottom palette.
   useEffect(() => {
+    const view = mainRef.current?.ownerDocument.defaultView ?? window;
     const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Element | null;
-      if (!target) return;
+      const target = e.target;
+      if (!(target instanceof view.Element)) return;
       if (
         openPopover &&
         !target.closest("[data-yj-popover]") &&
@@ -203,14 +205,14 @@ export function useWorkbenchShell({
       ) {
         const target = e.target;
         if (
-          target instanceof Element &&
+          target instanceof view.Element &&
           target.closest(
             'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
           )
         ) {
           return;
         }
-        if (document.querySelector(".modal-container, .prompt")) return;
+        if (view.document.querySelector(".modal-container, .prompt")) return;
         const cur = w.state.boards.find((b) => b.id === w.active);
         if (cur?.parentBoardId) {
           e.preventDefault();
@@ -222,14 +224,14 @@ export function useWorkbenchShell({
       if (e.isComposing || w.screen !== "canvas") return;
       const target = e.target;
       if (
-        target instanceof Element &&
+        target instanceof view.Element &&
         target.closest(
           'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
         )
       ) {
         return;
       }
-      if (document.querySelector(".modal-container, .prompt")) return;
+      if (view.document.querySelector(".modal-container, .prompt")) return;
       e.preventDefault();
       setPaletteHidden((prev) => {
         if (!prev && openPopover === "library") setOpenPopover(null);
@@ -237,13 +239,14 @@ export function useWorkbenchShell({
       });
     };
 
-    document.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
+    view.document.addEventListener("pointerdown", onPointerDown);
+    view.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
+      view.document.removeEventListener("pointerdown", onPointerDown);
+      view.removeEventListener("keydown", onKeyDown);
     };
   }, [
+    mainRef,
     openPopover,
     liveFrameOpen,
     onCloseLiveFrame,
@@ -255,7 +258,7 @@ export function useWorkbenchShell({
   ]);
 
   const [toast, setToast] = useState<ToastNotice | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
+  const cancelToastTimer = useRef<(() => void) | null>(null);
 
   const pushToast = useCallback(
     (
@@ -263,26 +266,21 @@ export function useWorkbenchShell({
       onUndo?: () => Promise<void>,
       undoLabel = uiText("撤销"),
     ) => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
+      cancelToastTimer.current?.();
       setToast({ message, onUndo, undoLabel });
-      toastTimerRef.current = window.setTimeout(() => {
+      const view = mainRef.current?.ownerDocument.defaultView ?? window;
+      const timer = view.setTimeout(() => {
+        cancelToastTimer.current = null;
         setToast(null);
       }, onUndo ? 4500 : 2400);
+      cancelToastTimer.current = () => view.clearTimeout(timer);
     },
-    [],
+    [mainRef],
   );
 
   const clearToast = useCallback(() => setToast(null), []);
 
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => () => cancelToastTimer.current?.(), []);
 
   const consoleWidth = w.panel.collapsed ? 0 : geometry.width;
   const canvasOverlay = useMemo(

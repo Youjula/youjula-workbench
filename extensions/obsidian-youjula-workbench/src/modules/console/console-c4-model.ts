@@ -276,10 +276,8 @@ function summarizeSourceMeta(kind: string, v: Version | undefined): string {
   if (!v) return kind;
   if (kind === "link") {
     const urlStr = v.link?.originalUrl;
-    if (urlStr) {
-      try {
-        return new URL(urlStr).hostname || v.link?.siteName || tr("链接", "Link");
-      } catch {}
+    if (urlStr && URL.canParse(urlStr)) {
+      return new URL(urlStr).hostname || v.link?.siteName || tr("链接", "Link");
     }
     return v.link?.siteName || tr("链接", "Link");
   }
@@ -428,7 +426,7 @@ export function computeBatchPlacements(
   boardId: string,
   sources: Array<{ id: string; kind: string }>,
   existingPlacements: Placement[],
-  generateId: () => string = () => globalThis.crypto.randomUUID(),
+  generateId: () => string = () => crypto.randomUUID(),
 ): Placement[] {
   const boardItems = existingPlacements.filter(
     (p) => p.boardId === boardId && !p.frame,

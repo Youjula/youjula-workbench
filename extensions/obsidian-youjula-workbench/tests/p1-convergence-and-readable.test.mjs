@@ -246,8 +246,15 @@ test("extractReadableMarkdownFromHtml & VaultStore background link-readable cach
   const vaultRoot = await mkdtemp(join(tmpdir(), "yj-p1-readable-"));
   try {
     let readableFetchCount = 0;
+    let snapshotWritten = false;
+    const port = createDiskPort(vaultRoot);
+    const writeText = port.writeText;
+    port.writeText = async (path, text) => {
+      await writeText(path, text);
+      if (path.includes("/link-snapshots/") && path.endsWith(".md")) snapshotWritten = true;
+    };
     const store = new mod.VaultStore(
-      createDiskPort(vaultRoot),
+      port,
       {
         statePath: ".obsidian/plugins/youjula-workbench/state.json",
         notesRootDir: "Youjula Workbench/画板",
@@ -290,8 +297,12 @@ test("extractReadableMarkdownFromHtml & VaultStore background link-readable cach
     });
     assert.equal(prevRes.status, 200);
 
-    // Allow background warm microtask to complete
-    await new Promise((r) => setTimeout(r, 60));
+    // Wait for the real background disk write before going offline.
+    const deadline = Date.now() + 2000;
+    while (!snapshotWritten && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    assert.ok(snapshotWritten, "Background warm-up must persist the Markdown snapshot");
     assert.equal(readableFetchCount, 1, "Background warm-up should have fetched & cached snapshot once");
 
     // 2) Disconnect network (set resolver to throwing offline stub) and query /api/link-readable!

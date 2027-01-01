@@ -1,3 +1,4 @@
+import { viewTimeout } from "../application/viewWindow";
 // yj-patch: uiLanguage:ChecklistCard
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/ChecklistCard.tsx:checklist
@@ -49,7 +50,7 @@ export function ChecklistCard({
   const readonly = Boolean(card.versionId) || !writable;
   const draft = { value: draftValue, dirty: draftDirty };
 
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveTimerRef = useRef<(() => void) | null>(null);
   const itemRefs = useRef<Map<number, HTMLInputElement>>(new Map());
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const rootElRef = useRef<HTMLDivElement>(null);
@@ -59,7 +60,7 @@ export function ChecklistCard({
   draftDirtyRef.current = draft.dirty;
   const prevExternalTextRef = useRef(draft.value);
   const [externalRollback, setExternalRollback] = useState<string | null>(null);
-  const [justSynced, setJustSynced] = useExternalSyncPulse(card, draftDirtyRef, (event) =>
+  const [justSynced, setJustSynced] = useExternalSyncPulse(card, draftDirtyRef, rootElRef, (event) =>
     setExternalRollback(event.prevText),
   );
   const { copied, copyForAgent } = useAgentHandoff(w, card, rootElRef);
@@ -67,7 +68,7 @@ export function ChecklistCard({
 
   useEffect(() => {
     return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveTimerRef.current?.();
     };
   }, []);
 
@@ -190,13 +191,13 @@ export function ChecklistCard({
     const md = serializeChecklistMarkdown(nextLines);
     w.edit(card, md);
     if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current();
       saveTimerRef.current = null;
     }
     if (immediate) {
       void w.saveSource(card);
     } else {
-      saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = viewTimeout(rootElRef.current, () => {
         saveTimerRef.current = null;
         void w.saveSource(card);
       }, 500);
@@ -388,13 +389,13 @@ export function ChecklistCard({
                 }}
                 onBlur={(e) => {
                   if (
-                    e.relatedTarget instanceof Node &&
+                    e.relatedTarget &&
                     rootElRef.current?.contains(e.relatedTarget)
                   ) {
                     return;
                   }
                   if (saveTimerRef.current) {
-                    clearTimeout(saveTimerRef.current);
+                    saveTimerRef.current();
                     saveTimerRef.current = null;
                     void w.saveSource(card);
                   }

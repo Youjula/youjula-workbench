@@ -80,9 +80,10 @@ export function SettingsConnectionFields({
           onPatchAiSettings({ [fieldKey]: e.target.value });
         }}
         onBlur={(e) => {
+          const view = e.currentTarget.ownerDocument.defaultView;
           const nextTarget = e.relatedTarget;
           if (
-            nextTarget instanceof Element &&
+            view && nextTarget instanceof view.Element &&
             nextTarget.closest(".yj-preset-chip, .yj-set-icon-btn, .yj-btn-test")
           ) {
             return;
@@ -223,7 +224,7 @@ export function SettingsConnectionFields({
                   key={preset.id}
                   type="button"
                   className={`yj-preset-chip ${activePresetId === preset.id ? "active" : ""}`}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (preset.id === activePresetId) {
                       if (preset.id === "custom" && !aiSettings.openaiBaseUrl.trim()) {
                         openaiBaseUrlRef.current?.focus();
@@ -236,7 +237,7 @@ export function SettingsConnectionFields({
                     onClearModels();
                     onPatchAiSettings({ activeOpenAiPreset: preset.id });
                     if (preset.id === "custom") {
-                      requestAnimationFrame(() => openaiBaseUrlRef.current?.focus());
+                      e.currentTarget.ownerDocument.defaultView?.requestAnimationFrame(() => openaiBaseUrlRef.current?.focus());
                     }
                   }}
                 >

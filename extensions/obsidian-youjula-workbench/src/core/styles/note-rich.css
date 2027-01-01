@@ -47,7 +47,7 @@
 .youjula-workbench-root .card.note:hover > header span.yj-note-header-meta,
 .youjula-workbench-root .card.note:focus-within > header span.yj-note-header-meta,
 .youjula-workbench-root .react-flow__node.selected .card.note > header span.yj-note-header-meta,
-.youjula-workbench-root .card.note > header span.yj-note-header-meta:has(.is-done) {
+.youjula-workbench-root .card.note > header span.yj-note-header-meta[data-copied] {
   opacity: 1;
   pointer-events: auto;
 }
@@ -166,7 +166,6 @@
   cursor: text;
 }
 
-.youjula-workbench-root .yj-note-dialog-scroll:has(.ProseMirror:focus-visible),
 .youjula-workbench-root .yj-note-dialog-scroll:focus-within {
   outline: 2px solid var(--yj-accent, #4f46e5);
   outline-offset: 2px;

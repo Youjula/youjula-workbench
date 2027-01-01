@@ -26,7 +26,7 @@ export function extractWikipediaTitle(url: URL): { lang: string; title: string }
     return null;
   }
   title = title.trim();
-  if (!title || title.length > 255 || /[\u0000-\u001f]/.test(title) || title.includes("#")) return null;
+  if (!title || title.length > 255 || /[^\u0020-\uffff]/.test(title) || title.includes("#")) return null;
   return { lang: host[1].toLowerCase(), title };
 }
 

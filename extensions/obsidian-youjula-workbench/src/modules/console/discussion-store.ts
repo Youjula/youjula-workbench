@@ -1,5 +1,5 @@
 import type { AiProviderKind } from "../../shared/index.ts";
-import type { VaultPort } from "../vault/index.ts";
+import { DEFAULT_CONFIG_DIR, type VaultPort } from "../vault/index.ts";
 
 export interface DiscussionSourceRef {
   placementId: string;
@@ -99,7 +99,7 @@ function dirnamePosix(p: string): string {
 }
 
 function nextThreadId(): string {
-  return `thread-${globalThis.crypto.randomUUID()}`;
+  return `thread-${crypto.randomUUID()}`;
 }
 
 export function deriveThreadTitle(
@@ -206,7 +206,7 @@ export class DiscussionStore {
 
   constructor(
     private readonly port: VaultPort,
-    discussionsDir = ".obsidian/plugins/youjula-workbench/discussions",
+    discussionsDir = `${port.configDir ?? DEFAULT_CONFIG_DIR}/plugins/youjula-workbench/discussions`,
   ) {
     this.baseDir = normalizeDir(discussionsDir);
   }

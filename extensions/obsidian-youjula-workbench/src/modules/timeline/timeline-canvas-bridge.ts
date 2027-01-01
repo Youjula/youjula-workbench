@@ -70,7 +70,7 @@ export async function sendTimelineEntryToCanvas(
       if (!alreadyPlaced) {
         const spot = pickFreeSpot(board.id);
         const patchRes = await store.execute({
-          commandId: globalThis.crypto.randomUUID(),
+          commandId: crypto.randomUUID(),
           generation: 1,
           expected: {
             [`board:${board.id}`]: board.revision,
@@ -81,7 +81,7 @@ export async function sendTimelineEntryToCanvas(
             boardId: board.id,
             placements: [
               {
-                id: `tl-place-${globalThis.crypto.randomUUID()}`,
+                id: `tl-place-${crypto.randomUUID()}`,
                 boardId: board.id,
                 sourceId: existingSrc.id,
                 x: spot.x,
@@ -104,12 +104,12 @@ export async function sendTimelineEntryToCanvas(
   }
 
   // For daily memos: never move or overwrite the original daily `.md` note.
-  const sourceId = `tl-src-${globalThis.crypto.randomUUID()}`;
-  const placementId = `tl-place-${globalThis.crypto.randomUUID()}`;
+  const sourceId = `tl-src-${crypto.randomUUID()}`;
+  const placementId = `tl-place-${crypto.randomUUID()}`;
   const { cardTitle, cardText } = buildTimelineExcerptCard(entry, tr("时间轴闪念", "Timeline note"));
 
   const createRes = await store.execute({
-    commandId: globalThis.crypto.randomUUID(),
+    commandId: crypto.randomUUID(),
     generation: 1,
     expected: {},
     action: {
@@ -126,7 +126,7 @@ export async function sendTimelineEntryToCanvas(
 
   const spot = pickFreeSpot(board.id);
   const placeRes = await store.execute({
-    commandId: globalThis.crypto.randomUUID(),
+    commandId: crypto.randomUUID(),
     generation: 1,
     expected: {
       [`board:${board.id}`]: board.revision,
@@ -187,7 +187,7 @@ export async function placeTimelineEntryOnBoard(
   const prevStatus = entry.status;
   const dropX = Math.round(x);
   const dropY = Math.round(y);
-  const placementId = `unsorted-place-${globalThis.crypto.randomUUID()}`;
+  const placementId = `unsorted-place-${crypto.randomUUID()}`;
   const boardPlacements = snap.placements.filter((p) => p.boardId === board.id);
   const buildPlacements = (base: Placement): Placement[] => {
     const targetFrame = frameTarget(base, boardPlacements);
@@ -209,7 +209,7 @@ export async function placeTimelineEntryOnBoard(
             )
           : null;
       const res = await store.execute({
-        commandId: globalThis.crypto.randomUUID(),
+        commandId: crypto.randomUUID(),
         generation: 1,
         expected: {
           [`board:${board.id}`]: board.revision,
@@ -253,7 +253,7 @@ export async function placeTimelineEntryOnBoard(
       if (entry.status === "待整理") {
         try {
           await patchNoteFrontmatter(entry.path, { status: "整理中" });
-        } catch {}
+        } catch { /* Placement already committed. Keep the board refresh even if the note moved. */ }
       }
       await onRefreshWorkbench();
       return {
@@ -265,12 +265,12 @@ export async function placeTimelineEntryOnBoard(
     }
   }
 
-  const sourceId = `unsorted-src-${globalThis.crypto.randomUUID()}`;
+  const sourceId = `unsorted-src-${crypto.randomUUID()}`;
   const cardKind = entry.kind === "checklist" ? "checklist" : "note";
   const { cardTitle, cardText } = buildTimelineExcerptCard(entry, tr("待整理线索", "Inbox item"));
 
   const createRes = await store.execute({
-    commandId: globalThis.crypto.randomUUID(),
+    commandId: crypto.randomUUID(),
     generation: 1,
     expected: {},
     action: {
@@ -286,7 +286,7 @@ export async function placeTimelineEntryOnBoard(
   }
 
   const placeRes = await store.execute({
-    commandId: globalThis.crypto.randomUUID(),
+    commandId: crypto.randomUUID(),
     generation: 1,
     expected: {
       [`board:${board.id}`]: board.revision,
@@ -313,14 +313,14 @@ export async function placeTimelineEntryOnBoard(
   if (entry.status === "待整理") {
     try {
       await patchNoteFrontmatter(entry.path, { status: "整理中" });
-    } catch {}
+    } catch { /* Placement already committed. Keep the board refresh even if the note moved. */ }
   }
   try {
     const boardNotePath = await store.ensureSourceNote(sourceId);
     if (boardNotePath) {
       await patchNoteFrontmatter(boardNotePath, { status: "整理中" });
     }
-  } catch {}
+  } catch { /* Placement already committed. Keep the board refresh even if the note moved. */ }
   await onRefreshWorkbench();
   return {
     placementId,

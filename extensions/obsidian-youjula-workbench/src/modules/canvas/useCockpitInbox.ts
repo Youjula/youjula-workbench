@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { normalizeVaultRelPath } from "../../core/domain.ts";
-import { hostListVaultFiles, hostReadVaultText, hostStatVaultFile, subscribeHostVaultFileChange } from "../../shared/index.ts";
+import { getLocalStorage, hostListVaultFiles, hostReadVaultText, hostStatVaultFile, subscribeHostVaultFileChange } from "../../shared/index.ts";
 
 export const COCKPIT_INBOX_DIR = "Youjula Workbench/对话收件箱";
 const INBOX_EXTENSIONS = ["md", "txt", "jsonl"] as const;
@@ -43,9 +43,8 @@ export function resolvePendingInboxMark(
 }
 
 function loadSeenMap(boardId: string): Record<string, string> {
-  if (typeof localStorage === "undefined") return {};
   try {
-    const raw = localStorage.getItem(seenStorageKey(boardId));
+    const raw = getLocalStorage()?.getItem(seenStorageKey(boardId));
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
@@ -58,8 +57,8 @@ function loadSeenMap(boardId: string): Record<string, string> {
 }
 
 function saveSeenMap(boardId: string, map: Record<string, string>): void {
-  if (typeof localStorage === "undefined") return;
-  try { localStorage.setItem(seenStorageKey(boardId), JSON.stringify(map)); } catch {}
+  try { getLocalStorage()?.setItem(seenStorageKey(boardId), JSON.stringify(map)); }
+  catch { /* The React state still tracks seen items until the view closes. */ }
 }
 
 function isInsideInbox(rawPath: string): string | null {
@@ -118,22 +117,24 @@ export function useCockpitInbox({
 
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;
-    const onFocus = () => { if (typeof document === "undefined" || !document.hidden) void refresh(); };
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
-  }, [enabled, refresh]);
+    const view = anchorElRef.current?.ownerDocument.defaultView ?? window;
+    const onFocus = () => { if (!view.document.hidden) void refresh(); };
+    view.addEventListener("focus", onFocus);
+    return () => view.removeEventListener("focus", onFocus);
+  }, [enabled, refresh, anchorElRef]);
 
   // React immediately to Obsidian Vault events strictly inside the inbox folder.
   useEffect(() => {
     if (!enabled) return;
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    const view = anchorElRef.current?.ownerDocument.defaultView ?? window;
+    let timer: number | null = null;
     const unsub = subscribeHostVaultFileChange((event) => {
       if (!isInsideInbox(event.path) && !(event.oldPath && isInsideInbox(event.oldPath))) return;
-      if (timer !== null) clearTimeout(timer);
-      timer = setTimeout(() => { timer = null; void refresh(); }, 250);
+      if (timer !== null) view.clearTimeout(timer);
+      timer = view.setTimeout(() => { timer = null; void refresh(); }, 250);
     });
-    return () => { if (timer !== null) clearTimeout(timer); unsub(); };
-  }, [enabled, refresh]);
+    return () => { if (timer !== null) view.clearTimeout(timer); unsub(); };
+  }, [enabled, refresh, anchorElRef]);
 
   const isSeen = useCallback((item: CockpitInboxItem) => isInboxItemSeen(seenMap, item), [seenMap]);
   const unreadItems = useMemo(() => items.filter((item) => !isInboxItemSeen(seenMap, item)), [items, seenMap]);

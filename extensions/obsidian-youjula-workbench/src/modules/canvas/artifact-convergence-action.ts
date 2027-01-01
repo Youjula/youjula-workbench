@@ -46,7 +46,7 @@ async function hydrateSelectionBodiesForConvergence(
           if (!st || st.size > 1_500_000) return;
           const raw = await hostReadVaultText(cfg.path, anchorEl);
           if (raw && raw.trim()) hydrated.set(c.id, raw.trim());
-        } catch {}
+        } catch { /* Keep the original card content if its linked vault file is unavailable. */ }
         return;
       }
       if (
@@ -75,7 +75,7 @@ async function hydrateSelectionBodiesForConvergence(
             if (txt) {
               hydrated.set(c.id, c.text ? `${c.text.trim()}\n\n${txt}` : txt);
             }
-          } catch {}
+          } catch { /* A protected or unsupported file can still contribute the card text. */ }
           return;
         }
         if (!CONVERGE_TEXT_DOC_RE.test(fileName)) return;
@@ -96,7 +96,7 @@ async function hydrateSelectionBodiesForConvergence(
           if (txt) {
             hydrated.set(c.id, c.text ? `${c.text.trim()}\n\n${txt}` : txt);
           }
-        } catch {}
+        } catch { /* A missing attachment must not drop the rest of the selected cards. */ }
       }
     }),
   );
@@ -162,7 +162,7 @@ export async function execArtifactConvergence({
   try {
     await writeClipboardText(compiled.markdown);
     copied = true;
-  } catch {}
+  } catch { /* Still try to save the draft if clipboard permission was denied. */ }
 
   let savedPath: string | null = null;
   if (saveFile) {
@@ -183,7 +183,7 @@ export async function execArtifactConvergence({
           savedPath = candidate;
         }
       }
-    } catch {}
+    } catch { /* Report clipboard-only success or failure below. */ }
   }
 
   if (!copied && !savedPath) {

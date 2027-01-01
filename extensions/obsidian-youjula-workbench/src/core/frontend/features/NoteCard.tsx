@@ -84,6 +84,7 @@ export function NoteCard({ card }: { card: Card }) {
   const [justSynced, setJustSynced] = useExternalSyncPulse(
     card,
     draftDirtyRef,
+    headerRef,
     (event) => setExternalSync({ prevText: event.prevText, revision: event.revision }),
   );
   const { copied, copyForAgent } = useAgentHandoff(w, card, headerRef);
@@ -143,7 +144,7 @@ export function NoteCard({ card }: { card: Card }) {
           icon={<FileText size={14} />}
           ariaLabel={uiText("便签标题")}
         />
-        <span className="yj-note-header-meta nodrag nopan">
+        <span className="yj-note-header-meta nodrag nopan" data-copied={copied || undefined}>
           <AgentHandoffButton
             w={w}
             card={card}

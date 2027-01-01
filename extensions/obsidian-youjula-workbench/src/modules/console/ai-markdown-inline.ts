@@ -20,7 +20,11 @@ export function escapeConsoleHtml(raw: string): string {
 function isSafeConsoleHref(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
-  if (/[\x00-\x20\x7f<>"]/.test(trimmed)) return null;
+  if (/[<>"]/.test(trimmed)) return null;
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) return null;
+  }
   if (!/^(?:https?|mailto):/i.test(trimmed)) return null;
   try {
     const parsed = new URL(trimmed);

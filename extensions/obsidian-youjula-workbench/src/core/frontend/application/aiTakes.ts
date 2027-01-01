@@ -1,3 +1,4 @@
+import { hostPortalRoot, runtimeTimers } from "../../../shared/index.ts";
 // yj-patch: application/aiTakes.ts:aiTakeLayers
 export interface AiTakeEntry {
   sourceId: string;
@@ -149,12 +150,9 @@ export function triggerAiCardShimmer(
   rootEl?: ParentNode | null,
 ): void {
   if (typeof document === "undefined" || placementIds.length === 0) return;
-  const host = rootEl ?? document;
-  const schedule =
-    typeof requestAnimationFrame === "function"
-      ? requestAnimationFrame
-      : (cb: () => void) => setTimeout(cb, 0);
-  schedule(() => {
+  const host = rootEl ?? hostPortalRoot();
+  const view = host.ownerDocument?.defaultView ?? (typeof window === "undefined" ? null : window);
+  const shimmer = () => {
     for (const pid of placementIds) {
       if (!pid) continue;
       const escaped =
@@ -168,11 +166,15 @@ export function triggerAiCardShimmer(
       cardEl.removeAttribute("data-yj-ai-shimmer");
       void cardEl.offsetWidth;
       cardEl.setAttribute("data-yj-ai-shimmer", "true");
-      setTimeout(() => {
+      const clearShimmer = () => {
         if (cardEl.getAttribute("data-yj-ai-shimmer") === "true") {
           cardEl.removeAttribute("data-yj-ai-shimmer");
         }
-      }, 960);
+      };
+      if (view?.setTimeout) view.setTimeout(clearShimmer, 960);
+      else runtimeTimers.setTimeout(clearShimmer, 960);
     }
-  });
+  };
+  if (view?.requestAnimationFrame) view.requestAnimationFrame(shimmer);
+  else runtimeTimers.setTimeout(shimmer, 0);
 }

@@ -164,7 +164,10 @@ export function purgeLedgerForDeletedSubtree(
           purgedSet.add(cmdId);
           changed = true;
         }
-      } catch {}
+      } catch {
+        // Never purge an entry unless its fingerprint identifies a deleted command.
+        continue;
+      }
     }
   }
 

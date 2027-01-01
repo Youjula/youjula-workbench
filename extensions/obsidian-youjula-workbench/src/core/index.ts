@@ -1,4 +1,5 @@
 export * from "./domain.ts";
+export { isElementTarget } from "./frontend/application/viewWindow.ts";
 export {
   Canvas,
   type CanvasHandle,

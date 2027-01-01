@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
 import {
   tr,
@@ -64,11 +64,7 @@ export function TimelineApp({
   const [entries, setEntries] = useState<TimelineEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [isDark, setIsDark] = useState(
-    () =>
-      typeof document !== "undefined" &&
-      document.body.classList.contains("theme-dark"),
-  );
+  const [isDark, setIsDark] = useState(false);
 
   const [viewMode, setViewMode] = useState<TimelineDefaultView>(
     settings.timelineDefaultView,
@@ -148,11 +144,13 @@ export function TimelineApp({
     setHeaderStyle(settings.timelineHeaderStyle);
   }, [settings.timelineHeaderStyle]);
 
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setIsDark(document.body.classList.contains("theme-dark"));
-    });
-    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  useLayoutEffect(() => {
+    const body = rootRef.current?.ownerDocument.body;
+    if (!body) return;
+    const readTheme = () => setIsDark(body.classList.contains("theme-dark"));
+    readTheme();
+    const obs = new MutationObserver(readTheme);
+    obs.observe(body, { attributes: true, attributeFilter: ["class"] });
     return () => obs.disconnect();
   }, []);
 

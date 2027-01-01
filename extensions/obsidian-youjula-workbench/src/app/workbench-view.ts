@@ -5,6 +5,7 @@ import {
   ownsCanvasInput,
 } from "../core/domain.ts";
 import {
+  isElementTarget,
   recordPendingMarkdownSplit,
   triggerAiCardShimmer,
 } from "../core/index.ts";
@@ -45,6 +46,8 @@ export interface WorkbenchViewDeps {
   leaf: WorkspaceLeaf;
   containerEl: HTMLElement;
   contentEl: HTMLElement;
+  isActive: () => boolean;
+  notifySaveFailure: () => void;
   emptyContent: () => void;
   registerEvent: (ref: EventRef) => void;
   registerWindowKeydown: (
@@ -62,6 +65,7 @@ export interface WorkbenchViewDeps {
 
 export class WorkbenchViewController {
   private root: Root | null = null;
+  private cancelFocus: (() => void) | null = null;
   private workspaceRef: ObsidianWorkspace | null = null;
   private consoleOpenSignal = 0;
   private unsubInitFocus: (() => void) | null = null;
@@ -72,7 +76,7 @@ export class WorkbenchViewController {
 
   private dispatchCanvasPaste(evt: ClipboardEvent): boolean {
     if (evt.defaultPrevented) return false;
-    if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return false;
+    if (!this.deps.isActive()) return false;
     const w = this.workspaceRef;
     const canvas = this.deps.contentEl.querySelector<HTMLElement>(".canvas");
     if (
@@ -81,22 +85,22 @@ export class WorkbenchViewController {
       w.screen !== "canvas" ||
       !w.writable ||
       w.busy ||
-      document.querySelector(".modal-container") ||
+      this.deps.contentEl.ownerDocument.querySelector(".modal-container") ||
       canvas.dataset.linkGeometryActive === "true" ||
-      document.getSelection()?.isCollapsed === false
+      this.deps.contentEl.ownerDocument.getSelection()?.isCollapsed === false
     ) {
       return false;
     }
 
     const target = evt.target;
-    if (target instanceof Element) {
+    if (isElementTarget(target)) {
       if (target.closest(PASTE_PROTECTED_SELECTOR)) return false;
       const onDocRoot =
-        target === document.body || target === document.documentElement;
+        target === this.deps.contentEl.ownerDocument.body || target === this.deps.contentEl.ownerDocument.documentElement;
       if (!onDocRoot && !this.deps.containerEl.contains(target)) {
         return false;
       }
-    } else if (target !== window && target !== document) {
+    } else if (target !== this.deps.contentEl.win && target !== this.deps.contentEl.ownerDocument) {
       return false;
     }
 
@@ -135,7 +139,7 @@ export class WorkbenchViewController {
     evt: KeyboardEvent,
   ): { w: ObsidianWorkspace; canvas: HTMLElement } | null {
     if (evt.defaultPrevented) return null;
-    if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return null;
+    if (!this.deps.isActive()) return null;
     const w = this.workspaceRef;
     const canvas = this.deps.contentEl.querySelector<HTMLElement>(".canvas");
     if (
@@ -143,20 +147,20 @@ export class WorkbenchViewController {
       !canvas ||
       w.screen !== "canvas" ||
       evt.isComposing ||
-      document.querySelector(".modal-container") ||
+      this.deps.contentEl.ownerDocument.querySelector(".modal-container") ||
       canvas.dataset.linkGeometryActive === "true"
     ) {
       return null;
     }
     const target = evt.target;
-    if (target instanceof Element) {
+    if (isElementTarget(target)) {
       if (target.closest(INTERACTIVE_SELECTOR)) return null;
       const inView =
         ownsCanvasInput(target, canvas) || this.deps.containerEl.contains(target);
       const onDocRoot =
-        target === document.body || target === document.documentElement;
+        target === this.deps.contentEl.ownerDocument.body || target === this.deps.contentEl.ownerDocument.documentElement;
       if (!inView && !onDocRoot) return null;
-    } else if (target !== window && target !== document) {
+    } else if (target !== this.deps.contentEl.win && target !== this.deps.contentEl.ownerDocument) {
       return null;
     }
     return { w, canvas };
@@ -247,8 +251,8 @@ export class WorkbenchViewController {
   }
 
   private handleEscape(evt: KeyboardEvent): false | undefined {
-    if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return undefined;
-    if (document.querySelector(".modal-container, .prompt")) return undefined;
+    if (!this.deps.isActive()) return undefined;
+    if (this.deps.contentEl.ownerDocument.querySelector(".modal-container, .prompt")) return undefined;
     if (this.deps.contentEl.querySelector(".node-dialog, .link-entry")) {
       return undefined;
     }
@@ -258,9 +262,9 @@ export class WorkbenchViewController {
       this.focusCanvasIfActive(true);
       return false;
     }
-    const activeEl = document.activeElement;
+    const activeEl = this.deps.contentEl.ownerDocument.activeElement;
     const inInteractive =
-      activeEl instanceof Element && Boolean(activeEl.closest(INTERACTIVE_SELECTOR));
+      Boolean(activeEl?.closest(INTERACTIVE_SELECTOR));
     if (
       !inInteractive &&
       this.workspaceRef &&
@@ -276,20 +280,30 @@ export class WorkbenchViewController {
     }
     // Keep focus inside Workbench instead of letting Obsidian's global Escape handler bounce activeLeaf.
     if (
-      (activeEl instanceof Node && this.deps.contentEl.contains(activeEl)) ||
-      activeEl === document.body ||
-      activeEl === document.documentElement
+      this.deps.contentEl.contains(activeEl) ||
+      activeEl === this.deps.contentEl.ownerDocument.body ||
+      activeEl === this.deps.contentEl.ownerDocument.documentElement
     ) {
       return false;
     }
     return undefined;
   }
 
+  private scheduleFocus(): void {
+    this.cancelFocus?.();
+    const owner = this.deps.contentEl.win;
+    const frame = owner.requestAnimationFrame(() => {
+      this.cancelFocus = null;
+      this.focusCanvasIfActive();
+    });
+    this.cancelFocus = () => owner.cancelAnimationFrame(frame);
+  }
+
   private focusCanvasIfActive(force = false): void {
-    if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return;
+    if (!this.deps.isActive()) return;
     if (this.workspaceRef?.screen !== "canvas") return;
-    if (document.querySelector(".modal-container")) return;
-    const active = document.activeElement;
+    if (this.deps.contentEl.ownerDocument.querySelector(".modal-container")) return;
+    const active = this.deps.contentEl.ownerDocument.activeElement;
     if (!force && active && this.deps.contentEl.contains(active)) return;
     this.deps.contentEl
       .querySelector<HTMLElement>(".canvas")
@@ -326,14 +340,14 @@ export class WorkbenchViewController {
           this.initialCanvasFocused = false;
           if (w.screen === "canvas") {
             this.initialCanvasFocused = true;
-            requestAnimationFrame(() => this.focusCanvasIfActive());
+            this.scheduleFocus();
           } else {
             this.unsubInitFocus = w.subscribe(() => {
               if (w.screen === "canvas" && !this.initialCanvasFocused) {
                 this.initialCanvasFocused = true;
                 this.unsubInitFocus?.();
                 this.unsubInitFocus = null;
-                requestAnimationFrame(() => this.focusCanvasIfActive());
+                this.scheduleFocus();
               }
             });
           }
@@ -366,7 +380,7 @@ export class WorkbenchViewController {
             ".youjula-workbench-root",
           );
           activateHostRuntime(rootEl ?? this.deps.contentEl);
-          requestAnimationFrame(() => this.focusCanvasIfActive());
+          this.scheduleFocus();
         }
       }),
     );
@@ -386,25 +400,34 @@ export class WorkbenchViewController {
     });
 
     this.deps.registerContentPointerUp((evt: PointerEvent) => {
-      if (this.deps.app.workspace.activeLeaf !== this.deps.leaf) return;
-      if (document.querySelector(".modal-container")) return;
+      if (!this.deps.isActive()) return;
+      if (this.deps.contentEl.ownerDocument.querySelector(".modal-container")) return;
       if (
-        evt.target instanceof Element &&
+        isElementTarget(evt.target) &&
         evt.target.closest(INTERACTIVE_SELECTOR)
       ) {
         return;
       }
-      const sel = document.getSelection();
+      const sel = this.deps.contentEl.ownerDocument.getSelection();
       if (sel && !sel.isCollapsed) return;
       this.deps.contentEl
         .querySelector<HTMLElement>(".canvas")
         ?.focus({ preventScroll: true });
     });
 
-    setTimeout(() => this.focusCanvasIfActive(), 80);
+    if (!this.cancelFocus) {
+      const owner = this.deps.contentEl.win;
+      const timer = owner.setTimeout(() => {
+        this.cancelFocus = null;
+        this.focusCanvasIfActive();
+      }, 80);
+      this.cancelFocus = () => owner.clearTimeout(timer);
+    }
   }
 
   async close(): Promise<void> {
+    this.cancelFocus?.();
+    this.cancelFocus = null;
     this.escapeOverlayHandler = null;
     this.unsubInitFocus?.();
     this.unsubInitFocus = null;
@@ -414,7 +437,9 @@ export class WorkbenchViewController {
     if (ws) {
       try {
         await ws.flush();
-      } catch {}
+      } catch {
+        this.deps.notifySaveFailure();
+      }
     }
     this.root?.unmount();
     this.root = null;

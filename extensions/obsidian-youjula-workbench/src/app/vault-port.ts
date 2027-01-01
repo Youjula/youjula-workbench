@@ -1,5 +1,5 @@
-import { normalizePath, type Plugin } from "obsidian";
-import type { VaultPort } from "../modules/vault/index.ts";
+import { normalizePath, TFile, type Plugin } from "obsidian";
+import { assertSafeVaultRelPath, type VaultPort } from "../modules/vault/index.ts";
 
 function isHiddenVaultPath(normPath: string): boolean {
   return normPath.split("/").some((seg) => seg.startsWith("."));
@@ -15,7 +15,9 @@ export function createObsidianVaultPort(plugin: Plugin): VaultPort {
       try {
         await plugin.app.vault.createFolder(norm);
         return;
-      } catch {}
+      } catch {
+        // Recheck the adapter before trying mkdir, including concurrent creates.
+      }
     }
     if (!(await adapter.exists(norm))) {
       await adapter.mkdir(norm);
@@ -23,6 +25,7 @@ export function createObsidianVaultPort(plugin: Plugin): VaultPort {
   };
 
   return {
+    get configDir() { return plugin.app.vault.configDir; },
     exists: (path) => adapter.exists(normalizePath(path)),
     mkdir: (path) => ensureOneFolder(normalizePath(path)),
     readText: (path) => adapter.read(normalizePath(path)),
@@ -33,27 +36,27 @@ export function createObsidianVaultPort(plugin: Plugin): VaultPort {
       const exact = data.buffer.slice(
         data.byteOffset,
         data.byteOffset + data.byteLength,
-      ) as ArrayBuffer;
+      );
       return adapter.writeBinary(normalizePath(path), exact);
     },
     remove: (path) => adapter.remove(normalizePath(path)),
     trash: async (path) => {
-      const norm = normalizePath(path);
+      const safe = assertSafeVaultRelPath(path.replaceAll("\\", "/"), {
+        configDir: plugin.app.vault.configDir,
+        pluginId: plugin.manifest.id,
+      });
+      const norm = normalizePath(safe);
+      // The index can lag behind a filesystem change. Check both before moving
+      // any path, including unindexed notes in hidden directories.
+      const stat = await adapter.stat(norm);
       const existing = plugin.app.vault.getAbstractFileByPath(norm);
-      if (existing) {
-        await plugin.app.vault.trash(existing, false);
-        return;
+      if ((existing && !(existing instanceof TFile)) || (stat && stat.type !== "file")) {
+        throw Error("Only files may be moved to trash.");
       }
-      if (await adapter.exists(norm)) {
-        const trashLocal = (
-          adapter as { trashLocal?: (p: string) => Promise<void> }
-        ).trashLocal;
-        if (typeof trashLocal === "function") {
-          await trashLocal.call(adapter, norm);
-        } else {
-          await adapter.remove(norm);
-        }
-      }
+      if (!stat) return;
+      // This operation promises a recoverable copy in the vault's .trash,
+      // regardless of the user's general file deletion preference.
+      await adapter.trashLocal(norm);
     },
     rename: async (from, to) => {
       const normFrom = normalizePath(from);

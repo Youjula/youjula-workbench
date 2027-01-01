@@ -21,6 +21,8 @@ import {
   verifyWorkbenchBackup,
 } from "./backup-verify.ts";
 import {
+  DEFAULT_CONFIG_DIR,
+  LEGACY_STATE_PATH,
   dirnamePosix,
   normalizeRelPath,
   sha256Hex,
@@ -132,13 +134,13 @@ export async function exportWorkbenchBackup(
   backupPort: VaultPort,
   options?: ExportWorkbenchBackupOptions,
 ): Promise<ExportWorkbenchBackupResult> {
-  const configDir = assertSafeConfigDir(options?.configDir ?? ".obsidian");
+  const configDir = assertSafeConfigDir(options?.configDir ?? sourcePort.configDir ?? DEFAULT_CONFIG_DIR);
   const pluginId = assertSafePluginId(options?.pluginId ?? "youjula-workbench");
   const pluginVersion = (options?.pluginVersion ?? "1.0.0").trim() || "1.0.0";
   const sanitizeDataJson = options?.sanitizeDataJson !== false;
   const pluginDataDir = `${configDir}/plugins/${pluginId}`;
   const legacyStatePath = normalizeRelPath(
-    options?.legacyStatePath ?? "Youjula Workbench/state.json",
+    options?.legacyStatePath ?? LEGACY_STATE_PATH,
   );
 
   let savedSettings: Partial<YoujulaWorkbenchSettings> | null = null;
@@ -159,7 +161,7 @@ export async function exportWorkbenchBackup(
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         throw Error("data.json 根结构必须是 JSON 对象");
       }
-      savedSettings = parsed as Partial<YoujulaWorkbenchSettings>;
+      savedSettings = parsed;
       dataJsonBytes = textEncoder.encode(rawDataJson);
     }
   }
@@ -242,7 +244,7 @@ export async function exportWorkbenchBackup(
       const lower = filePath.toLowerCase();
       if (
         lower.startsWith(`${configDir.toLowerCase()}/`) ||
-        lower.startsWith(".obsidian/") ||
+        lower.startsWith(DEFAULT_CONFIG_DIR + "/") ||
         (legacyStatePath && lower === legacyStatePath.toLowerCase())
       ) {
         continue;
@@ -273,7 +275,9 @@ export async function exportWorkbenchBackup(
         if (typeof rawObj?.path === "string" && rawObj.path.trim()) {
           missingExternalFiles.push(normalizeRelPath(rawObj.path));
         }
-      } catch {}
+      } catch {
+        // An invalid legacy frame has no recoverable external path to add to the report.
+      }
       continue;
     }
     const norm = normalizeRelPath(cfg.path);

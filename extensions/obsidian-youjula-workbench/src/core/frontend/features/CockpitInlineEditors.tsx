@@ -1,3 +1,4 @@
+import { viewFrame, viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:CockpitInlineEditors
 import { tr, uiText } from "../../../shared/index.ts";
 // yj-patch: features/CockpitInlineEditors.tsx:cockpitInlineEditors
@@ -41,17 +42,18 @@ function useCaptureEscape<T extends HTMLElement>(onCancel: () => void) {
   onCancelRef.current = onCancel;
 
   useEffect(() => {
+    const view = viewWindow(ref.current);
     const onWinKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.key !== "Escape") return;
       const el = ref.current;
-      if (!el || !el.contains(document.activeElement)) return;
+      if (!el || !el.contains(el.ownerDocument.activeElement)) return;
       e.preventDefault();
       e.stopPropagation();
       cancelledRef.current = true;
       onCancelRef.current();
     };
-    window.addEventListener("keydown", onWinKeyDown, true);
-    return () => window.removeEventListener("keydown", onWinKeyDown, true);
+    view.addEventListener("keydown", onWinKeyDown, true);
+    return () => view.removeEventListener("keydown", onWinKeyDown, true);
   }, []);
 
   const cancel = () => {
@@ -311,7 +313,7 @@ export function KpiCellInlineEditor({
 
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
     if (f.cancelledRef.current || f.submittedRef.current) return;
-    if (e.relatedTarget && f.ref.current?.contains(e.relatedTarget as Node)) return;
+    if (e.relatedTarget && f.ref.current?.contains(e.relatedTarget)) return;
     commit();
   };
 
@@ -397,8 +399,7 @@ export function SeamlessTextarea({
       el.style.height = `${Math.max(el.scrollHeight, 18)}px`;
     };
     syncHeight();
-    const raf = requestAnimationFrame(syncHeight);
-    return () => cancelAnimationFrame(raf);
+    return viewFrame(f.ref.current, syncHeight);
   }, [val, f.ref]);
 
   const commit = () => {

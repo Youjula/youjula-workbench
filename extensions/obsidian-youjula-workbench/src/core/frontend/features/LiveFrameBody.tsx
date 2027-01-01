@@ -1,3 +1,4 @@
+import { viewTimeout, viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:LiveFrameBody
 import { uiText } from "../../../shared/index.ts";
 // yj-patch: features/LiveFrameBody.tsx:liveFrameBody
@@ -30,8 +31,9 @@ function InlineSourceEditor({
   onCancelRef.current = onCancelInlineEdit;
 
   useEffect(() => {
+    const view = viewWindow(textareaRef.current);
     const onWindowKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || document.activeElement !== textareaRef.current) return;
+      if (e.isComposing || view.document.activeElement !== textareaRef.current) return;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -42,8 +44,8 @@ function InlineSourceEditor({
         onCommitRef.current?.();
       }
     };
-    window.addEventListener("keydown", onWindowKeyDown, true);
-    return () => window.removeEventListener("keydown", onWindowKeyDown, true);
+    view.addEventListener("keydown", onWindowKeyDown, true);
+    return () => view.removeEventListener("keydown", onWindowKeyDown, true);
   }, []);
 
   return (
@@ -126,7 +128,7 @@ export function LiveFrameBody({
   onCancelInlineEdit?: () => void;
 }) {
   const [lockedHint, setLockedHint] = useState(false);
-  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimerRef = useRef<(() => void) | null>(null);
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -135,14 +137,14 @@ export function LiveFrameBody({
 
   useEffect(() => {
     return () => {
-      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      hintTimerRef.current?.();
     };
   }, []);
 
   const flashLockedHint = () => {
     setLockedHint(true);
-    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
-    hintTimerRef.current = setTimeout(() => {
+    hintTimerRef.current?.();
+    hintTimerRef.current = viewTimeout(rootElRef.current, () => {
       hintTimerRef.current = null;
       setLockedHint(false);
     }, 2200);

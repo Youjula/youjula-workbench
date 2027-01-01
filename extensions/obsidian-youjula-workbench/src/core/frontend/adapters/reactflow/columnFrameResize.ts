@@ -1,10 +1,11 @@
+import { isViewportHost } from "../../application/viewportHost";
 // yj-patch: columnFrameResize:extractedController
 // Frame / column resize controller extracted verbatim from `Canvas.tsx` (keeps
 // Canvas under its legacy line ceiling) plus right-neighbour collision
 // avoidance (`columnPolicy:pushRightNeighbors`) shared by live preview and the
 // committed single `layout.patch` (1-step Undo restores width and neighbours).
 import type { Node } from "@xyflow/react";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { computeChecklistHeight } from "../../../shared/domain/checklist";
 import { pushColumnNeighbors } from "../../../shared/domain/columnPolicy";
 import { classifyDocumentFormat } from "../../../shared/domain/documentPreview";
@@ -106,7 +107,7 @@ export function createFrameResize<N extends Node>(
   w: Workspace,
   internals: { mark: (id: string) => unknown },
   setNodes: SetNodes<N>,
-  resize: MutableRefObject<FrameResizeSession | null>,
+  resize: RefObject<FrameResizeSession | null>,
   // yj-patch: columnFrameResize:gestureActiveCallback
   onGestureActive?: (active: boolean) => void,
 ): FrameResizeController {
@@ -257,7 +258,10 @@ export function createFrameResize<N extends Node>(
               };
             }),
           );
-          requestAnimationFrame(() => {
+          const view = isViewportHost(w) ? w.getHostRoot?.()?.ownerDocument.defaultView : null;
+          const nextFrame = view?.requestAnimationFrame.bind(view) ??
+            (typeof requestAnimationFrame === "function" ? requestAnimationFrame : queueMicrotask);
+          nextFrame(() => {
             // A newer resize owns the flag (and resize.current) once started.
             if (resize.current !== g) return;
             resize.current = null;

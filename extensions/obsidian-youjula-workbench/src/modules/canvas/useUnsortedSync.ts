@@ -85,23 +85,20 @@ export function useUnsortedSync({
   const setViewMode = useCallback((next: UnsortedViewMode) => { setViewModeState(next); saveInboxViewMode(viewModeStorageKey, next); }, [viewModeStorageKey]);
   const commitCustomOrder = useCallback((next: string[]) => { setCustomOrder(next); saveInboxOrder(orderStorageKey, next); }, [orderStorageKey]);
 
-  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHighlight = useRef<(() => void) | null>(null);
   const triggerHighlight = useCallback((id: string) => {
     const key = normalizeInboxPath(id);
     if (!key) return;
-    if (highlightTimerRef.current !== null) clearTimeout(highlightTimerRef.current);
+    cancelHighlight.current?.();
     setJustHighlightedId(key);
-    highlightTimerRef.current = setTimeout(() => {
-      highlightTimerRef.current = null;
+    const view = anchorElRef?.current?.ownerDocument.defaultView ?? window;
+    const timer = view.setTimeout(() => {
+      cancelHighlight.current = null;
       setJustHighlightedId(null);
     }, 1400);
-  }, []);
-  useEffect(
-    () => () => {
-      if (highlightTimerRef.current !== null) clearTimeout(highlightTimerRef.current);
-    },
-    [],
-  );
+    cancelHighlight.current = () => view.clearTimeout(timer);
+  }, [anchorElRef]);
+  useEffect(() => () => cancelHighlight.current?.(), []);
 
   const cachedEntriesRef = useRef<TimelineEntry[] | null>(null);
   const lastServiceRef = useRef<TimelineService | undefined>(undefined);
@@ -121,7 +118,9 @@ export function useUnsortedSync({
       lastServiceRef.current = timelineService;
       loadedEpochRef.current = typeof epoch === "number" ? epoch : null;
       setAllEntries(entries);
-    } catch {}
+    } catch {
+      if (seq === reloadSeqRef.current) loadedEpochRef.current = null;
+    }
   }, [timelineService]);
 
   const prevScreenRef = useRef(w.screen);
@@ -387,7 +386,8 @@ export function useUnsortedSync({
         if (aiRestash.length > 0) patchPathSet(setStashedLivePaths, stashedLiveStorageKey, aiRestash, "add");
         if (timelineService) {
           for (const rec of entryRecords) {
-            try { await timelineService.restoreNoteStatus(rec.path, rec.prevStatus); } catch {}
+            try { await timelineService.restoreNoteStatus(rec.path, rec.prevStatus); }
+            catch (err) { pushToast(uiText("状态更新失败：") + String(err)); }
           }
         }
         if (entryRecords.length > 0) await reloadUnsorted();

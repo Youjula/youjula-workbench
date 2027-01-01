@@ -101,7 +101,11 @@ export function readableFile(
   if (/\.(txt|md|markdown|json|csv|tsv|yaml|yml)$/i.test(name)) {
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) return null;
+      // Permit tabs and line endings in text files, but reject binary control bytes.
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code < 32 && code !== 9 && code !== 10 && code !== 13) return null;
+      }
       if (/\.(md|markdown)$/i.test(name)) {
         return { kind: "document", mime: "text/markdown" };
       }

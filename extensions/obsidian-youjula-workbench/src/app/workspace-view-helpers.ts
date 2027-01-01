@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../shared/index.ts";
 import type { Board, View } from "../core/index.ts";
 
 export function viewsShallowEqual(a: View, b: View): boolean {
@@ -16,9 +17,9 @@ export function lastBoardStorageKey(workspaceId: string): string {
 
 export function readLastBoardId(workspaceId: string): string {
   const key = lastBoardStorageKey(workspaceId);
-  if (!key || typeof localStorage === "undefined") return "";
+  if (!key) return "";
   try {
-    return localStorage.getItem(key)?.trim() ?? "";
+    return getLocalStorage()?.getItem(key)?.trim() ?? "";
   } catch {
     return "";
   }
@@ -30,11 +31,13 @@ export function writeLastBoardId(
   boardId: string,
 ): void {
   const key = lastBoardStorageKey(workspaceId);
-  if (!key || !boardId || typeof localStorage === "undefined") return;
+  if (!key || !boardId) return;
   if (!boards.some((b) => b.id === boardId)) return;
   try {
-    localStorage.setItem(key, boardId);
-  } catch {}
+    getLocalStorage()?.setItem(key, boardId);
+  } catch {
+    // A full or read-only preferences store must not prevent switching boards.
+  }
 }
 
 export function pickInitialBoardId(

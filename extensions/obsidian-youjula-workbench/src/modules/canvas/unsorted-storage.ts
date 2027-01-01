@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../shared/index.ts";
 import { normalizeVaultRelPath } from "../../core/domain.ts";
 import type { AiOutputUnsortedItem } from "./canvas-paste.ts";
 import { normalizeUnsortedOrderKey, sortWithCustomOrder } from "./unsorted-order.ts";
@@ -11,9 +12,9 @@ export function normalizeInboxPath(raw: string): string {
 
 export function loadInboxPathSet(key: string): Set<string> {
   try {
-    const raw = globalThis.localStorage?.getItem(key);
+    const raw = getLocalStorage()?.getItem(key);
     if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     const out = new Set<string>();
     for (const item of parsed) {
@@ -31,16 +32,16 @@ export function loadInboxPathSet(key: string): Set<string> {
 export function saveInboxPathSet(key: string, values: ReadonlySet<string>): void {
   try {
     const list = [...values].slice(0, 300);
-    if (list.length === 0) globalThis.localStorage?.removeItem(key);
-    else globalThis.localStorage?.setItem(key, JSON.stringify(list));
-  } catch {}
+    if (list.length === 0) getLocalStorage()?.removeItem(key);
+    else getLocalStorage()?.setItem(key, JSON.stringify(list));
+  } catch { /* A read-only storage area leaves this preference in memory for this session. */ }
 }
 
 export function loadInboxOrder(key: string): string[] {
   try {
-    const raw = globalThis.localStorage?.getItem(key);
+    const raw = getLocalStorage()?.getItem(key);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     const seen = new Set<string>();
     const out: string[] = [];
@@ -62,23 +63,23 @@ export function loadInboxOrder(key: string): string[] {
 export function saveInboxOrder(key: string, order: readonly string[]): void {
   try {
     const list = [...order].slice(0, 300);
-    if (list.length === 0) globalThis.localStorage?.removeItem(key);
-    else globalThis.localStorage?.setItem(key, JSON.stringify(list));
-  } catch {}
+    if (list.length === 0) getLocalStorage()?.removeItem(key);
+    else getLocalStorage()?.setItem(key, JSON.stringify(list));
+  } catch { /* A read-only storage area leaves this preference in memory for this session. */ }
 }
 
 export function loadInboxViewMode(key: string): UnsortedViewMode {
   try {
-    const raw = globalThis.localStorage?.getItem(key);
+    const raw = getLocalStorage()?.getItem(key);
     if (raw === "compact" || raw === "card" || raw === "grid") return raw;
-  } catch {}
+  } catch { /* Fall back to card view when storage access is restricted. */ }
   return "card";
 }
 
 export function saveInboxViewMode(key: string, mode: UnsortedViewMode): void {
   try {
-    globalThis.localStorage?.setItem(key, mode);
-  } catch {}
+    getLocalStorage()?.setItem(key, mode);
+  } catch { /* A read-only storage area leaves this preference in memory for this session. */ }
 }
 
 export type UnifiedUnsortedItem =

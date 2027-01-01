@@ -410,7 +410,7 @@ export function MediaPreviewBody({
   title,
   file,
 }: {
-  kind: "audio" | "video" | string;
+  kind: string;
   title?: string;
   file?: { mime?: string; name?: string; size?: number };
 }) {

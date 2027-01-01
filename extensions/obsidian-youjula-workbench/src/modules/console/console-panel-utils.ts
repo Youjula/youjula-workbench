@@ -320,7 +320,7 @@ export function computeNextExcerptPlacement(
   };
 
   return {
-    id: globalThis.crypto.randomUUID(),
+    id: crypto.randomUUID(),
     sourceId,
     boardId,
     x: free.x,

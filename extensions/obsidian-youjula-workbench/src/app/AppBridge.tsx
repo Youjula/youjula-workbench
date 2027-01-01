@@ -10,6 +10,7 @@ import {
   emitHostExternalSourceSync,
   emitHostResize,
   hostViewportHeight,
+  onHostWindowChange,
   hostViewportWidth,
   registerHostRuntime,
   type ExternalSourceSyncEvent,
@@ -166,7 +167,7 @@ export function ObsidianWorkbenchApp({
     placementIds: [],
   });
   const [isDark, setIsDark] = useState(() =>
-    typeof document !== "undefined" && document.body.classList.contains("theme-dark"),
+    workspace.getHostRoot()?.ownerDocument.body.classList.contains("theme-dark") ?? false,
   );
 
   const expandedSignalRef = useRef(0);
@@ -267,39 +268,38 @@ export function ObsidianWorkbenchApp({
     [],
   );
 
-  const pulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (pulseTimerRef.current) {
-        clearTimeout(pulseTimerRef.current);
-        pulseTimerRef.current = null;
-      }
-    };
-  }, []);
+  const cancelPulse = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelPulse.current?.(), []);
 
   const handlePulsePlacement = useCallback(
     (placementId: string) => {
+      cancelPulse.current?.();
+      cancelPulse.current = null;
       workspace.selected = [placementId];
       workspace.selectedRelations = [];
       workspace.notify();
       const applyPulse = (attempt = 0) => {
-        const node = rootRef.current?.querySelector<HTMLElement>(
-          `[data-testid="rf__node-${placementId}"]`,
+        const root = rootRef.current;
+        const owner = root?.ownerDocument.defaultView;
+        if (!root || !owner) return;
+        const node = root.querySelector<HTMLElement>(
+          `[data-testid="rf__node-${CSS.escape(placementId)}"]`,
         );
         if (node) {
           node.classList.remove("yj-node-pulse");
           void node.offsetWidth;
           node.classList.add("yj-node-pulse");
-          if (pulseTimerRef.current) {
-            clearTimeout(pulseTimerRef.current);
-          }
-          pulseTimerRef.current = setTimeout(() => {
-            pulseTimerRef.current = null;
+          const timer = owner.setTimeout(() => {
+            cancelPulse.current = null;
             node.classList.remove("yj-node-pulse");
           }, 1200);
+          cancelPulse.current = () => {
+            owner.clearTimeout(timer);
+            node.classList.remove("yj-node-pulse");
+          };
         } else if (attempt < 3) {
-          requestAnimationFrame(() => applyPulse(attempt + 1));
+          const frame = owner.requestAnimationFrame(() => applyPulse(attempt + 1));
+          cancelPulse.current = () => owner.cancelAnimationFrame(frame);
         }
       };
       applyPulse();
@@ -307,12 +307,22 @@ export function ObsidianWorkbenchApp({
     [workspace],
   );
 
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setIsDark(document.body.classList.contains("theme-dark"));
-    });
-    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const syncTheme = () => setIsDark(root.ownerDocument.body.classList.contains("theme-dark"));
+    const obs = new MutationObserver(syncTheme);
+    const observeTheme = () => {
+      obs.disconnect();
+      obs.observe(root.ownerDocument.body, { attributes: true, attributeFilter: ["class"] });
+      syncTheme();
+    };
+    observeTheme();
+    const unsubscribeMigration = onHostWindowChange(root, observeTheme);
+    return () => {
+      unsubscribeMigration?.();
+      obs.disconnect();
+    };
   }, []);
 
   useLayoutEffect(() => {

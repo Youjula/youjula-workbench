@@ -1,3 +1,4 @@
+import offlineLayout from "./offline-layout.json";
 import type {
   Board,
   FileMetadata,
@@ -11,8 +12,16 @@ import type {
   View,
 } from "../../core/domain.ts";
 
+// The backup CLI and the isolated host share these historical defaults.
+// A running vault supplies its own configDir. Protect the original directory
+// as well when a vault has switched to a different configuration.
+export const DEFAULT_CONFIG_DIR = offlineLayout.defaultConfigDir;
+export const LEGACY_STATE_PATH = offlineLayout.legacyStatePath;
+
 /** Minimal storage port satisfied by Obsidian Vault adapter and offline test stores. */
 export interface VaultPort {
+  /** Host-provided configuration root. Offline ports can omit it. */
+  readonly configDir?: string;
   exists(path: string): Promise<boolean>;
   mkdir(path: string): Promise<void>;
   readText(path: string): Promise<string>;
@@ -142,7 +151,7 @@ export function sanitizeFilename(
   maxLen = 60,
 ): string {
   let cleaned = raw
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+    .replace(/[<>:"/\\|?*]|[^\u0020-\uffff]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[. ]+$/g, "")
@@ -159,10 +168,15 @@ export function sanitizeFilename(
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", copy);
+  const digest = await crypto.subtle.digest("SHA-256", copy);
   return Array.from(new Uint8Array(digest), (b) =>
     b.toString(16).padStart(2, "0"),
   ).join("");
+}
+
+export function parseRequestJson(body: BodyInit | null | undefined): unknown {
+  if (body != null && typeof body !== "string") throw Error("请求体必须是 JSON 文本");
+  return JSON.parse(body ?? "{}") as unknown;
 }
 
 export function decodeBase64(b64: string): Uint8Array {
@@ -206,7 +220,7 @@ export function formatMinuteTimestamp(date = new Date()): string {
 export function cloneClean<T>(value: T): T {
   if (value === null || typeof value !== "object") return value;
   if (Array.isArray(value)) {
-    return value.map((item) => cloneClean(item)) as unknown as T;
+    return value.map((item: unknown) => cloneClean(item)) as T;
   }
   const out: Record<string, unknown> = {};
   const src = value as Record<string, unknown>;
@@ -221,7 +235,7 @@ export function cloneClean<T>(value: T): T {
 }
 
 export function tableList(data: PersistedState, table: Table): Entity[] {
-  return data.snapshot[table] as Entity[];
+  return data.snapshot[table];
 }
 
 export function getEntity<T extends Entity>(

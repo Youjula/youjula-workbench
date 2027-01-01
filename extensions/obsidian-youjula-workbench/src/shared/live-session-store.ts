@@ -48,7 +48,9 @@ function emit(changedPath?: string): void {
   listeners.forEach((fn) => {
     try {
       fn(changedPath);
-    } catch {}
+    } catch {
+      console.warn("Youjula Workbench: an event listener failed. Other listeners will still be notified.");
+    }
   });
 }
 

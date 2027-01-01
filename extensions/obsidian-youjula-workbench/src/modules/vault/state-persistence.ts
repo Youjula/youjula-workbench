@@ -1,3 +1,4 @@
+import { runtimeTimers } from "../../shared/index.ts";
 import { imageMime, MAX_FILE_BYTES, readableFile, type View } from "../../core/domain.ts";
 import {
   dirnamePosix,
@@ -127,14 +128,14 @@ export class VaultPersistence {
 
   private clearLayoutSaveTimer(): void {
     if (this.layoutSaveTimer !== null) {
-      clearTimeout(this.layoutSaveTimer);
+      runtimeTimers.clearTimeout(this.layoutSaveTimer);
       this.layoutSaveTimer = null;
     }
   }
 
   private clearViewSaveTimer(): void {
     if (this.viewSaveTimer !== null) {
-      clearTimeout(this.viewSaveTimer);
+      runtimeTimers.clearTimeout(this.viewSaveTimer);
       this.viewSaveTimer = null;
     }
   }
@@ -145,7 +146,7 @@ export class VaultPersistence {
   ): void {
     this.layoutSaveDirty = true;
     this.clearLayoutSaveTimer();
-    this.layoutSaveTimer = setTimeout(() => {
+    this.layoutSaveTimer = runtimeTimers.setTimeout(() => {
       this.layoutSaveTimer = null;
       void this.saveState(getData(), getPaths()).catch(() => {});
     }, 350);
@@ -157,7 +158,7 @@ export class VaultPersistence {
   ): void {
     this.viewSaveDirty = true;
     this.clearViewSaveTimer();
-    this.viewSaveTimer = setTimeout(() => {
+    this.viewSaveTimer = runtimeTimers.setTimeout(() => {
       this.viewSaveTimer = null;
       void this.saveViewState(getViews(), getPaths()).catch(() => {});
     }, 350);

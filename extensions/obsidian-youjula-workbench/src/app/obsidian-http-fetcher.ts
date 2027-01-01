@@ -1,3 +1,5 @@
+import { desktopRequire, disposeTransport } from "./desktop-runtime.ts";
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import { requestUrl } from "obsidian";
 import {
@@ -19,6 +21,7 @@ import {
   openNodeHttpRequest,
   resolveProxyDirectives,
   type NodeHttpTransportLike,
+  type NodeIncomingMessage,
   type ProxyDirective,
   type ProxyResolverOverrides,
 } from "./http-proxy.ts";
@@ -46,24 +49,7 @@ const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const SUPPORTED_CONTENT_ENCODINGS = new Set(["", "identity", "gzip", "x-gzip", "deflate", "br"]);
 
-interface NodeIncomingMessage {
-  statusCode?: number;
-  headers: Record<string, string | string[] | undefined>;
-  on(event: "data", listener: (chunk: Uint8Array) => void): this;
-  on(event: "end", listener: () => void): this;
-  on(event: "aborted", listener: () => void): this;
-  on(event: "close", listener: () => void): this;
-  on(event: "error", listener: (err: Error) => void): this;
-  destroy(error?: Error): this;
-  pipe<T>(dest: T): T;
-}
-
-interface NodeTransformStream {
-  on(event: "data", listener: (chunk: Uint8Array) => void): this;
-  on(event: "end", listener: () => void): this;
-  on(event: "error", listener: (err: Error) => void): this;
-  destroy(error?: Error): this;
-}
+type NodeTransformStream = import("node:stream").Transform;
 
 interface NodeZlibOptions {
   maxOutputLength?: number;
@@ -83,25 +69,11 @@ interface NodeHttpModules {
 }
 
 function loadNodeBuiltin<T>(id: string): T | null {
-  const proc = (
-    globalThis as {
-      process?: {
-        getBuiltinModule?: (name: string) => unknown;
-        mainModule?: { require?: (name: string) => unknown };
-      };
-    }
-  ).process;
-  const builtin =
-    proc?.getBuiltinModule?.(id) ?? proc?.getBuiltinModule?.(`node:${id}`);
+  const proc = typeof process !== "undefined" ? process : undefined;
+  const builtin = proc?.getBuiltinModule?.(id) ?? proc?.getBuiltinModule?.(`node:${id}`);
   if (builtin) return builtin as T;
 
-  const gReq = (globalThis as { require?: (name: string) => unknown }).require;
-  const req =
-    typeof gReq === "function"
-      ? gReq
-      : typeof proc?.mainModule?.require === "function"
-        ? proc.mainModule.require.bind(proc.mainModule)
-        : null;
+  const req = desktopRequire();
   if (req) {
     try {
       return req(id) as T;
@@ -163,13 +135,16 @@ function fetchSingleHopNode(
 
     const cleanup = () => {
       if (timer !== undefined) {
-        clearTimeout(timer);
+        runtimeTimers.clearTimeout(timer);
         timer = undefined;
       }
       opts.signal?.removeEventListener("abort", onAbort);
     };
 
-    const teardown = () => { try { bodyStream?.destroy(); } catch {} try { destroyTransport?.(); } catch {} };
+    const teardown = () => {
+      disposeTransport(bodyStream);
+      disposeTransport(destroyTransport);
+    };
     const fail = (err: Error) => {
       if (settled) return;
       settled = true;
@@ -187,7 +162,7 @@ function fetchSingleHopNode(
 
     const onAbort = () => fail(Error(uiText("请求已取消")));
     opts.signal?.addEventListener("abort", onAbort, { once: true });
-    timer = setTimeout(() => fail(Error(uiText("请求超时"))), remainingMs);
+    timer = runtimeTimers.setTimeout(() => fail(Error(uiText("请求超时"))), remainingMs);
 
     try {
       const headers: Record<string, string> = {
@@ -206,7 +181,7 @@ function fetchSingleHopNode(
         const status = res.statusCode ?? 0;
         const respHeaders = normalizeHeaders(res.headers);
         if (REDIRECT_STATUSES.has(status) && respHeaders.location !== undefined) {
-          try { res.destroy(); } catch {}
+          disposeTransport(res);
           succeed({
             status,
             headers: respHeaders,
@@ -253,7 +228,7 @@ function fetchSingleHopNode(
         res.on("error", (err) => fail(err));
         if (stream !== res) {
           let rawBytes = 0;
-          res.on("data", (chunk) => {
+          res.on("data", (chunk: Uint8Array) => {
             if (settled) return;
             rawBytes += chunk.byteLength;
             if (rawBytes > rawCap) fail(Error(uiText("响应体积超出上限")));
@@ -266,11 +241,11 @@ function fetchSingleHopNode(
         const succeedTruncated = (bytes = concatChunks(chunks)) => {
           succeed({ status, headers: respHeaders, bytes, url: targetUrl, truncated: true });
           teardown();
-          try { res.destroy(); } catch {}
+          disposeTransport(res);
         };
         // stopAfterHead: settle on a useful `<head>` prefix (checked once) with the same teardown order.
         const headProbe = allowTruncate && opts.stopAfterHead === true ? createHeadStopProbe(opts.maxBytes) : null;
-        stream.on("data", (chunk) => {
+        stream.on("data", (chunk: Uint8Array) => {
           if (settled) return;
           const head = headProbe?.(chunk, chunks);
           if (head) return succeedTruncated(head);
@@ -430,7 +405,7 @@ async function fetchViaRequestUrl(
   try {
     const abortGuards: Promise<never>[] = [
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(Error(uiText("请求超时"))), opts.timeoutMs);
+        timer = runtimeTimers.setTimeout(() => reject(Error(uiText("请求超时"))), opts.timeoutMs);
       }),
     ];
     if (opts.signal) {
@@ -472,7 +447,7 @@ async function fetchViaRequestUrl(
     }
     return { status: res.status, headers: normHeaders, bytes, url: finalParsed.href, ...(truncated ? { truncated: true } : {}) };
   } finally {
-    if (timer) clearTimeout(timer);
+    if (timer) runtimeTimers.clearTimeout(timer);
     if (onAbort && opts.signal) opts.signal.removeEventListener("abort", onAbort);
   }
 }

@@ -1,3 +1,4 @@
+import { viewFrame, viewTimeout, viewWindow } from "../application/viewWindow";
 // yj-patch: uiLanguage:LinkCard
 import { describeLinkReason, uiText } from "../../../shared/index.ts";
 // yj-patch: LinkCard:sharedPreviewCache
@@ -84,22 +85,25 @@ function safeHostname(url: string | null | undefined): string {
 }
 // yj-patch: LinkCard:sharedResizeObserverAndPerf
 const descriptionCallbacks = new WeakMap<Element, () => void>();
-let sharedDescriptionObserver: ResizeObserver | null = null;
+const descriptionObservers = new WeakMap<Window, ResizeObserver>();
 function observeDescriptionResize(el: Element, cb: () => void): () => void {
   descriptionCallbacks.set(el, cb);
-  if (!sharedDescriptionObserver && typeof ResizeObserver !== "undefined") {
-    sharedDescriptionObserver = new ResizeObserver((entries) => {
+  const view = viewWindow(el);
+  let observer = descriptionObservers.get(view);
+  if (!observer && view.ResizeObserver) {
+    observer = new view.ResizeObserver((entries) => {
       for (const entry of entries) {
         descriptionCallbacks.get(entry.target)?.();
       }
     });
+    descriptionObservers.set(view, observer);
   }
-  sharedDescriptionObserver?.observe(el);
+  observer?.observe(el);
   return () => {
     if (descriptionCallbacks.get(el) === cb) {
       descriptionCallbacks.delete(el);
+      observer?.unobserve(el);
     }
-    sharedDescriptionObserver?.unobserve(el);
   };
 }
 
@@ -260,8 +264,7 @@ export function LinkCard({
   }, [editing]);
   useEffect(() => {
     if (!copiedUrl) return;
-    const timer = window.setTimeout(() => setCopiedUrl(false), 1600);
-    return () => window.clearTimeout(timer);
+    return viewTimeout(content.current, () => setCopiedUrl(false), 1600);
   }, [copiedUrl]);
   const [manualError, setManualError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -361,7 +364,7 @@ export function LinkCard({
       });
     }
     let cancelled = false;
-    const raf = requestAnimationFrame(() => {
+    const cancelFit = viewFrame(content.current, () => {
       void (async () => {
         if (cancelled || !content.current?.isConnected) return;
         if (content.current.closest(".canvas")?.getAttribute("data-link-geometry-active") === "true") return;
@@ -380,7 +383,7 @@ export function LinkCard({
         void w.layoutGesture(applyColumnReflow(boardPlacements, [{ ...p, h }]));
       })();
     });
-    return () => { cancelled = true; cancelAnimationFrame(raf); };
+    return () => { cancelled = true; cancelFit(); };
   }, [colFitKey, isInlineHost, card.versionId, card.resolvedVersionId, w, colFitTick]);
   const detail =
     manualError ||
@@ -630,7 +633,7 @@ export function LinkCard({
             }}
             onBlur={(event) => {
               const next = event.relatedTarget;
-              if (next instanceof Node && event.currentTarget.contains(next)) return;
+              if (next && event.currentTarget.contains(next)) return;
               void saveTitle();
             }}
             onKeyDown={(event) => {

@@ -12,6 +12,7 @@ import {
   detectHardBlock,
   extractScriptAssignment,
   firstLineHeadline,
+  matchesPlatformId,
   normalizePublicImageUrl,
   parseStateJson,
 } from "./anti-bot.ts";
@@ -102,10 +103,10 @@ function locateDouyinItem(routerData: unknown): { item: DouyinRouterItem | null;
 }
 
 function resolveDouyinRedirectTarget(html: string, finalUrl: string): DouyinTarget | null {
-  try {
+  if (URL.canParse(finalUrl)) {
     const direct = extractDouyinTarget(new URL(finalUrl));
     if (direct) return direct;
-  } catch {}
+  }
   const embedded = /https?:\/\/(?:www\.)?(?:iesdouyin|douyin)\.com\/(?:share\/)?(video|note|slides)\/(\d{1,24})/i.exec(html);
   if (!embedded) return null;
   return { kind: embedded[1].toLowerCase() === "video" ? "video" : "note", id: embedded[2] };
@@ -117,14 +118,18 @@ function normalizeCandidateImages(urls: unknown[], kind: DouyinTarget["kind"]): 
 }
 
 function extractTtwidCookie(setCookieHeader?: string): string | null {
-  if (!setCookieHeader || /[\x00-\x1f\x7f]/.test(setCookieHeader)) return null;
+  if (!setCookieHeader) return null;
+  for (let i = 0; i < setCookieHeader.length; i++) {
+    const code = setCookieHeader.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return null;
+  }
   const match = /(?:^|[;,\s])ttwid=([^;,\s\r\n]{8,512})/.exec(setCookieHeader);
-  if (!match || /[\x00-\x1f\x7f]/.test(match[1])) return null;
+  if (!match) return null;
   return `ttwid=${match[1]}`;
 }
 
 function extractItemFields(item: DouyinRouterItem) {
-  const actualId = String(item.aweme_id ?? "");
+  const actualId = item.aweme_id;
   const desc = cleanPlatformText(item.desc, 2000);
   const title = firstLineHeadline(desc, 200) || (desc ? desc.slice(0, 200) : "");
   const author = cleanPlatformText(item.author?.nickname, 200);
@@ -276,7 +281,7 @@ export function createDouyinResolver(options?: DouyinResolverOptions): PlatformR
           filterNotice = located.notice;
           if (located.item) {
             const fields = extractItemFields(located.item);
-            if (fields.actualId && fields.actualId !== target.id) {
+            if (!matchesPlatformId(fields.actualId, target.id)) {
               return blocked("抖音返回作品编号与链接不一致；原链接已保留", {
                 resolvedUrl: canonicalUrl,
                 previewSource: "obsidian-platform:douyin-mismatch",
@@ -289,7 +294,9 @@ export function createDouyinResolver(options?: DouyinResolverOptions): PlatformR
             acc.rawAuthor = fields.author;
             acc.candidateImages = fields.images;
           }
-        } catch {}
+        } catch {
+          // Incomplete router state falls back to the page metadata below.
+        }
       }
 
       if (!acc.rawTitle && acc.candidateImages.length === 0) {
@@ -344,10 +351,12 @@ export function createDouyinResolver(options?: DouyinResolverOptions): PlatformR
             let item: DouyinRouterItem | undefined;
             try {
               item = (JSON.parse(detailText) as { aweme_detail?: DouyinRouterItem })?.aweme_detail;
-            } catch {}
+            } catch {
+              // A non-JSON response may be a login or verification page. Check it below.
+            }
             if (item && typeof item === "object") {
               const fields = extractItemFields(item);
-              if (!fields.actualId || fields.actualId === target.id) {
+              if (matchesPlatformId(fields.actualId, target.id)) {
                 if (mergeEnrichedFields(acc, fields)) usedHttpDetail = true;
               }
             } else {
@@ -355,7 +364,9 @@ export function createDouyinResolver(options?: DouyinResolverOptions): PlatformR
               if (hardBlocked) detailBlockedReason = hardBlocked;
             }
           }
-        } catch {}
+        } catch {
+          // The detail endpoint is optional. Keep any metadata from the share page.
+        }
       }
 
       const needsBrowserFallback =

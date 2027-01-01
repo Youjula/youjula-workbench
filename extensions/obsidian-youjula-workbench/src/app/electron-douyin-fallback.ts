@@ -1,3 +1,5 @@
+import { desktopRequire } from "./desktop-runtime.ts";
+import { runtimeTimers } from "../shared/index.ts";
 import { uiText } from "../shared/index.ts";
 import {
   assertPublicHost,
@@ -81,20 +83,22 @@ function buildDetailScript(awemeId: string, apiTimeout: number): string {
 function ignoreErr(fn: () => void): void {
   try {
     fn();
-  } catch {}
+  } catch {
+    // The hidden window may already be gone when cancellation wins the race.
+  }
 }
 
 function loadElectronRemote(): RemoteModule | null {
-  const proc = (globalThis as { process?: { mainModule?: { require?: (id: string) => unknown } } }).process;
-  const gReq = (globalThis as { require?: (id: string) => unknown }).require;
-  const req = typeof gReq === "function" ? gReq : typeof proc?.mainModule?.require === "function" ? proc.mainModule.require.bind(proc.mainModule) : null;
-  if (typeof req !== "function") return null;
+  const req = desktopRequire();
+  if (!req) return null;
   for (const modName of ["@electron/remote", "electron"]) {
     try {
       const loaded = req(modName) as RemoteModule & { remote?: RemoteModule };
       const cand = modName === "electron" ? loaded?.remote : loaded;
       if (cand?.BrowserWindow) return cand;
-    } catch {}
+    } catch {
+      continue; // Try the other Electron bridge when this one is unavailable.
+    }
   }
   return null;
 }
@@ -179,7 +183,7 @@ export function createElectronDouyinFallback(deps?: DouyinFallbackDeps): DouyinF
       return { status: "error", reason: uiText("匿名窗口任务已取消或超时") };
     }
 
-    const partition = `yj-douyin-anon-${globalThis.crypto.randomUUID()}`;
+    const partition = `yj-douyin-anon-${crypto.randomUUID()}`;
     const win = new BrowserWindow({
       show: false,
       width: 1280,
@@ -319,11 +323,11 @@ export function createElectronDouyinFallback(deps?: DouyinFallbackDeps): DouyinF
         triggerCancel(uiText("抖音匿名预览超时"));
         return await passPromise;
       }
-      timer = setTimeout(() => triggerCancel(uiText("抖音匿名预览超时")), left);
+      timer = runtimeTimers.setTimeout(() => triggerCancel(uiText("抖音匿名预览超时")), left);
 
       win.webContents.on?.("did-start-loading", onStartLoading);
       win.webContents.on?.("dom-ready", onDomReady);
-      pollInterval = setInterval(() => {
+      pollInterval = runtimeTimers.setInterval(() => {
         if (!settled && !navigating && remainingMs() > 1200) void probeAndFetch();
       }, 300);
 
@@ -336,8 +340,8 @@ export function createElectronDouyinFallback(deps?: DouyinFallbackDeps): DouyinF
       return { status: "error", reason: err instanceof Error ? err.message : String(err) };
     } finally {
       settled = true;
-      if (timer !== undefined) clearTimeout(timer);
-      if (pollInterval !== undefined) clearInterval(pollInterval);
+      if (timer !== undefined) runtimeTimers.clearTimeout(timer);
+      if (pollInterval !== undefined) runtimeTimers.clearInterval(pollInterval);
       signal?.removeEventListener("abort", onAbort);
       ignoreErr(() => win.webContents.removeListener?.("did-start-loading", onStartLoading));
       ignoreErr(() => win.webContents.removeListener?.("dom-ready", onDomReady));
@@ -349,10 +353,10 @@ export function createElectronDouyinFallback(deps?: DouyinFallbackDeps): DouyinF
         try {
           await Promise.race([
             ses.clearStorageData().catch(() => {}),
-            new Promise<void>((resolve) => { storageTimer = setTimeout(resolve, clearStorageTimeoutMs); }),
+            new Promise<void>((resolve) => { storageTimer = runtimeTimers.setTimeout(resolve, clearStorageTimeoutMs); }),
           ]);
         } finally {
-          if (storageTimer !== undefined) clearTimeout(storageTimer);
+          if (storageTimer !== undefined) runtimeTimers.clearTimeout(storageTimer);
         }
       }
     }

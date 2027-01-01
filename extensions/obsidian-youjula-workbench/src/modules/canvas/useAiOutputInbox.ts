@@ -130,25 +130,26 @@ export function useAiOutputInbox({
         setSessionNewAiPaths((prev) => mergeAiPaths(prev, added));
         onBadgeBump();
       }
-    } catch {}
+    } catch { /* A failed vault scan must not discard the last known inbox or mark all files new. */ }
   }, [anchorElRef, agentDirPrefix, onBadgeBump]);
 
   useEffect(() => {
     if (screen === "canvas") void reloadVaultAiFiles();
-  }, [screen, unsortedOpen, reloadVaultAiFiles]);
+  }, [screen, unsortedOpen, reloadVaultAiFiles, anchorElRef]);
 
   useEffect(() => {
     if (screen !== "canvas" || !unsortedOpen || typeof window === "undefined") return;
+    const view = anchorElRef?.current?.ownerDocument.defaultView ?? window;
     const refresh = () => {
-      if (typeof document === "undefined" || !document.hidden) void reloadVaultAiFiles();
+      if (!view.document.hidden) void reloadVaultAiFiles();
     };
-    window.addEventListener("focus", refresh);
-    const timer = window.setInterval(refresh, 12000);
+    view.addEventListener("focus", refresh);
+    const timer = view.setInterval(refresh, 12000);
     return () => {
-      window.removeEventListener("focus", refresh);
-      window.clearInterval(timer);
+      view.removeEventListener("focus", refresh);
+      view.clearInterval(timer);
     };
-  }, [screen, unsortedOpen, reloadVaultAiFiles]);
+  }, [screen, unsortedOpen, reloadVaultAiFiles, anchorElRef]);
 
   useEffect(() => {
     setSessionNewAiPaths((prev) => pruneAiPaths(prev, mountedLivePaths));
@@ -161,10 +162,11 @@ export function useAiOutputInbox({
   );
 
   useEffect(() => {
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const view = anchorElRef?.current?.ownerDocument.defaultView ?? window;
+    let debounceTimer: number | null = null;
     const scheduleReload = () => {
-      if (debounceTimer !== null) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
+      if (debounceTimer !== null) view.clearTimeout(debounceTimer);
+      debounceTimer = view.setTimeout(() => {
         debounceTimer = null;
         void reloadVaultAiFiles();
       }, 180);
@@ -203,10 +205,10 @@ export function useAiOutputInbox({
       }
     });
     return () => {
-      if (debounceTimer !== null) clearTimeout(debounceTimer);
+      if (debounceTimer !== null) view.clearTimeout(debounceTimer);
       unsub();
     };
-  }, [agentDirPrefix, onBadgeBump, reloadVaultAiFiles]);
+  }, [agentDirPrefix, onBadgeBump, reloadVaultAiFiles, anchorElRef]);
 
   const aiOutputItems = useMemo(() => {
     const base = filterUnmountedAiOutputFiles(

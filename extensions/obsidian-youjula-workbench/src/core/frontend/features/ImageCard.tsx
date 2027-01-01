@@ -1,3 +1,4 @@
+import { viewTimeout } from "../application/viewWindow";
 // yj-patch: uiLanguage:ImageCard
 import { uiText } from "../../../shared/index.ts";
 import { useEffect, useRef, useState } from "react";
@@ -43,6 +44,9 @@ export function ImageReader({
   // yj-patch: ImageCard:directPanAndAsyncImg
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (copied) return viewTimeout(stageRef.current, () => setCopied(false), 1600);
+  }, [copied]);
   const panDragRef = useRef<{
     sx: number;
     sy: number;
@@ -184,9 +188,9 @@ export function ImageReader({
           onPointerUp={(e) => {
             if (panDragRef.current) {
               commitDragPan();
-              try {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
                 e.currentTarget.releasePointerCapture(e.pointerId);
-              } catch {}
+              }
             }
           }}
           onPointerCancel={() => {
@@ -263,10 +267,7 @@ export function ImageReader({
               onClick={() => {
                 if (!card.attachmentId) return;
                 void copyImageAttachmentToClipboard(w.token, card.attachmentId)
-                  .then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1600);
-                  })
+                  .then(() => setCopied(true))
                   .catch((e) => w.fail(e));
               }}
             >

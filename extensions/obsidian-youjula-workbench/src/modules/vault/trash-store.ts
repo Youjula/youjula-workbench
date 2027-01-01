@@ -60,7 +60,7 @@ export function recordTrashedPlacements(
       (r) => r.from === placement.id || r.to === placement.id,
     );
     return {
-      trashId: globalThis.crypto.randomUUID(),
+      trashId: crypto.randomUUID(),
       boardId: board.id,
       boardTitle: board.title || "未命名画板",
       placement: cloneClean(placement),
@@ -228,7 +228,7 @@ export function restoreTrashedPlacement(
 
   let remappedId: string | null = null;
   if (data.snapshot.placements.some((p) => p.id === restored.id)) {
-    remappedId = globalThis.crypto.randomUUID();
+    remappedId = crypto.randomUUID();
     restored.id = remappedId;
   }
 
@@ -276,7 +276,7 @@ export function restoreTrashedPlacement(
     );
     if (duplicate) continue;
     const relIdConflict = data.snapshot.relations.some((r) => r.id === rel.id);
-    const finalRelId = relIdConflict ? globalThis.crypto.randomUUID() : rel.id;
+    const finalRelId = relIdConflict ? crypto.randomUUID() : rel.id;
     restoredRelationIds.add(finalRelId);
     data.snapshot.relations.push({
       ...cloneClean(rel),

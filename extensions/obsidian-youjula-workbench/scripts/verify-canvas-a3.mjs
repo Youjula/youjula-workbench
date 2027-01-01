@@ -36,7 +36,14 @@ const pageErrors = [];
 const consoleErrors = [];
 
 async function readDiskState() {
-  return JSON.parse(await readFile(statePath, "utf8"));
+  // The adapter can briefly truncate state.json during a drag save. Re-read
+  // only an empty file, never accept a malformed or missing snapshot.
+  let raw = await readFile(statePath, "utf8");
+  for (let retry = 0; raw.length === 0 && retry < 10; retry++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    raw = await readFile(statePath, "utf8");
+  }
+  return JSON.parse(raw);
 }
 
 async function readPluginData() {

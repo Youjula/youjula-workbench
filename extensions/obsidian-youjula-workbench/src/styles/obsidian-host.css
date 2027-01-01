@@ -656,22 +656,22 @@ body.yj-workbench-active .status-bar {
   box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.22);
 }
 
-.youjula-workbench-root .react-flow__nodesselection-rect {
-  background: transparent !important;
-  border: 0 !important;
+.youjula-workbench-root .react-flow .react-flow__nodesselection-rect {
+  background: transparent;
+  border: 0;
   border-radius: 14px;
   outline: 1.5px dashed rgba(var(--yj-accent-rgb, 79, 70, 229), 0.48);
   outline-offset: 12px;
 }
 
-.youjula-workbench-root .react-flow__nodesselection-rect:focus,
-.youjula-workbench-root .react-flow__nodesselection-rect:focus-visible {
-  background: transparent !important;
+.youjula-workbench-root .react-flow .react-flow__nodesselection-rect:focus,
+.youjula-workbench-root .react-flow .react-flow__nodesselection-rect:focus-visible {
+  background: transparent;
   outline: 1.5px dashed rgba(var(--yj-accent-rgb, 79, 70, 229), 0.56);
   outline-offset: 12px;
 }
 
-.theme-dark .youjula-workbench-root .react-flow__nodesselection-rect {
+.theme-dark .youjula-workbench-root .react-flow .react-flow__nodesselection-rect {
   outline-color: rgba(167, 139, 250, 0.56);
 }
 
