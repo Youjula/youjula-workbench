@@ -1,4 +1,5 @@
 export { createDetachedElement } from "./dom.ts";
+export { indexedFolderFiles, type IndexedFolder } from "./vault-index.ts";
 export { getLocalStorage } from "./local-storage.ts";
 export { runtimeTimers } from "./runtime-timers.ts";
 export { describeLinkReason, uiText } from "./messages.ts";
@@ -48,6 +49,7 @@ export {
   type HostLiveBridge,
   type LiveFileChangeEvent,
   type LiveFileEntry,
+  type VaultFileScope,
 } from "./host-runtime.ts";
 
 export {

@@ -71,6 +71,8 @@ test("dual-track clipboard keeps text/plain clean and guards stale memory buffer
   assert.equal(mods.clipboard.readCollectionFromClipboard(strippedDt, plain), json);
   assert.equal(mods.clipboard.readCollectionFromClipboard(strippedDt, "从微信复制的其他文字"), null);
   mods.clipboard.clearCopiedCollection();
+  assert.equal(mods.clipboard.readCollectionFromClipboard(strippedDt, plain), null);
+  assert.equal(mods.clipboard.readCollectionFromClipboard(customDt, plain), "custom-json");
 });
 
 test("positionCollectionPlacements centers top-level bounding box at cursor point", () => {

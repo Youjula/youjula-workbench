@@ -15,6 +15,7 @@ import {
   hydrateAndMigrateAiSettings, persistAiSecretsAndStrip, resolveSecretStore, stripSecretsForPersist,
 } from "./modules/console/index.ts";
 import { LEGACY_STATE_PATH, VaultStore } from "./modules/vault/index.ts";
+import { clearCopiedCollection } from "./core/domain.ts";
 import {
   LinkPreviewService, assertPublicHost, assertPublicUrl, createBuiltinPlatformResolvers, createLinkReadableFetcher,
 } from "./modules/link-preview/index.ts";
@@ -356,6 +357,7 @@ export default class YoujulaWorkbenchPlugin extends Plugin {
   }
 
   onunload(): void {
+    clearCopiedCollection();
     this.statusDocument?.body.classList.remove("yj-workbench-active");
     this.statusDocument = null;
     this.settingsReadyPromise = null;

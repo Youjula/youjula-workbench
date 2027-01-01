@@ -320,7 +320,7 @@ test("TimelineService caches parsed entries by mtime/size/origin, protects cache
 
   const app = {
     vault: {
-      getMarkdownFiles: () => [...files.values()],
+      getFolderByPath: path => ({ path, children: [...files.values()].filter(f => f.path.startsWith(path + "/")) }),
       getAbstractFileByPath: (p) => files.get(p) ?? null,
       async cachedRead(f) {
         cachedReadCount++;
@@ -436,6 +436,54 @@ test("TimelineService caches parsed entries by mtime/size/origin, protects cache
   const afterFullInvalidation = await service.loadEntries();
   assert.equal(cachedReadCount, countBeforeAll + 2); // fullEpoch invalidated entire in-flight batch, so stale reads were NOT cached!
   assert.match(afterFullInvalidation.find((e) => e.path === dailyEntry.path).bodyMarkdown, /最新内容/);
+});
+
+test("timeline walks configured folders and resolves only tracked external notes, including with missing roots", async () => {
+  const daily = new MockVaultFile("Notes/Day/entry.md");
+  const card = new MockVaultFile("Notes/Topic/Review.MD");
+  const outside = new MockVaultFile("Research/Reading.md");
+  const dayFolder = { path: "Notes/Day", children: [daily] };
+  const notes = { path: "Notes", children: [
+    dayFolder, new MockVaultFile("Notes/attachment.png"),
+    { path: "Notes/Topic", children: [card] },
+    { path: "Notes/回收站", children: [new MockVaultFile("Notes/回收站/deleted.md")] },
+  ] };
+  const lookups = [];
+  const reads = [];
+  const settings = { dailyNotesDir: "Notes/Day", notesRootDir: "Notes" };
+  const service = new serviceMod.TimelineService({
+    app: { vault: {
+      getMarkdownFiles() { assert.fail("no vault-wide lookup"); },
+      getFolderByPath(path) {
+        lookups.push(path);
+        return path === notes.path ? notes : path === dayFolder.path ? dayFolder : null;
+      },
+      getAbstractFileByPath(path) {
+        lookups.push(path);
+        return path === outside.path ? outside : null;
+      },
+      async cachedRead(file) { reads.push(file.path); return "Sample"; },
+    } },
+    store: {
+      async ensureLoaded() {},
+      getAllSourceNotePaths: () => ({
+        board: card.path, external: outside.path, deleted: "Notes/回收站/deleted.md",
+        missing: "Research/Missing.md", other: "Research/Index.pdf",
+      }),
+    },
+    getSettings: () => settings,
+  });
+  const results = await service.loadEntries();
+  assert.deepEqual(results.map(e => [e.path, e.origin]), [
+    [daily.path, "daily"], [card.path, "board"], [outside.path, "board"],
+  ]);
+  assert.deepEqual(reads, [daily.path, card.path, outside.path]);
+  assert.deepEqual(lookups, ["Notes/Day", "Notes", outside.path, "Research/Missing.md"]);
+  settings.dailyNotesDir = "/";
+  settings.notesRootDir = "NotCreated";
+  lookups.length = 0;
+  assert.deepEqual((await service.loadEntries()).map(e => e.path), [outside.path]);
+  assert.ok(!lookups.includes("/") && !lookups.includes(""));
 });
 
 test("renderDailyMemoMarkdown preserves sourceUrl & siteName as link type and round-trips cleanly", () => {
@@ -673,7 +721,7 @@ test("placeEntryOnBoard restores compact document size (340x100) for PDF and mic
   const service = new TimelineService({
     app: {
       vault: {
-        getMarkdownFiles: () => [],
+        getFolderByPath: () => null,
         getAbstractFileByPath: () => null,
         cachedRead: async () => "",
         read: async () => "",

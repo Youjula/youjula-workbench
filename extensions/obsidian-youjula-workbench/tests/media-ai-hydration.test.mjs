@@ -104,7 +104,7 @@ before(async () => {
   const outfile = join(tempDir, "bundle.mjs");
   const entry = `
     export { buildAgentCopyPrompt } from ${JSON.stringify(resolve(root, "src/core/domain.ts"))};
-    export { registerHostRuntime, hostGetAttachmentPath, hostExtractPdfContent } from ${JSON.stringify(resolve(root, "src/shared/index.ts"))};
+    export { registerHostRuntime, hostGetAttachmentPath, hostExtractPdfContent, hostListVaultFiles } from ${JSON.stringify(resolve(root, "src/shared/index.ts"))};
     export { VaultStore } from ${JSON.stringify(resolve(root, "src/modules/vault/index.ts"))};
     export * as hydration from ${JSON.stringify(resolve(root, "src/modules/console/ai-context-hydration.ts"))};
     export * as inlineHelpers from ${JSON.stringify(resolve(root, "src/modules/canvas/inline-ai-helpers.ts"))};
@@ -483,12 +483,17 @@ test("AppBridge createRefBackedLiveBridge forwards getAttachmentRelPath and extr
     clientHeight: 800,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 1200, height: 800 }),
   };
+  const inboxScope = { directory: "Output", extraPaths: ["Stashed/Frame.HTML"] };
   let liveBridgeCurrent = {
     readVaultText: async () => null,
     statVaultFile: async () => null,
     writeVaultText: async () => {},
     openVaultFile: async () => {},
-    listVaultFiles: async () => [],
+    listVaultFiles: async (extensions, scope) => {
+      assert.deepEqual(extensions, ["md"]);
+      assert.equal(scope, inboxScope);
+      return [{ path: "Output/Note.md", name: "Note.md", ext: "md", mtime: 0 }];
+    },
     getVaultBasePath: () => "/sample-vault",
     getSourceNotePath: () => "Youjula Workbench/画板/咪其林打工记/咪其林打工记.pdf.md",
     getAttachmentRelPath: (aid) =>
@@ -516,6 +521,7 @@ test("AppBridge createRefBackedLiveBridge forwards getAttachmentRelPath and extr
       mod.hostGetAttachmentPath("att_pdf", fakeRoot),
       "Youjula Workbench/attachments/att_pdf.pdf",
     );
+    assert.equal((await mod.hostListVaultFiles(["md"], fakeRoot, inboxScope))[0].path, "Output/Note.md");
     const extracted = await mod.hostExtractPdfContent(
       new Uint8Array([1, 2, 3, 4]),
       { maxPages: 5 },

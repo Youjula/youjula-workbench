@@ -1,7 +1,7 @@
 {
   "id": "youjula-workbench",
   "name": "Youjula Workbench",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "minAppVersion": "1.12.3",
   "description": "Capture ideas on a timeline, connect notes and files across boards, and turn selected cards into a Markdown draft with sources.",
   "author": "Youjula",

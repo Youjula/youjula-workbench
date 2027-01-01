@@ -172,7 +172,7 @@ ${moon} [^1]
     <p class="fine">${t("需要 Obsidian 桌面版 1.12.3 或更高版本。插件市场中搜索 Youjula Workbench。", "Requires Obsidian desktop 1.12.3 or later. Search Community plugins for Youjula Workbench.")}</p>
   </section>
 </main>
-<footer class="wrap"><strong>Youjula Workbench</strong><a href="${repo}">GitHub</a><a href="${repo}/releases/latest">${t("手动下载", "Download ZIP")}</a><a href="NOTICE.txt">MIT</a></footer>
+<footer class="wrap"><strong>Youjula Workbench</strong><a href="${repo}">GitHub</a><a href="${repo}/releases/latest">${t("手动下载", "Download plugin")}</a><a href="NOTICE.txt">MIT</a></footer>
 </body>
 </html>
 `;

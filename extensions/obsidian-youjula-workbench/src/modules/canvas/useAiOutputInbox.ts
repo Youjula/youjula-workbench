@@ -67,8 +67,8 @@ export function useAiOutputInbox({
   sourceById: Map<string, Source>;
   versionById: Map<string, Version>;
   anchorElRef?: RefObject<Element | null>;
-  extraStashedPaths?: ReadonlySet<string>;
-  dismissedPaths?: ReadonlySet<string>;
+  extraStashedPaths?: ReadonlyMap<string, string>;
+  dismissedPaths?: ReadonlyMap<string, string>;
   onBadgeBump: () => void;
 }): {
   aiOutputItems: AiOutputUnsortedItem[];
@@ -106,7 +106,9 @@ export function useAiOutputInbox({
   const reloadVaultAiFiles = useCallback(async () => {
     const seq = ++aiListSeqRef.current;
     try {
-      const list = await hostListVaultFiles(LIVE_FRAME_EXTENSIONS, anchorElRef?.current ?? null);
+      const list = await hostListVaultFiles(LIVE_FRAME_EXTENSIONS, anchorElRef?.current ?? null, {
+        directory: agentOutputDir, extraPaths: extraStashedPaths && [...extraStashedPaths.values()],
+      });
       if (seq !== aiListSeqRef.current) return;
       setVaultFiles(list);
       const currentAi = new Set<string>();
@@ -131,7 +133,7 @@ export function useAiOutputInbox({
         onBadgeBump();
       }
     } catch { /* A failed vault scan must not discard the last known inbox or mark all files new. */ }
-  }, [anchorElRef, agentDirPrefix, onBadgeBump]);
+  }, [anchorElRef, agentDirPrefix, agentOutputDir, extraStashedPaths, onBadgeBump]);
 
   useEffect(() => {
     if (screen === "canvas") void reloadVaultAiFiles();

@@ -90,7 +90,7 @@ Requires **Obsidian desktop 1.12.3+**. Open the [community listing](https://comm
 <details>
 <summary>Manual installation and upgrades</summary>
 
-Back up your vault and plugin data first. Download the ZIP from [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest). Extract `youjula-workbench/` into your vault’s `.obsidian/plugins/`. To upgrade, disable the plugin and replace only `main.js`, `styles.css` and `manifest.json`, then enable it again.
+Back up your vault and plugin data first. Download `main.js`, `manifest.json` and `styles.css` from the same [GitHub release](https://github.com/Youjula/youjula-workbench/releases/latest). Place them directly in `.obsidian/plugins/youjula-workbench/` inside your vault. Skip the source code archives. To upgrade, disable the plugin, replace just these three files and enable it again.
 
 </details>
 
@@ -103,6 +103,9 @@ If you assigned a hotkey to **Open Youjula Workbench** in 1.2.1 or earlier, reas
 Workbench is free. Creating boards, editing notes and drafting Markdown work offline without an account. The plugin has no ads or telemetry.
 
 - **Local data.** Notes and attachments live under `Youjula Workbench/` by default. Layouts, settings and conversations live in the plugin folder. Back up both. Keep `data.json` private because it may contain keys if Obsidian’s secret storage is unavailable.
+- **File search.** Opening the file picker lists paths across the vault so you can find files to embed. Timeline and inbox refreshes use their own folders and tracked notes.
+- **Clipboard.** Copying cards, messages or images and exporting Markdown can write to your clipboard. Pasting uses the data supplied by the paste event. Workbench does not monitor your clipboard in the background.
+- **Encoding.** Workbench uses Base64 for attachments, images sent to an AI provider and authentication with a configured proxy. Base64 does not encrypt data.
 - **Files outside your vault.** When you select, drop or paste an external file, Workbench reads it to import an attachment or cover. The separate backup commands read or write the directories you specify when you run them.
 - **Link previews.** Adding or refreshing a web link can contact its website, redirects and image hosts to retrieve a title, cover or readable text. For supported links, Workbench may use the site’s own API or oEmbed endpoint (YouTube, Vimeo, Spotify, SoundCloud, X, TikTok, Bilibili, Douyin or Xiaohongshu/RedNote). Douyin previews may load the page in an isolated, hidden browser window.
 - **Optional AI.** The provider you configure can receive prompts, selected notes, linked content, document excerpts or images for drafting and discussion. Options include DeepSeek, OpenAI, OpenRouter, Ollama, LM Studio, Hermes Gateway and custom endpoints. The optional Gemini screening feature sends candidate text to Google. Providers may require an account, API key or payment. Review the context before sending. Briefs copied for external tools can include local paths.

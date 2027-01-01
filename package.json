@@ -8,5 +8,5 @@
   "scripts": {
     "build": "node extensions/obsidian-youjula-workbench/scripts/build.mjs --root-output"
   },
-  "version": "1.2.5"
+  "version": "1.2.6"
 }

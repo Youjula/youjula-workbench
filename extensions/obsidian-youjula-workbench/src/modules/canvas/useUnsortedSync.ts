@@ -1,6 +1,6 @@
 import { uiText } from "../../shared/index.ts";
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { sharedLink, type useWorkspace } from "../../core/index.ts";
+import { normalizeVaultRelPath, sharedLink, type useWorkspace } from "../../core/index.ts";
 import { hostOpenVaultFile } from "../../shared/index.ts";
 import { filterUnsortedEntries, type UnsortedFilterKind } from "./canvas-paste.ts";
 import {
@@ -9,12 +9,12 @@ import {
 } from "./unsorted-order.ts";
 import {
   loadInboxOrder,
-  loadInboxPathSet,
+  loadInboxPaths,
   loadInboxViewMode,
   mergeUnifiedUnsortedItems,
   normalizeInboxPath,
   saveInboxOrder,
-  saveInboxPathSet,
+  saveInboxPaths,
   saveInboxViewMode,
   type UnifiedUnsortedItem,
   type UnsortedViewMode,
@@ -72,13 +72,13 @@ export function useUnsortedSync({
   const orderStorageKey = `yj-unsorted-order:${wsKey}`;
   const viewModeStorageKey = `yj-unsorted-view:${wsKey}`;
 
-  const [stashedLivePaths, setStashedLivePaths] = useState<Set<string>>(() => loadInboxPathSet(stashedLiveStorageKey));
-  const [dismissedAiPaths, setDismissedAiPaths] = useState<Set<string>>(() => loadInboxPathSet(dismissedAiStorageKey));
+  const [stashedLivePaths, setStashedLivePaths] = useState(() => loadInboxPaths(stashedLiveStorageKey));
+  const [dismissedAiPaths, setDismissedAiPaths] = useState(() => loadInboxPaths(dismissedAiStorageKey));
   const [customOrder, setCustomOrder] = useState<string[]>(() => loadInboxOrder(orderStorageKey));
   const [viewMode, setViewModeState] = useState<UnsortedViewMode>(() => loadInboxViewMode(viewModeStorageKey));
 
-  useEffect(() => { setStashedLivePaths(loadInboxPathSet(stashedLiveStorageKey)); }, [stashedLiveStorageKey]);
-  useEffect(() => { setDismissedAiPaths(loadInboxPathSet(dismissedAiStorageKey)); }, [dismissedAiStorageKey]);
+  useEffect(() => { setStashedLivePaths(loadInboxPaths(stashedLiveStorageKey)); }, [stashedLiveStorageKey]);
+  useEffect(() => { setDismissedAiPaths(loadInboxPaths(dismissedAiStorageKey)); }, [dismissedAiStorageKey]);
   useEffect(() => { setCustomOrder(loadInboxOrder(orderStorageKey)); }, [orderStorageKey]);
   useEffect(() => { setViewModeState(loadInboxViewMode(viewModeStorageKey)); }, [viewModeStorageKey]);
 
@@ -224,22 +224,26 @@ export function useUnsortedSync({
 
   const patchPathSet = useCallback(
     (
-      setter: Dispatch<SetStateAction<Set<string>>>,
+      setter: Dispatch<SetStateAction<Map<string, string>>>,
       key: string,
       paths: readonly string[],
       mode: "add" | "remove",
     ) => {
       setter((prev) => {
-        const next = new Set(prev);
+        const next = new Map(prev);
         let changed = false;
         for (const p of paths) {
-          const norm = normalizeInboxPath(p);
-          if (!norm) continue;
-          if (mode === "add" ? !next.has(norm) && (next.add(norm), true) : next.delete(norm)) {
+          const path = normalizeVaultRelPath(p);
+          if (!path) continue;
+          const norm = path.toLowerCase();
+          if (mode === "add" && next.get(norm) !== path) {
+            next.set(norm, path);
+            changed = true;
+          } else if (mode === "remove" && next.delete(norm)) {
             changed = true;
           }
         }
-        if (changed) saveInboxPathSet(key, next);
+        if (changed) saveInboxPaths(key, next);
         return changed ? next : prev;
       });
     },

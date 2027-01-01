@@ -1,20 +1,22 @@
 # Youjula Workbench Obsidian 插件 · 安装、升级、回滚与双轨使用说明
 
-> **适用版本**：`v1.2.5`（桌面端 Obsidian `>= 1.12.3`）
-> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.5) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.5/`
+> **适用版本**：`v1.2.6`（桌面端 Obsidian `>= 1.12.3`）
+> **发布产物目录**：可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.6) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.6/`
 
 ---
 
-## 1. 发布包内容（仅 3 个运行文件 + 校验清单）
+## 1. 发布文件与本地校验清单
 
-在 GitHub Release 的 **Assets** 中选择 `youjula-workbench-v1.2.5.zip`。ZIP 只包含插件目录和三份运行文件。校验清单与发布信息在同一页单独下载。本地执行 `npm run release-pack` 生成的目录如下。
+Obsidian 从 GitHub Release 的 **Assets** 安装 `main.js`、`manifest.json` 和 `styles.css`。手动安装也只需同一版本的这三个文件。GitHub 自动提供的 **Source code** 压缩包用于查看源码。已发布的 [v1.2.5 安装包](https://github.com/Youjula/youjula-workbench/releases/download/1.2.5/youjula-workbench-v1.2.5.zip) 和校验清单仍可下载。
+
+本地执行 `npm run release-pack` 生成的目录如下。
 
 ```text
-dist/release/youjula-workbench-v1.2.5/
+dist/release/youjula-workbench-v1.2.6/
   youjula-workbench/
     main.js               # 打包后的插件逻辑
     styles.css            # 作用域样式表（.youjula-* / .yj-*）
-    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.5）
+    manifest.json         # Obsidian 插件元数据（id: youjula-workbench, version: 1.2.6）
   SHA256SUMS.txt          # 三文件 SHA-256 校验值
   release-manifest.json   # 版本、Git 提交与 发布包扫描摘要
 ```
@@ -43,10 +45,10 @@ dist/release/youjula-workbench-v1.2.5/
 
 从 [Obsidian 社区插件目录](https://community.obsidian.md/plugins/youjula-workbench) 打开插件，或到 **设置 → 第三方插件 → 浏览** 搜索 **Youjula Workbench**。核对作者为 Youjula，安装并启用后即可从左侧功能区打开工作台。
 
-需要手动安装 ZIP 时，按以下步骤操作。
+需要手动安装时，按以下步骤操作。
 
-1. 将发布包中的 `youjula-workbench/` 文件夹（内含 `main.js`、`styles.css`、`manifest.json`）复制到目标库 `<Vault>/.obsidian/plugins/youjula-workbench/`。
-2. 分别下载校验清单，核对目标目录三文件的 SHA-256 与 `SHA256SUMS.txt` 一致。
+1. 在目标库创建 `<Vault>/.obsidian/plugins/youjula-workbench/`，将三个文件直接放在里面。使用旧版安装包时，解压后确认没有多套一层同名目录。
+2. 对照发布说明里的 SHA-256 校验值核对三个文件。旧版的校验值在同一发布页的 `SHA256SUMS.txt` 附件中。
 3. 打开 Obsidian → **设置 → 第三方插件**，启用 **Youjula Workbench**（首次需点击信任插件），左侧功能区出现「打开 Youjula 工作台」与「打开 Youjula 时间轴」。
 4. 新库首次打开工作台只创建空白的「我的画板」。点「新建便签」或粘贴内容即可开始。已有画板不会被重置，想另起一张空白画板时，点击顶部画板名 →「+ 新建画板」。
 
@@ -80,7 +82,7 @@ dist/release/youjula-workbench-v1.2.5/
 
 | 轨道 | 目标路径 | 准入制品与更新方式 | 职责与隔离边界 |
 |---|---|---|---|
-| **Stable（主库）** | 用户真实主库（仓库外的个人 Obsidian Vault） | **只准安装带 Git Release Tag 的 `dist/release/youjula-workbench-vX.Y.Z/youjula-workbench/`**；安装前必冷备并核对 `SHA256SUMS.txt` | 存放不可替代个人资料；日常开发、构建与自动化测试**严禁自动触碰或写入** |
+| **Stable（主库）** | 用户真实主库（仓库外的个人 Obsidian Vault） | **只准安装带 Git Release Tag 的正式发布包**。安装前先冷备并核对三个文件的 SHA-256 | 存放不可替代个人资料。日常开发、构建与自动化测试**严禁自动触碰或写入** |
 | **Canary（测试库）** | 仓库内隔离试用库 `.local/test-vault`（对应独立 `--user-data-dir=.local/host-profile`） | 开发自测时执行 `npm run sync-test`（仅覆盖三文件并校对 SHA-256，保留测试库 `data.json`/`state.json`/`discussions/`） | 供人工提前体验新版本与长会话验收；与主库彻底物理隔离，互不共享进程、配置与数据 |
 | **自动化 E2E（临时库）** | `.local/e2e-stage5/` 或系统临时目录（独立 CDP 端口 `19226+`） | 由 `verify-*` 与 `verify-backup-restore.mjs` 自动创建并清理自身临时 PID | 每次改完跑全套实机回归时不干扰你正在打开的 Canary 测试库窗口 |
 
@@ -92,4 +94,20 @@ dist/release/youjula-workbench-v1.2.5/
 
 在插件目录使用 Node.js 24。执行 `npm ci`、`npm run build:demo`、`node scripts/check-demo.mjs` 可构建并检查公开文件。执行 `npm run verify:demo` 会启动临时本机静态站点，用独立 Chromium 或 Chrome 实测。将站点 URL 放在 `npm run verify:demo --` 后可验证线上部署。
 
-[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.5`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。
+[开源仓库](https://github.com/Youjula/youjula-workbench) 提供源码、安装包与反馈入口。[体验站仓库](https://github.com/Youjula/youjula-workbench-demo) 只托管经过检查的静态文件。发布插件时使用与 manifest 完全一致的版本标签（例如 `1.2.6`），并单独上传 `main.js`、`manifest.json` 和 `styles.css`。
+
+## 6. 维护者如何准备发行草稿
+
+在公开仓库中，先确认版本号、提交和测试结果，再推送与 `manifest.json` 版本完全一致的新标签，不带 `v` 前缀。不要移动旧标签或替换已发布文件。
+
+1. [Workbench checks](../../../.github/workflows/ci.yml) 从标签构建插件，核对根目录构建结果、本地打包结果及校验清单。普通分支、拉取请求和私有开发仓库不会生成发行草稿。
+2. 通过检查后，工作流以同一批文件生成 GitHub 构建来源证明并创建草稿。草稿只附三个运行文件。校验值写入发布说明，MIT 许可及第三方声明随 `main.js` 分发。完整 ZIP 在本次 Actions 运行的 Artifacts 中保留到过期，下载需要登录 GitHub。
+3. 发布前下载草稿附件，对照 SHA-256 检查文件，并在下载目录逐一执行以下命令。确认输出对应同一仓库、标签和提交，再补充中英文更新说明并手动发布。证明缺失或不匹配时暂停发布，检查工作流记录。
+
+```sh
+gh attestation verify main.js --repo Youjula/youjula-workbench
+gh attestation verify manifest.json --repo Youjula/youjula-workbench
+gh attestation verify styles.css --repo Youjula/youjula-workbench
+```
+
+发布后核对 [社区目录的评分页](https://community.obsidian.md/plugins/youjula-workbench#scorecard) 所列版本。只有新版本扫描完成后，才能确认提示是否变化。

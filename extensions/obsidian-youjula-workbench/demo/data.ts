@@ -181,7 +181,9 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
     app: {
       vault: {
         adapter: port,
-        getMarkdownFiles: () => [...port.files.values()].filter((file) => file.extension === "md"),
+        getFolderByPath: (path) => ({
+          path, children: [...port.files.values()].filter((file) => file.path.startsWith(path + "/")),
+        }),
         getAbstractFileByPath: lookup,
         create: async (path, text) => {
           await port.writeText(path, text);
@@ -223,12 +225,18 @@ export async function createDemoData({ onActivateWorkbench, notify, getTargetBoa
     },
     openVaultFile,
     openLinkText: openVaultFile,
-    listVaultFiles: async (extensions) => [...port.files.values()]
-      .filter(({ path, extension }) => extensions.includes(extension) && !path.startsWith(".")
-        && !hiddenDirs.some((dir) => path.startsWith(dir + "/"))
-        && !store.hasTrackedSourcePath(path))
-      .map(({ path, extension, stat }) => ({ path, ext: extension, name: basenameOfPath(path), mtime: stat.mtime }))
-      .sort((a, b) => b.mtime - a.mtime),
+    listVaultFiles: async (extensions, scope) => {
+      const dir = scope && normalizeVaultRelPath(scope.directory).toLowerCase();
+      if (scope && !dir) return [];
+      const extra = new Set(scope?.extraPaths?.map(path => normalizeVaultRelPath(path).toLowerCase()));
+      return [...port.files.values()]
+        .filter(({ path, extension }) => extensions.includes(extension) && !path.startsWith(".")
+          && (!scope || path.toLowerCase().startsWith(dir + "/") || extra.has(path.toLowerCase()))
+          && !hiddenDirs.some((root) => path.startsWith(root + "/"))
+          && !store.hasTrackedSourcePath(path))
+        .map(({ path, extension, stat }) => ({ path, ext: extension, name: basenameOfPath(path), mtime: stat.mtime }))
+        .sort((a, b) => b.mtime - a.mtime);
+    },
     getVaultBasePath: () => null,
     getAgentOutputDir: () => outputDir,
     getSourceNotePath: (id) => store.getSourceNotePath(id),

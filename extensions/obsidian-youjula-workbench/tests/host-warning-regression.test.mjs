@@ -7,6 +7,8 @@ before(async () => {
   bundle = await bundleForTests("yj-desktop-lifecycle-", {
     host: `
       export * from "./src/app/vault-port.ts";
+      export { createObsidianLiveBridge } from "./src/app/live-bridge.ts";
+      export { loadInboxPaths, saveInboxPaths } from "./src/modules/canvas/unsorted-storage.ts";
       export * from "./src/app/desktop-runtime.ts";
       export * from "./src/shared/dom.ts";
       export * from "./src/shared/local-storage.ts";
@@ -61,6 +63,83 @@ test("a restricted browser storage getter does not prevent loading the workbench
       configurable: true,
     });
     assert.equal(bundle.mods.host.getLocalStorage(), undefined);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "window", original);
+    else delete globalThis.window;
+  }
+});
+
+test("background inbox refreshes only traverse their directory and resolve explicitly stashed files", async () => {
+  const { createObsidianLiveBridge, TFile } = bundle.mods.host;
+  const file = (path, mtime) => Object.assign(new TFile(), {
+    path, name: path.split("/").pop(), extension: path.split(".").pop(), stat: { mtime },
+  });
+  const stored = file("Other/Save.md", 20);
+  const unrelated = file("Elsewhere/Lost.md", 50);
+  const recent = file("Inbox/sub/new.md", 30);
+  const calls = [];
+  const app = {
+    vault: {
+      getFiles() { calls.push("all"); return [stored, unrelated, recent]; },
+      getFolderByPath(path) {
+        calls.push("folder " + path);
+        return path === "Inbox" ? { path, children: [
+          { path: "Inbox/sub", children: [recent] },
+          { path: "Inbox/.private", children: [file("Inbox/.private/secret.md", 40)] },
+          file("Inbox/tracked.md", 80), file("Inbox/picture.png", 10),
+        ] } : null;
+      },
+      getFileByPath() { return null; },
+      adapter: {
+        async list(path) {
+          calls.push("list " + path);
+          if (path === "Inbox") return {
+            folders: ["Inbox/sub", "Inbox/.private", "Inbox/node_modules", "Inbox/../Outside", "Inbox2"],
+            files: ["Inbox/a.txt", "Inbox2/b.txt", "Inbox/.private/other.txt"],
+          };
+          if (path === "Missing") throw Error("not created");
+          return { files: ["Inbox/sub/new.md"], folders: [] };
+        },
+        async stat(path) {
+          calls.push("stat " + path);
+          return path === "other/lost.md" ? null : { type: "file", mtime: path === "Inbox/a.txt" ? 40 : 10 };
+        },
+      },
+    },
+    metadataCache: { getFirstLinkpathDest: path => path === "other/save.md" ? stored : unrelated },
+  };
+  const bridge = createObsidianLiveBridge(app, {
+    notesRootDir: "WB/Boards", attachmentsDir: "WB/Media", hasTrackedSourcePath: path => path === "Inbox/tracked.md",
+  }, { TFile, normalizePath: p => p });
+  const scope = { directory: "Inbox", extraPaths: [
+    "other/save.md", "other/lost.md", "External/MyFrame.html", "WB/Media/skip.md", "../skip.md",
+  ] };
+  const scoped = await bridge.listVaultFiles(["md", "txt", "html"], scope);
+  assert.deepEqual(scoped.map(f => f.path), ["Inbox/a.txt", recent.path, stored.path, "External/MyFrame.html"]);
+  assert.deepEqual(calls, ["folder Inbox", "list Inbox", "list Inbox/sub", "stat Inbox/a.txt", "stat other/lost.md", "stat External/MyFrame.html"]);
+  calls.length = 0;
+  for (const directory of ["", "/", "../outside"]) {
+    assert.deepEqual(await bridge.listVaultFiles(["md"], { directory }), []);
+  }
+  assert.deepEqual(calls, []);
+  const missing = await bridge.listVaultFiles(["md"], { directory: "Missing", extraPaths: ["other/save.md"] });
+  assert.deepEqual(missing.map(f => f.path), [stored.path]);
+  assert.deepEqual(calls, ["folder Missing", "list Missing"]);
+  assert.ok((await bridge.listVaultFiles(["md"])).some(f => f.path === unrelated.path));
+  assert.ok(calls.includes("all"));
+});
+
+test("stashes keep case-sensitive paths while accepting lowercase preferences from earlier releases", () => {
+  const { loadInboxPaths, saveInboxPaths } = bundle.mods.host;
+  const original = Object.getOwnPropertyDescriptor(globalThis, "window");
+  try {
+    let stored = JSON.stringify(["old/lower.md", "Project/Review.HTML", "../bad.md"]);
+    const localStorage = { getItem: () => stored, setItem: (_, value) => { stored = value; } };
+    Object.defineProperty(globalThis, "window", { value: { localStorage }, configurable: true });
+    const paths = loadInboxPaths("stash");
+    assert.equal(paths.get("project/review.html"), "Project/Review.HTML");
+    saveInboxPaths("stash", paths);
+    assert.deepEqual(JSON.parse(stored), ["old/lower.md", "Project/Review.HTML"]);
   } finally {
     if (original) Object.defineProperty(globalThis, "window", original);
     else delete globalThis.window;

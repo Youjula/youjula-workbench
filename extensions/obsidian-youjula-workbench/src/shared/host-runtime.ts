@@ -14,6 +14,8 @@ export interface LiveFileEntry {
   mtime: number;
 }
 
+export type VaultFileScope = { directory: string; extraPaths?: readonly string[] };
+
 export interface LiveFileChangeEvent {
   kind: "modify" | "create" | "delete" | "rename";
   path: string;
@@ -56,7 +58,7 @@ export interface HostLiveBridge {
   ) => Promise<void>;
   openVaultFile: (path: string) => Promise<void>;
   openLinkText?: (linktext: string, sourcePath: string) => Promise<void>;
-  listVaultFiles: (extensions: readonly string[]) => Promise<LiveFileEntry[]>;
+  listVaultFiles: (extensions: readonly string[], scope?: VaultFileScope) => Promise<LiveFileEntry[]>;
   getVaultBasePath: () => string | null;
   getAgentOutputDir?: () => string;
   getSourceNotePath: (sourceId: string) => string | null;
@@ -384,9 +386,10 @@ export async function hostOpenLinkText(
 export async function hostListVaultFiles(
   extensions: readonly string[],
   anchorEl?: Element | null,
+  scope?: VaultFileScope,
 ): Promise<LiveFileEntry[]> {
   const bridge = resolveBinding(anchorEl)?.liveBridge;
-  return bridge ? bridge.listVaultFiles(extensions) : [];
+  return bridge ? bridge.listVaultFiles(extensions, scope) : [];
 }
 
 export function hostVaultBasePath(anchorEl?: Element | null): string | null {

@@ -92,7 +92,7 @@
 <details>
 <summary>手动安装与升级</summary>
 
-先[备份笔记库和插件数据](extensions/obsidian-youjula-workbench/docs/INSTALL-AND-RELEASE.md)。从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest) 下载 ZIP，将解压出的 `youjula-workbench/` 放入库内的 `.obsidian/plugins/`。升级时停用插件，只覆盖 `main.js`、`styles.css` 和 `manifest.json`，再重新启用。
+先[备份笔记库和插件数据](extensions/obsidian-youjula-workbench/docs/INSTALL-AND-RELEASE.md)。从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/latest) 下载同一版本的 `main.js`、`manifest.json` 和 `styles.css`，直接放入库内的 `.obsidian/plugins/youjula-workbench/`。无需下载源码压缩包。升级时先停用插件，只覆盖这三个文件，再重新启用。
 
 </details>
 
@@ -105,6 +105,9 @@
 工作台免费，无广告和遥测。建画板、编辑笔记、整理 Markdown 都可离线使用，无需账号。
 
 - **本地数据。** 笔记与附件默认位于库内的 `Youjula Workbench/`，布局、设置和对话保存在插件目录。请一并备份。Obsidian 密钥存储不可用时，`data.json` 可能含有密钥，请勿分享。
+- **文件搜索。** 打开「嵌入文件」时，工作台会列出库内文件路径，方便跨目录查找。时间轴和收件箱刷新时只查询对应目录及已跟踪的笔记。
+- **剪贴板。** 复制卡片、消息、图片或导出 Markdown 时，工作台可能写入系统剪贴板。粘贴时只使用系统随粘贴事件提供的数据，不在后台监视剪贴板。
+- **数据编码。** 部分附件、发送给 AI 的图片及已配置代理的身份验证会用到 Base64 编码。Base64 不提供加密保护。
 - **库外文件。** 选择、拖入或粘贴外部文件时，工作台会读取该文件以导入附件或封面。独立的备份命令只在你执行时读写指定目录。
 - **网页预览。** 添加或刷新链接时，工作台可能访问目标网站、重定向地址和图片服务器，获取标题、封面或正文。部分链接还会调用对应平台的 API 或 oEmbed 服务，包括 YouTube、Vimeo、Spotify、SoundCloud、X、TikTok、哔哩哔哩、抖音和小红书。抖音预览可能在独立的隐藏浏览器窗口中加载页面。
 - **可选 AI。** 生成文稿或讨论时，你配置的服务可能收到提示词、所选笔记、关联内容、文件摘录或图片。可选服务包括 DeepSeek、OpenAI、OpenRouter、Ollama、LM Studio、Hermes Gateway 和自定义接口。启用 Gemini 快筛会将候选文本发送给 Google。第三方服务可能要求账号、密钥或付费。请在发送前核对内容，复制给外部工具的材料也可能包含本机路径。

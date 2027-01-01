@@ -56,8 +56,8 @@ export function createRefBackedLiveBridge(
         ? lb.openLinkText(linktext, sp)
         : (lb?.openVaultFile(linktext) ?? Promise.resolve());
     },
-    listVaultFiles: (exts) =>
-      getLiveBridge()?.listVaultFiles(exts) ?? Promise.resolve([]),
+    listVaultFiles: (exts, scope) =>
+      getLiveBridge()?.listVaultFiles(exts, scope) ?? Promise.resolve([]),
     getVaultBasePath: () => getLiveBridge()?.getVaultBasePath() ?? null,
     getAgentOutputDir: () =>
       getLiveBridge()?.getAgentOutputDir?.() ?? "Youjula Workbench/Agent产出",

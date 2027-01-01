@@ -92,6 +92,19 @@ test("timeline notes, pins and canvas share a single temporary vault", async () 
   assert.ok((await liveBridge.listVaultFiles(["md"])).some((f) => f.path === memo.path));
 });
 
+test("the demo keeps scoped inbox results separate from the full user-opened picker", async () => {
+  const { liveBridge } = await createDemoData();
+  await liveBridge.writeVaultText("Inbox/nested/brief.md", "Brief");
+  await liveBridge.writeVaultText("Inbox2/ignore.md", "Unrelated");
+  await liveBridge.writeVaultText("Other/Keep.txt", "Stashed");
+  const scoped = await liveBridge.listVaultFiles(["md", "txt"], {
+    directory: "Inbox", extraPaths: ["other/keep.txt"],
+  });
+  assert.deepEqual(scoped.map(f => f.path).sort(), ["Inbox/nested/brief.md", "Other/Keep.txt"]);
+  assert.deepEqual(await liveBridge.listVaultFiles(["md"], { directory: "/" }), []);
+  assert.ok((await liveBridge.listVaultFiles(["md"])).some(f => f.path === "Inbox2/ignore.md"));
+});
+
 test("timeline targets the active board and never redirects a missing or deleted destination", async () => {
   let active;
   let activated = 0;

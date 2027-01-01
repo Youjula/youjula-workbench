@@ -10,28 +10,26 @@ export function normalizeInboxPath(raw: string): string {
   return (normalizeVaultRelPath(raw) || raw.trim()).toLowerCase();
 }
 
-export function loadInboxPathSet(key: string): Set<string> {
+// Keep the original spelling for direct, case-sensitive file lookups. Older
+// installations stored lowercase paths in the same JSON array.
+export function loadInboxPaths(key: string): Map<string, string> {
+  const paths = new Map<string, string>();
   try {
     const raw = getLocalStorage()?.getItem(key);
-    if (!raw) return new Set();
+    if (!raw) return paths;
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    const out = new Set<string>();
+    if (!Array.isArray(parsed)) return paths;
     for (const item of parsed) {
-      if (typeof item === "string") {
-        const norm = normalizeInboxPath(item);
-        if (norm) out.add(norm);
-      }
+      const path = typeof item === "string" && normalizeVaultRelPath(item);
+      if (path) paths.set(path.toLowerCase(), path);
     }
-    return out;
-  } catch {
-    return new Set();
-  }
+  } catch { /* Ignore invalid local preferences. */ }
+  return paths;
 }
 
-export function saveInboxPathSet(key: string, values: ReadonlySet<string>): void {
+export function saveInboxPaths(key: string, values: ReadonlyMap<string, string>): void {
   try {
-    const list = [...values].slice(0, 300);
+    const list = [...values.values()].slice(0, 300);
     if (list.length === 0) getLocalStorage()?.removeItem(key);
     else getLocalStorage()?.setItem(key, JSON.stringify(list));
   } catch { /* A read-only storage area leaves this preference in memory for this session. */ }

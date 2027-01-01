@@ -1,6 +1,5 @@
-import { uiText } from "../shared/index.ts";
-import type { App, TAbstractFile, TFile } from "obsidian";
-import { MAX_FILE_BYTES, resolveAgentOutputDir } from "../core/domain.ts";
+import type { App, TFile } from "obsidian";
+import { MAX_FILE_BYTES, normalizeVaultRelPath, resolveAgentOutputDir } from "../core/domain.ts";
 import {
   trashNotesRootDir,
   type VaultStore,
@@ -8,9 +7,12 @@ import {
 import {
   commitLiveFileRevert,
   emitHostVaultFileChange,
+  indexedFolderFiles,
   markLiveFileInternalWrite,
+  uiText,
   type HostLiveBridge,
   type LiveFileEntry,
+  type VaultFileScope,
 } from "../shared/index.ts";
 import {
   createVaultLiveWatcher,
@@ -92,7 +94,7 @@ export function createObsidianLiveBridge(
   obs: ObsidianLiveRuntime,
 ): HostLiveBridge {
   const { Component, MarkdownRenderer, Notice, TFile, normalizePath } = obs;
-  const isTFile = (af: TAbstractFile | null): af is TFile => af instanceof TFile;
+  const isTFile = (af: unknown): af is TFile => af instanceof TFile;
   const vaultScope = resolveVaultScope(app);
 
   return {
@@ -201,7 +203,7 @@ export function createObsidianLiveBridge(
       );
     },
 
-    async listVaultFiles(extensions: readonly string[]): Promise<LiveFileEntry[]> {
+    async listVaultFiles(extensions: readonly string[], scope?: VaultFileScope): Promise<LiveFileEntry[]> {
       const allowed = new Set(extensions.map((e) => e.toLowerCase()));
       const map = new Map<string, LiveFileEntry>();
       const excludedRoots = normalizePrefixes(normalizePath, [
@@ -219,11 +221,21 @@ export function createObsidianLiveBridge(
         );
       };
 
+      // Background refreshes have a mandatory folder. Only the user-opened
+      // file picker requests the vault index, including non-workbench files.
+      const root = scope ? normalizeVaultRelPath(scope.directory) : "";
+      const skipFolder = (path: string) =>
+        isSkippedSegment(path) || matchesExcludedRoot(path.toLowerCase(), excludedRoots);
+      if (scope && !root) return [];
+      const indexed = scope
+        ? indexedFolderFiles(app.vault.getFolderByPath(root), skipFolder)
+        : app.vault.getFiles();
       const MAX_INDEXED = 2000;
       const MAX_ADAPTER_ADDED = 800;
       let indexedCount = 0;
-      for (const file of app.vault.getFiles()) {
+      for (const file of indexed) {
         if (indexedCount >= MAX_INDEXED) break;
+        if (!isTFile(file)) continue;
         const ext = file.extension.toLowerCase();
         const norm = normalizeRel(normalizePath, file.path);
         if (!allowed.has(ext) || isExcludedFile(norm)) continue;
@@ -236,8 +248,11 @@ export function createObsidianLiveBridge(
         indexedCount++;
       }
 
-      const adapterQueue: Array<{ key: string; norm: string; ext: string }> = [];
+      const adapterQueue: Array<{ key: string; norm: string; ext: string; checkExists?: boolean }> = [];
       const queuedKeys = new Set<string>();
+      const rootPrefix = root.toLowerCase() + "/";
+      const insideRoot = (path: string) =>
+        !scope || normalizeVaultRelPath(path).toLowerCase().startsWith(rootPrefix);
       const walkAdapter = async (dir: string, depth: number): Promise<void> => {
         if (depth > 6 || adapterQueue.length >= MAX_ADAPTER_ADDED) return;
         let listed: { files: string[]; folders: string[] };
@@ -250,7 +265,7 @@ export function createObsidianLiveBridge(
           if (adapterQueue.length >= MAX_ADAPTER_ADDED) break;
           const norm = normalizeRel(normalizePath, f);
           const ext = extOf(norm);
-          if (!allowed.has(ext) || isExcludedFile(norm)) continue;
+          if (!allowed.has(ext) || !insideRoot(norm) || isExcludedFile(norm)) continue;
           const key = norm.toLowerCase();
           if (map.has(key) || queuedKeys.has(key)) continue;
           queuedKeys.add(key);
@@ -259,24 +274,34 @@ export function createObsidianLiveBridge(
         for (const sub of listed.folders) {
           if (adapterQueue.length >= MAX_ADAPTER_ADDED) break;
           const normSub = normalizeRel(normalizePath, sub);
-          if (
-            !normSub ||
-            isSkippedSegment(normSub) ||
-            matchesExcludedRoot(normSub.toLowerCase(), excludedRoots)
-          ) {
-            continue;
-          }
+          if (!normSub || !insideRoot(normSub) || skipFolder(normSub)) continue;
           await walkAdapter(normSub, depth + 1);
         }
       };
 
-      await walkAdapter("", 0);
+      if (!skipFolder(root)) await walkAdapter(root, 0);
+      // Older stashes used case-folded paths. Accept a link only when its entire
+      // path matches, never a same-name note in another folder.
+      for (const path of scope?.extraPaths ?? []) {
+        const norm = normalizeVaultRelPath(path);
+        const key = norm.toLowerCase();
+        const ext = extOf(norm);
+        if (!allowed.has(ext) || isExcludedFile(norm) || map.has(key) || queuedKeys.has(key)) continue;
+        const file = app.vault.getFileByPath(norm) ?? app.metadataCache.getFirstLinkpathDest(norm, "");
+        if (file && file.path.toLowerCase() === key) {
+          map.set(key, { path: file.path, name: file.name, ext, mtime: file.stat.mtime });
+        } else {
+          queuedKeys.add(key);
+          adapterQueue.push({ key, norm, ext, checkExists: true });
+        }
+      }
       for (let i = 0; i < adapterQueue.length; i += 16) {
         const chunk = adapterQueue.slice(i, i + 16);
         const stats = await Promise.all(
           chunk.map((item) => app.vault.adapter.stat(item.norm).catch(() => null)),
         );
         chunk.forEach((item, idx) => {
+          if (item.checkExists && stats[idx]?.type !== "file") return;
           map.set(item.key, {
             path: item.norm,
             name: nameOf(item.norm),

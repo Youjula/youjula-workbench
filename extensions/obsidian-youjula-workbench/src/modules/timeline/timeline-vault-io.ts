@@ -1,4 +1,4 @@
-import { tr, getUiLanguage, type YoujulaWorkbenchSettings } from "../../shared/index.ts";
+import { tr, getUiLanguage, indexedFolderFiles, type IndexedFolder, type YoujulaWorkbenchSettings } from "../../shared/index.ts";
 import { trashNotesRootDir, type VaultStore } from "../vault/index.ts";
 import {
   buildDailyMemoPath,
@@ -29,7 +29,7 @@ export interface TimelineHostLeaf {
 
 export interface TimelineHostApp {
   vault: {
-    getMarkdownFiles(): TimelineVaultFile[];
+    getFolderByPath(path: string): IndexedFolder | null;
     getAbstractFileByPath(path: string): unknown;
     createFolder?(path: string): Promise<unknown>;
     create(path: string, data: string): Promise<TimelineVaultFile>;
@@ -150,13 +150,8 @@ export async function loadTimelineEntries(
   const dailyPrefix = normFolderPrefix(settings.dailyNotesDir).toLowerCase();
   const boardPrefix = normFolderPrefix(settings.notesRootDir).toLowerCase();
   const trashPrefix = normFolderPrefix(trashNotesRootDir(settings.notesRootDir)).toLowerCase();
-  const trackedBoardPaths = new Set(
-    Object.values(store.getAllSourceNotePaths()).map((p) =>
-      normalizeTimelinePath(p).toLowerCase(),
-    ),
-  );
-
-  const files = app.vault.getMarkdownFiles();
+  const tracked = Object.values(store.getAllSourceNotePaths()).map(normalizeTimelinePath);
+  const trackedBoardPaths = new Set(tracked.map((p) => p.toLowerCase()));
   const startFullEpoch = epoch.getFullEpoch();
   const collected: Array<TimelineEntry | undefined> = [];
   const activeKeys = new Set<string>();
@@ -169,7 +164,23 @@ export async function loadTimelineEntries(
     startPathEpoch: number;
   }> = [];
 
-  for (const file of files) {
+  // Walk just the configured subtrees. A note moved elsewhere stays in the
+  // timeline by its own tracked path, without listing its new parent folder.
+  function* candidates() {
+    const roots = new Set([settings.dailyNotesDir, settings.notesRootDir].map(normalizeTimelinePath));
+    const skip = (dir: string) => Boolean(trashPrefix && `${dir.toLowerCase()}/`.startsWith(trashPrefix));
+    for (const path of roots) {
+      if (!path || skip(path)) continue;
+      yield* indexedFolderFiles(app.vault.getFolderByPath(path), skip);
+    }
+    for (const path of tracked) {
+      if (!/\.md$/i.test(path) || activeKeys.has(path.toLowerCase()) || skip(path)) continue;
+      yield app.vault.getAbstractFileByPath(path);
+    }
+  }
+
+  for (const file of candidates()) {
+    if (!isTimelineVaultFile(file) || !/\.md$/i.test(file.path)) continue;
     const norm = normalizeTimelinePath(file.path);
     const key = norm.toLowerCase();
     if (activeKeys.has(key)) continue;

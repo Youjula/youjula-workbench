@@ -88,7 +88,7 @@ export function useCockpitInbox({
     setScanning(true);
     try {
       const anchor = anchorElRef.current;
-      const entries = await hostListVaultFiles(INBOX_EXTENSIONS, anchor);
+      const entries = await hostListVaultFiles(INBOX_EXTENSIONS, anchor, { directory: COCKPIT_INBOX_DIR });
       if (seq !== scanSeqRef.current) return;
       const matched = entries
         .map((entry) => { const safePath = isInsideInbox(entry.path); return safePath ? { entry, safePath } : null; })
