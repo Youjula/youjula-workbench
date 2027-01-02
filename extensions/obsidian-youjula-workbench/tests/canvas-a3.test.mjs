@@ -639,7 +639,7 @@ test("hasPendingLinkAutoSize tracks newly imported links until cancelled and Can
     resolve(root, "src/core/frontend/adapters/reactflow/Canvas.tsx"),
     "utf8",
   );
-  assert.match(canvasSource, /display\.length > 32/);
+  assert.match(canvasSource, /display\.length > 180/);
   assert.match(canvasSource, /hasPendingLinkAutoSize\(w, display\)/);
   assert.match(canvasSource, /prev\.data\.card\.versionId === next\.data\.card\.versionId/);
 });

@@ -81,14 +81,30 @@ body.yj-workbench-active .status-bar {
   z-index: 35;
 }
 
-/* Electron / Chromium GPU compositing: promote viewport only during active movement
-   so vector card text re-rasterizes crisply on zoom settle instead of staying bitmap-blurry. */
+/* GPU compositing: keep viewport composite-stable without first-frame promotion hitches,
+   suppress hover shadow transitions while panning, and promote only active dragged nodes. */
+.youjula-workbench-root .react-flow__viewport {
+  backface-visibility: hidden;
+}
+
 .youjula-workbench-root .canvas-region[data-yj-moving="true"] .react-flow__viewport {
   will-change: transform;
 }
 
+.youjula-workbench-root .canvas-region[data-yj-pointer-pan="true"] .react-flow__nodes {
+  pointer-events: none;
+}
+
+.youjula-workbench-root .canvas-region[data-yj-moving="true"] .card {
+  transition: none;
+}
+
 .youjula-workbench-root .react-flow__node {
   contain: layout style;
+}
+
+.youjula-workbench-root .react-flow__node.dragging {
+  will-change: transform;
 }
 
 /* A card being dragged (free card or column/frame member) floats above every static

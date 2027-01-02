@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "typeRoots": [
+      "./node_modules/@types",
+      "../extensions/obsidian-youjula-workbench/node_modules/@types",
+      "../node_modules/@types"
+    ],
+    "paths": {
+      "react": [
+        "../extensions/obsidian-youjula-workbench/node_modules/@types/react/index.d.ts",
+        "../node_modules/@types/react/index.d.ts"
+      ],
+      "react/jsx-runtime": [
+        "../extensions/obsidian-youjula-workbench/node_modules/@types/react/jsx-runtime.d.ts",
+        "../node_modules/@types/react/jsx-runtime.d.ts"
+      ],
+      "react-dom/client": [
+        "../extensions/obsidian-youjula-workbench/node_modules/@types/react-dom/client.d.ts",
+        "../node_modules/@types/react-dom/client.d.ts"
+      ],
+      "lucide-react": [
+        "../extensions/obsidian-youjula-workbench/node_modules/lucide-react/dist/lucide-react.d.ts",
+        "../node_modules/lucide-react/dist/lucide-react.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ]
+}

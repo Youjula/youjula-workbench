@@ -311,43 +311,34 @@ export class ObsidianWorkspace extends Workspace implements ViewportHost {
     this.redoIds = this.redoIds.filter((id) => !drop.has(id));
   }
 
+  private ownCmdIds = new Set<string>();
+  private ownTrashDepth = 0;
+  ownsMutation(info: { actionType: string; commandId?: string }): boolean {
+    return Boolean((info.commandId && this.ownCmdIds.has(info.commandId)) || (this.ownTrashDepth > 0 && (info.actionType === "trash.restore" || info.actionType === "trash.empty")));
+  }
+
   override async api<T = unknown>(path: string, body?: unknown): Promise<T> {
     if (!path.includes("?") && !path.includes("#")) {
-      if (path === "state" && body === undefined) {
-        await this.store.ensureLoaded();
-        return this.store.snapshot() as T;
-      }
-      if (path === "session" && body === undefined) {
-        return (await this.store.getSessionInfo()) as T;
-      }
-      if (path === "attachments" && body === undefined) {
-        await this.store.ensureLoaded();
-        return this.store.listAttachments() as T;
-      }
+      if (path === "state" && body === undefined) { await this.store.ensureLoaded(); return this.store.snapshot() as T; }
+      if (path === "session" && body === undefined) return (await this.store.getSessionInfo()) as T;
+      if (path === "attachments" && body === undefined) { await this.store.ensureLoaded(); return this.store.listAttachments() as T; }
       if (path === "commands" && body !== undefined) {
-        const res = await this.store.executeCommandDirect(body);
+        const cid = typeof (body as { commandId?: unknown })?.commandId === "string" ? (body as { commandId: string }).commandId : "";
+        if (cid) this.ownCmdIds.add(cid);
+        const res = await this.store.executeCommandDirect(body).finally(() => { if (cid) this.ownCmdIds.delete(cid); });
         if (res.status >= 400) {
           const errPayload = res.payload as { error?: string } | null;
           throw Error(errPayload?.error ?? "Request failed");
         }
         return res.payload as T;
       }
-      if (path.startsWith("commands/") && body === undefined) {
-        const id = path.slice("commands/".length);
-        return (await this.store.getCommandResult(id)) as T;
-      }
-      if (path === "trash" && body === undefined) {
-        return (await this.store.listTrash()) as T;
-      }
+      if (path.startsWith("commands/") && body === undefined) return (await this.store.getCommandResult(path.slice("commands/".length))) as T;
+      if (path === "trash" && body === undefined) return (await this.store.listTrash()) as T;
       if (path === "trash/restore" && body !== undefined) {
         const req = body as { trashId?: string; fallbackBoardId?: string };
-        if (typeof req.trashId !== "string" || !req.trashId) {
-          throw Error(uiText("缺少垃圾桶条目 ID"));
-        }
-        const res = await this.store.restoreTrash(
-          req.trashId,
-          req.fallbackBoardId,
-        );
+        if (typeof req.trashId !== "string" || !req.trashId) throw Error(uiText("缺少垃圾桶条目 ID"));
+        this.ownTrashDepth++;
+        const res = await this.store.restoreTrash(req.trashId, req.fallbackBoardId).finally(() => { this.ownTrashDepth--; });
         this.pruneHistoryCommands(res.invalidatedCommandIds);
         this.trashGeneration++;
         await this.refresh();
@@ -355,19 +346,11 @@ export class ObsidianWorkspace extends Workspace implements ViewportHost {
       }
       if (path === "trash/empty" && body !== undefined) {
         const req = body as { trashOrphanNotes?: boolean; deleteSubBoards?: boolean };
-        const res = await this.store.emptyTrash({
-          trashOrphanNotes: req?.trashOrphanNotes === true,
-          deleteSubBoards: req?.deleteSubBoards === true,
-        });
+        this.ownTrashDepth++;
+        const res = await this.store.emptyTrash({ trashOrphanNotes: req?.trashOrphanNotes === true, deleteSubBoards: req?.deleteSubBoards === true }).finally(() => { this.ownTrashDepth--; });
         this.pruneHistoryCommands(res.purgedCommandIds);
-        if (res.clearedCount > 0) {
-          this.trashGeneration++;
-        }
-        if (
-          req?.trashOrphanNotes === true ||
-          req?.deleteSubBoards === true ||
-          (res.deletedBoardIds?.length ?? 0) > 0
-        ) {
+        if (res.clearedCount > 0) this.trashGeneration++;
+        if (req?.trashOrphanNotes === true || req?.deleteSubBoards === true || (res.deletedBoardIds?.length ?? 0) > 0) {
           await this.refresh();
         } else if (res.clearedCount > 0 || res.purgedCommandIds?.length) {
           this.notify();

@@ -7,7 +7,7 @@ import { formatDateHeadingParts, formatEntryCount } from "./timeline-inline-mark
 import { TimelineCard } from "./TimelineCard.tsx";
 import type { LightboxState } from "./TimelineLightbox.tsx";
 
-const FEED_PAGE_SIZE = 50;
+const FEED_PAGE_SIZE = 24;
 
 export interface TimelineFeedProps {
   loading: boolean;

@@ -328,7 +328,7 @@ export function ObsidianWorkbench({
           onOpenInlineAi={onRequestInlineAi}
           onCopyForAgent={handleCopyForAgent}
           onCanvasPaste={handleRegionPaste}
-          onStashToUnsorted={(ids) => void unsorted.stashCanvasCardsToUnsorted(ids)}
+          onStashToUnsorted={unsorted.stashCanvasCardsToUnsorted}
         />
 
         {w.screen === "canvas" && w.active && w.writable && w.cards.length === 0 &&

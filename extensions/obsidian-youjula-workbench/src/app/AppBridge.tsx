@@ -362,7 +362,7 @@ export function ObsidianWorkbenchApp({
     };
     const unsubWorkspace = workspace.subscribe(flushExternalRefresh);
     const unsubMutation = store.subscribeMutation((info) => {
-      if (info.actionType === "view.set") return;
+      if (info.actionType === "view.set" || workspace.ownsMutation(info)) return;
       if (info.actionType === "source.external-sync" && info.sourceId) {
         workspace.invalidateHistoryForSources([info.sourceId]);
         if (typeof info.prevText === "string") {

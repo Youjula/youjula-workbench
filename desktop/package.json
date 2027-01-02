@@ -1,0 +1,18 @@
+{
+  "name": "youjula-workbench-desktop",
+  "productName": "Youjula Workbench",
+  "description": "Local-first infinite canvas and knowledge workspace (Tauri v2 lightweight native shell)",
+  "author": "Youjula",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "node ../extensions/obsidian-youjula-workbench/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "icon": "node scripts/generate-icon.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/workspace-fs.test.mjs",
+    "pack:win": "node scripts/pack-win.mjs",
+    "verify:e2e": "node scripts/verify-e2e.mjs --packaged",
+    "verify:dogfood": "node scripts/verify-full-dogfood.mjs"
+  }
+}

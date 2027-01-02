@@ -1,0 +1,133 @@
+name: Desktop build
+
+on:
+  push:
+    tags: ['desktop-v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install frontend dependencies
+        working-directory: extensions/obsidian-youjula-workbench
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Ensure NSIS installer compiler is available
+        shell: pwsh
+        run: |
+          if (!(Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") -and !(Test-Path "C:\Program Files\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Typecheck and run desktop sandbox unit tests
+        working-directory: desktop
+        run: |
+          npm run typecheck
+          npm test
+      - name: Compile Tauri v2 native Rust shell, run Rust tests and package Windows installers
+        shell: pwsh
+        run: |
+          node desktop/scripts/pack-win.mjs --with-cargo-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ver = (Get-Content -Raw -Encoding UTF8 "desktop/package.json" | ConvertFrom-Json).version
+          if ("$env:GITHUB_REF_TYPE" -eq "tag") {
+            if ("$env:GITHUB_REF_NAME" -ne "desktop-v$ver") {
+              throw "Tag $env:GITHUB_REF_NAME does not match desktop/package.json version $ver"
+            }
+          }
+          $relDir = "desktop/dist/release"
+          $setupName = "Youjula-Workbench-Setup-$ver-x64.exe"
+          $portableFolder = "Youjula-Workbench-v$ver-win-x64"
+          $portableZipName = "Youjula-Workbench-Portable-$ver-x64.zip"
+          $stageDir = Join-Path $env:RUNNER_TEMP "desktop-release"
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          Copy-Item -LiteralPath "$relDir/$setupName" -Destination "$stageDir/$setupName"
+          Compress-Archive -Path "$relDir/$portableFolder/*" -DestinationPath "$stageDir/$portableZipName" -Force
+          $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$stageDir/$setupName").Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$stageDir/$portableZipName").Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$relDir/$portableFolder/Youjula Workbench.exe").Hash.ToLowerInvariant()
+          @(
+            "$setupHash  $setupName"
+            "$zipHash  $portableZipName"
+            "$exeHash  $portableFolder/Youjula Workbench.exe"
+          ) -join "`n" | Set-Content -NoNewline -Encoding UTF8 "$stageDir/SHA256SUMS.txt"
+          Add-Content -Encoding UTF8 "$stageDir/SHA256SUMS.txt" ""
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: youjula-workbench-desktop-${{ github.ref_name }}
+          path: ${{ runner.temp }}/desktop-release/
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    if: >-
+      github.repository == 'Youjula/youjula-workbench' &&
+      github.ref_type == 'tag' && github.event_name == 'push' &&
+      github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: youjula-workbench-desktop-${{ github.ref_name }}
+          path: desktop-release
+      - name: Verify tag and binary checksums
+        working-directory: desktop-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          VER="${GITHUB_REF_NAME#desktop-v}"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          grep -E "^[0-9a-f]{64}  Youjula-Workbench-(Setup|Portable)-${VER}-x64\.(exe|zip)$" SHA256SUMS.txt | sha256sum --check
+      - name: Attest standalone Windows binaries
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            desktop-release/Youjula-Workbench-Setup-*.exe
+            desktop-release/Youjula-Workbench-Portable-*.zip
+      - name: Create non-latest desktop draft release
+        working-directory: desktop-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VER="${GITHUB_REF_NAME#desktop-v}"
+          {
+            echo "Standalone Windows desktop edition (Tauri v2 + Rust native shell). Runs directly on Windows 10/11 x64 without Obsidian and opens either standalone local folders or existing Obsidian vaults."
+            echo
+            echo "独立 Windows 桌面版（Tauri v2 + Rust 原生轻量外壳）。无需安装 Obsidian，可直接打开普通本地文件夹或现有 Obsidian 笔记库。"
+            echo
+            echo "### SHA-256"
+            echo
+            echo '~~~text'
+            cat SHA256SUMS.txt
+            echo '~~~'
+          } > "$RUNNER_TEMP/desktop-release.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --latest=false \
+            --title "Desktop v$VER · Standalone Windows App | Windows 独立桌面版" \
+            --notes-file "$RUNNER_TEMP/desktop-release.md" \
+            Youjula-Workbench-Setup-"$VER"-x64.exe \
+            Youjula-Workbench-Portable-"$VER"-x64.zip \
+            SHA256SUMS.txt

@@ -196,7 +196,7 @@ const icons = {
 export function NodeControls({
   card,
   w,
-  selected,
+  selected, dragging,
   ports = [],
   hasLeftEdge = false,
   hasRightEdge = false,
@@ -211,7 +211,7 @@ export function NodeControls({
 }: {
   card: Card;
   w: Workspace;
-  selected?: boolean;
+  selected?: boolean; dragging?: boolean;
   ports?: Port[];
   hasLeftEdge?: boolean;
   hasRightEdge?: boolean;
@@ -226,11 +226,11 @@ export function NodeControls({
 }) {
   const data = { frameResize };
   // yj-patch: NodeControls:hideTopToolbarInEditBody
-  const { mode } = useNodeMode();
-  const definition = definitionFor(card.kind);
+  // yj-patch: NodeControls:hideToolbarWhileDragging
+  const { mode } = useNodeMode(), definition = definitionFor(card.kind);
   const selectedCount = selectionSummary?.selectedCount ?? w.selected.length;
   const hoverAnchorRef = useRef<Element | null>(null);
-  const showToolbar = Boolean(selected && selectedCount === 1 && mode !== "edit-body");
+  const showToolbar = Boolean(selected && !dragging && selectedCount === 1 && mode !== "edit-body");
   useEffect(() => {
     if (!showToolbar && hoverAnchorRef.current) {
       clearCanvasAgentBundlePreview(hoverAnchorRef.current);
@@ -262,7 +262,7 @@ export function NodeControls({
     <>
       {card.frame ? (
         <>
-          {selected && selectedCount === 1 && (() => {
+          {selected && !dragging && selectedCount === 1 && (() => {
             const isCol = card.frame.layout === "column";
             const colMembers = isCol
               ? w.cards.filter((c) => !c.frame && c.frameId === card.id)
@@ -368,7 +368,7 @@ export function NodeControls({
               }
             />
           ))}
-          {selected && selectedCount === 1 && (() => {
+          {selected && !dragging && selectedCount === 1 && (() => {
             const rz = resolveCardResizeConfig(card, definition);
             return isFreeMediaCard(card) ? <MediaResizeHandles card={card} w={w} minWidth={rz.minWidth} minHeight={rz.minHeight} /> : (
               <NodeResizeControl

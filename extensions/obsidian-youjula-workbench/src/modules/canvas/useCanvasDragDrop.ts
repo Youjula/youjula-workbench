@@ -119,7 +119,9 @@ export function useCanvasDragDrop(props: {
       if (e.button !== 0) return;
       if (session.source !== "canvas") e.preventDefault();
       if (dragSessionRef.current) cancelActiveDragRef.current?.();
-      captureDropGeometry();
+      if (session.source !== "canvas") {
+        captureDropGeometry();
+      }
       dragSessionRef.current = {
         ...session,
         startX: e.clientX,
@@ -242,6 +244,7 @@ export function useCanvasDragDrop(props: {
       }
       const { w: curW } = latestRef.current;
       lastDragClientRef.current = { x: e.clientX, y: e.clientY };
+      if (!ds.active && ds.source === "canvas") captureDropGeometry();
       if (!ds.active) setRegionGestureActive(true);
       ds.active = true;
 
@@ -446,7 +449,6 @@ export function useCanvasDragDrop(props: {
       if (!card) return;
 
       if (dragSessionRef.current) cancelActiveDragRef.current?.();
-      captureDropGeometry();
       const title = card.link?.displayTitle || card.title || uiText("画布卡片");
       dragSessionRef.current = {
         source: "canvas",

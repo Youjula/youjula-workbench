@@ -20,7 +20,6 @@ import {
   Position,
   ConnectionMode,
   MiniMap,
-  Background,
   applyNodeChanges,
   useUpdateNodeInternals,
   SelectionMode,
@@ -94,6 +93,8 @@ import { LinkEntry } from "../../features/LinkEntry";
 import { singleLink } from "../../../shared/domain/links";
 import type { ImportTarget } from "../../application/upload";
 import { createInternalsBatch } from "./internalsBatch";
+// yj-patch: Canvas:useGraphCacheAndGpuGrid
+import { CanvasGraphMemoCache, EMPTY_PORTS, GpuDotBackground } from "./canvasPerf";
 import { NodePreview } from "../../features/NodePreview";
 import { COLLECTION_MIME, storeCopiedCollection } from "../../application/collectionClipboard";
 import { attachCanvasWheelPolicy } from "./canvasWheel";
@@ -131,6 +132,7 @@ type Port = {
 type Data = {
   card: Card;
   ports: Port[];
+  portsSig?: string;
   hasLeftEdge?: boolean;
   hasRightEdge?: boolean;
   w: Workspace;
@@ -178,6 +180,7 @@ const CardNode = memo(
   function CardNode({
     data,
     selected,
+    dragging,
   }: NodeProps<FlowNode>) {
     useSyncExternalStore(subscribeUiLanguage, getUiLanguage, getUiLanguage);
     const {
@@ -197,7 +200,7 @@ const CardNode = memo(
     const onOpenInlineAi = useContext(InlineAiContext);
     const onCopyForAgent = useContext(CopyForAgentContext);
     const appearance = useContext(SubBoardAppearanceContext);
-    const signature = JSON.stringify(ports);
+    const signature = data.portsSig ?? JSON.stringify(ports);
     useEffect(
       () => internals.mark(card.id),
       [card.id, card.w, card.h, signature, internals],
@@ -238,6 +241,7 @@ const CardNode = memo(
           card={card}
           w={w}
           selected={selected}
+          dragging={dragging}
           ports={ports}
           hasLeftEdge={hasLeftEdge}
           hasRightEdge={hasRightEdge}
@@ -256,7 +260,7 @@ const CardNode = memo(
   // yj-patch: Canvas:CardNodeMemoClose
   // yj-patch: Canvas:memoNoSelectedBypass
   (prev, next) => {
-    if (prev.selected !== next.selected) return false;
+    if (prev.selected !== next.selected || Boolean(prev.dragging) !== Boolean(next.dragging)) return false;
     if (
       prev.data.card.link?.status === "pending" ||
       next.data.card.link?.status === "pending"
@@ -279,6 +283,7 @@ const FrameNode = memo(
   function FrameNode({
     data,
     selected,
+    dragging,
   }: NodeProps<FlowNode>) {
     useSyncExternalStore(subscribeUiLanguage, getUiLanguage, getUiLanguage);
     const { card, w, selectionCount, selectedDirty, selectedFrames } = data;
@@ -309,6 +314,7 @@ const FrameNode = memo(
           card={card}
           w={w}
           selected={selected}
+          dragging={dragging}
           frameResize={data.frameResize}
           expand={expand}
           onOpenInlineAi={onOpenInlineAi}
@@ -319,7 +325,7 @@ const FrameNode = memo(
   },
   // yj-patch: Canvas:memoNoSelectedBypass
   (prev, next) => {
-    if (prev.selected !== next.selected) return false;
+    if (prev.selected !== next.selected || Boolean(prev.dragging) !== Boolean(next.dragging)) return false;
     return (
       prev.data.nodeSig === next.data.nodeSig &&
       prev.data.card.x === next.data.card.x &&
@@ -502,6 +508,21 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   const lastZoomTierRef = useRef<string>("");
   const isMovingRef = useRef(false);
   const pointerPanRef = useRef(false);
+  const wheelSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearWheelSettle = () => {
+    if (wheelSettleTimerRef.current !== null) {
+      clearTimeout(wheelSettleTimerRef.current);
+      wheelSettleTimerRef.current = null;
+    }
+  };
+  const scheduleWheelSettle = () => {
+    clearWheelSettle();
+    wheelSettleTimerRef.current = setTimeout(() => {
+      wheelSettleTimerRef.current = null;
+      if (!pointerPanRef.current) setMovingAttr(false);
+      void w.saveView();
+    }, 160);
+  };
   const getRegion = () => {
     if (!regionRef.current || !regionRef.current.isConnected) {
       regionRef.current = container.current?.closest(".canvas-region") ?? null;
@@ -531,10 +552,22 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
       region?.removeAttribute("data-yj-moving");
     }
   };
+  const setPointerPan = (activePan: boolean) => {
+    if (pointerPanRef.current === activePan) return;
+    pointerPanRef.current = activePan;
+    const region = getRegion();
+    if (activePan) region?.setAttribute("data-yj-pointer-pan", "true");
+    else region?.removeAttribute("data-yj-pointer-pan");
+  };
   useEffect(() => () => {
-    pointerPanRef.current = false;
+    if (wheelSettleTimerRef.current !== null) {
+      clearTimeout(wheelSettleTimerRef.current);
+      wheelSettleTimerRef.current = null;
+      void w.saveView();
+    }
+    setPointerPan(false);
     setMovingAttr(false);
-  }, []);
+  }, [w]);
   const [linkTarget, setLinkTarget] = useState<ImportTarget | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const fileTarget = useRef<ImportTarget | undefined>(undefined);
@@ -757,6 +790,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
   // yj-patch: Canvas:frameResizeModule
   const resize = useRef<FrameResizeSession | null>(null);
   const frameResize = useMemo(() => createFrameResize(w, internals, setNodes, resize, (on) => setGestureActive(container.current, on)), [w, internals]);
+  const graphCache = useMemo(() => new CanvasGraphMemoCache<FlowNode>(), [w, internals, frameResize]);
   useMediaAspectSync(setNodes, internals);
   useEffect(() => {
     // An ACK may arrive during the next native drag. Do not replace its positions.
@@ -806,259 +840,219 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
             return nodes.map((n) => ({ ...n, ...projected.get(n.id) }));
           })()
         : nodes;
+  const activeGesture = Boolean((gesture.current && !gesture.current.cancelled) || resize.current || keyboardPreview);
+  // yj-patch: Canvas:hoistedSelectionSummary
+  // yj-patch: Canvas:gestureBeforeMap (first-wins id map; was placements.find per feedback item per drag frame)
+  // yj-patch: Canvas:columnReflowAndMenu
+  const {
+    boardCards,
+    boardRelations,
+    selectedSet,
+    selectedRelSet,
+    selectionCount,
+    selectedDirty,
+    selectedFrames,
+    memberCountByFrame,
+    memberSigByFrame,
+    focus,
+    selectedColumnIds,
+    carriedFrames,
+    targetFrames,
+    leavingFrames,
+  } = graphCache.beginFrame(w, options, activeGesture, feedbackSig.current, feedback, gesture.current?.placements);
   // yj-patch: Canvas:worldPositionMap
-  const renderNodeById = new Map(renderNodes.map((n) => [n.id, n]));
-  const worldPosCache = new Map<string, { x: number; y: number }>();
-  const resolveWorldPos = (node: FlowNode) => {
+  let renderNodeById: Map<string, FlowNode> | undefined;
+  let worldPosCache: Map<string, { x: number; y: number }> | undefined;
+  const resolveWorldPos = (node: FlowNode): { x: number; y: number } => {
+    if (!node.parentId) return node.position;
+    worldPosCache ??= new Map();
     const cached = worldPosCache.get(node.id);
     if (cached) return cached;
+    renderNodeById ??= new Map(renderNodes.map((n) => [n.id, n]));
     let x = node.position.x;
     let y = node.position.y;
-    let parentId = node.parentId;
-    if (parentId) {
-      const seen = new Set<string>([node.id]);
-      while (parentId && !seen.has(parentId)) {
-        seen.add(parentId);
-        const parent = renderNodeById.get(parentId);
-        if (!parent) break;
-        const parentCached = worldPosCache.get(parent.id);
-        if (parentCached) {
-          x += parentCached.x;
-          y += parentCached.y;
-          break;
-        }
-        x += parent.position.x;
-        y += parent.position.y;
-        parentId = parent.parentId;
+    let parentId: string | undefined = node.parentId;
+    const seen = new Set<string>([node.id]);
+    while (parentId && !seen.has(parentId)) {
+      seen.add(parentId);
+      const parent = renderNodeById.get(parentId);
+      if (!parent) break;
+      const parentCached = worldPosCache.get(parent.id);
+      if (parentCached) {
+        x += parentCached.x;
+        y += parentCached.y;
+        break;
       }
+      x += parent.position.x;
+      y += parent.position.y;
+      parentId = parent.parentId;
     }
     const pos = { x, y };
     worldPosCache.set(node.id, pos);
     return pos;
   };
-  const visible = renderNodes.map((n) => ({
-    ...n.data.card,
-    ...resolveWorldPos(n),
-    w: n.width ?? n.data.card.w,
-    h: resolveVisibleCardHeight(n),
-  }));
+  const visible = renderNodes.map((n) => {
+    const wp = resolveWorldPos(n);
+    return graphCache.resolveProjectedCard(
+      n.id,
+      n.data.card,
+      wp.x,
+      wp.y,
+      n.width ?? n.data.card.w,
+      resolveVisibleCardHeight(n),
+    );
+  });
   const byId = new Map(visible.map((c) => [c.id, c]));
-  const ports = new Map<string, Port[]>(visible.map((c) => [c.id, []]));
-  // yj-patch: Canvas:hoistedSelectionSummary
-  const selectedSet = new Set(w.selected);
-  const selectedRelSet = new Set(w.selectedRelations);
-  const selectionCount = w.selected.length;
-  let selectedDirty = false;
-  let selectedFrames = 0;
-  const memberCountByFrame = new Map<string, number>();
-  const memberSigByFrame = new Map<string, string>();
-  for (const cardItem of w.cards) {
-    if (selectedSet.has(cardItem.id)) {
-      if (cardItem.frame) selectedFrames++;
-      if (!selectedDirty && w.nodeState(cardItem).dirty) selectedDirty = true;
+  const ports = new Map<string, Port[]>();
+  const pushPort = (cardId: string, pt: Port) => {
+    let list = ports.get(cardId);
+    if (!list) {
+      list = [];
+      ports.set(cardId, list);
     }
-    if (!cardItem.frame && cardItem.frameId) {
-      memberCountByFrame.set(
-        cardItem.frameId,
-        (memberCountByFrame.get(cardItem.frameId) ?? 0) + 1,
+    list.push(pt);
+  };
+  const nextEdges: Edge[] = [];
+  if (options.edges) {
+    for (const e of boardRelations) {
+      const a = byId.get(e.from),
+        b = byId.get(e.to);
+      if (!a || !b) continue;
+      const fastEdge = graphCache.tryFastEdge(e.id, a, b);
+      if (fastEdge) {
+        pushPort(a.id, fastEdge.portA);
+        pushPort(b.id, fastEdge.portB);
+        nextEdges.push(fastEdge.edge);
+        continue;
+      }
+      // yj-patch: Canvas:layerVisibilityAndProtection
+      const layerHidden = [a, b].some(
+        (card) => !options.layers[resolveLayerCategory(card.kind)],
       );
-      const dg = w.drafts.get(cardItem.sourceId)?.generation ?? 0;
-      memberSigByFrame.set(
-        cardItem.frameId,
-        (memberSigByFrame.get(cardItem.frameId) ?? "") +
-          `${cardItem.id}:${cardItem.h}:${dg},`,
+      const dim =
+        (options.focus &&
+          selectionCount > 0 &&
+          !selectedSet.has(a.id) &&
+          !selectedSet.has(b.id)) ||
+        layerHidden;
+      const hiddenNonInteractive = layerHidden && options.ghost === 0;
+      const p = portsFor(a, b);
+      const sh = e.id + "-s",
+        th = e.id + "-t";
+      const sp = activeGesture ? 50 : p.sourcePercent;
+      const tp = activeGesture ? 50 : p.targetPercent;
+      const portA: Port = { id: sh, type: "source", position: positions[p.source], percent: sp };
+      const portB: Port = { id: th, type: "target", position: positions[p.target], percent: tp };
+      pushPort(a.id, portA);
+      pushPort(b.id, portB);
+      nextEdges.push(
+        graphCache.resolveEdge(
+          e.id,
+          a,
+          b,
+          portA,
+          portB,
+          e.from,
+          e.to,
+          sh,
+          th,
+          selectedRelSet.has(e.id),
+          !hiddenNonInteractive,
+          options.path,
+          options.stroke,
+          selectedSet.has(a.id) && selectedSet.has(b.id),
+          dim ? options.ghost * 0.5 : 0.8,
+          hiddenNonInteractive,
+        ),
       );
     }
   }
-  const focus = new Set(w.selected);
-  for (const e of w.relations)
-    if (selectedSet.has(e.from) || selectedSet.has(e.to)) {
-      focus.add(e.from);
-      focus.add(e.to);
-    }
-  const edges: Edge[] = options.edges
-    ? w.relations.flatMap((e) => {
-        const a = byId.get(e.from),
-          b = byId.get(e.to);
-        if (!a || !b) return [];
-        // yj-patch: Canvas:layerVisibilityAndProtection
-        const layerHidden = [a, b].some(
-          (card) => !options.layers[resolveLayerCategory(card.kind)],
-        );
-        const dim =
-          (options.focus &&
-            selectionCount > 0 &&
-            !selectedSet.has(a.id) &&
-            !selectedSet.has(b.id)) ||
-          layerHidden;
-        const hiddenNonInteractive = layerHidden && options.ghost === 0;
-        const p = portsFor(a, b);
-        const sh = e.id + "-s",
-          th = e.id + "-t";
-        ports.get(a.id)!.push({
-          id: sh,
-          type: "source",
-          position: positions[p.source],
-          percent: p.sourcePercent,
-        });
-        ports.get(b.id)!.push({
-          id: th,
-          type: "target",
-          position: positions[p.target],
-          percent: p.targetPercent,
-        });
-        return [
-          {
-            id: e.id,
-            selected: selectedRelSet.has(e.id),
-            selectable: !hiddenNonInteractive,
-            source: e.from,
-            target: e.to,
-            sourceHandle: sh,
-            targetHandle: th,
-            type: "relation",
-            data: {
-              path: options.path,
-              stroke: options.stroke,
-              highlighted: selectedSet.has(a.id) && selectedSet.has(b.id),
-              opacity: dim ? options.ghost * 0.5 : 0.8,
-            },
-            style: hiddenNonInteractive
-              ? { pointerEvents: "none" as const }
-              : undefined,
-            reconnectable: !hiddenNonInteractive,
-          },
-        ];
-      })
-    : [];
-  const carriedFrames = feedback.length
-    ? new Set(feedback.filter((p) => p.frame).map((p) => p.id))
-    : new Set<string>();
-  const targetFrames = feedback.length
-    ? new Set(feedback.filter((p) => !p.frame && p.frameId && !carriedFrames.has(p.frameId)).map((p) => p.frameId))
-    : new Set<string | undefined>();
-  // yj-patch: Canvas:gestureBeforeMap (first-wins id map; was placements.find per feedback item per drag frame)
-  const gestureBefore = new Map<string, Placement>();
-  for (const a of feedback.length ? (gesture.current?.placements ?? []) : []) if (!gestureBefore.has(a.id)) gestureBefore.set(a.id, a);
-  const leavingFrames = feedback.length
-    ? new Set(
-        feedback.flatMap((p) => {
-          const before = gestureBefore.get(p.id);
-          return before?.frameId && before.frameId !== p.frameId ? [before.frameId] : [];
-        }),
-      )
-    : new Set<string>();
-  // yj-patch: Canvas:columnReflowAndMenu
-  const selectedColumnIds = new Set([...selectedSet].flatMap((sid) => { const sc = byId.get(sid); return sc && !sc.frame && sc.frameId && byId.get(sc.frameId)?.frame?.layout === "column" ? [sc.frameId] : []; }));
+  const edges: Edge[] = graphCache.finalizeEdges(nextEdges);
   // yj-patch: Canvas:dragPresentation
   let nodeDragging = false;
-  const display = renderNodes.map((n) => {
-    if (n.dragging) nodeDragging = true;
-    const card = byId.get(n.id)!;
-    const isColumn = card.frame?.layout === "column";
-    const isColMember = !card.frame && !!card.frameId && byId.get(card.frameId)?.frame?.layout === "column";
-    const layerHidden = !options.layers[resolveLayerCategory(card.kind)];
-    const dim = (options.focus && selectionCount > 0 && !focus.has(n.id)) || layerHidden;
-    const dropClass = targetFrames.has(n.id) ? "frame-drop-target" : leavingFrames.has(n.id) ? "frame-drop-leaving" : "";
-    const isSelected = selectedSet.has(n.id);
-    const isColPeerSelected = isColMember && !isSelected && selectedColumnIds.has(card.frameId!);
-    const combinedClass = [dropClass, layerHidden ? "yj-layer-hidden" : "", isColumn ? "yj-column-frame" : "", isColMember ? "yj-column-member" : "", isColPeerSelected ? "yj-col-peer-selected" : ""].filter(Boolean).join(" ");
-    const nodePorts = ports.get(n.id) ?? [];
-    const hasLeftEdge = nodePorts.some((pt) => pt.position === Position.Left);
-    const hasRightEdge = nodePorts.some((pt) => pt.position === Position.Right);
-    const ns = w.nodeState(card);
-    const pSig = nodePorts
-      .map((pt) => pt.id + ":" + pt.position + ":" + Math.round(pt.percent))
-      .join(",");
-    const mc = memberCountByFrame.get(n.id) ?? 0;
-    const fl = card.frame?.layout ?? "free";
-    const dg = card.frame ? 0 : (w.drafts.get(card.sourceId)?.generation ?? 0);
-    const tg = w.titleDrafts.get(titleKey(card))?.generation ?? 0;
-    const selSummarySig = isSelected
-      ? `|sc:${selectionCount}|sd:${selectedDirty ? 1 : 0}|sf:${selectedFrames}${
-          isColumn ? `|ms:${memberSigByFrame.get(n.id) ?? ""}` : ""
-        }`
-      : "";
-    const sb = card.subBoardStats;
-    const sbSig = sb
-      ? `|sb:${sb.cardCount},${sb.subBoardCount},${sb.icon},${sb.accent},${sb.coverAttachmentId ?? ""},${sb.coverPreset ?? ""},${sb.coverStyle},${sb.missing ? 1 : 0}`
-      : "";
-    // yj-patch: Canvas:unselectedNoBusyBust
-    const busySig =
-      isSelected || ns.dirty
-        ? `|busy:${w.busy ? 1 : 0}|gw:${w.gestureWritable ? 1 : 0}`
-        : "";
-    return {
-      ...n,
-      selected: isSelected,
-      selectable: !layerHidden,
-      className: combinedClass || undefined,
-      draggable: !dim && w.gestureWritable,
-      style: {
-        ...n.style,
-        zIndex: card.frame ? n.zIndex : `var(--yj-card-z, ${n.zIndex})`,
-        opacity: `var(--yj-tray-node-opacity, ${dim ? options.ghost : 1})`,
-        pointerEvents: dim ? ("none" as const) : undefined,
-      },
-      // yj-patch: Canvas:displayNodeSig
-      data: {
+  const display = graphCache.finalizeNodes(
+    renderNodes.map((n) => {
+      if (n.dragging) nodeDragging = true;
+      const card = byId.get(n.id)!;
+      const nodePorts = ports.get(n.id) ?? EMPTY_PORTS;
+      const pSig =
+        nodePorts.length === 0
+          ? ""
+          : nodePorts.length === 1
+            ? `${nodePorts[0].id}:${nodePorts[0].position}:${Math.round(nodePorts[0].percent)}`
+            : nodePorts.map((pt) => `${pt.id}:${pt.position}:${Math.round(pt.percent)}`).join(",");
+      const fastNode = graphCache.tryFastNode(n.id, n, card, pSig);
+      if (fastNode) return fastNode;
+      const isColumn = card.frame?.layout === "column";
+      const isColMember = !card.frame && !!card.frameId && byId.get(card.frameId)?.frame?.layout === "column";
+      const layerHidden = !options.layers[resolveLayerCategory(card.kind)];
+      const dim = (options.focus && selectionCount > 0 && !focus.has(n.id)) || layerHidden;
+      const dropClass = targetFrames.has(n.id) ? "frame-drop-target" : leavingFrames.has(n.id) ? "frame-drop-leaving" : "";
+      const isSelected = selectedSet.has(n.id);
+      const isColPeerSelected = isColMember && !isSelected && selectedColumnIds.has(card.frameId!);
+      const combinedClass = [dropClass, layerHidden ? "yj-layer-hidden" : "", isColumn ? "yj-column-frame" : "", isColMember ? "yj-column-member" : "", isColPeerSelected ? "yj-col-peer-selected" : ""].filter(Boolean).join(" ") || undefined;
+      const hasLeftEdge = nodePorts.some((pt) => pt.position === Position.Left);
+      const hasRightEdge = nodePorts.some((pt) => pt.position === Position.Right);
+      const ns = w.nodeState(card);
+      const mc = memberCountByFrame.get(n.id) ?? 0;
+      const fl = card.frame?.layout ?? "free";
+      const dg = card.frame ? 0 : (w.drafts.get(card.sourceId)?.generation ?? 0);
+      const tg = w.titleDrafts.get(titleKey(card))?.generation ?? 0;
+      const selSummarySig = isSelected ? `|sc:${selectionCount}|sd:${selectedDirty ? 1 : 0}|sf:${selectedFrames}${isColumn ? `|ms:${memberSigByFrame.get(n.id) ?? ""}` : ""}` : "";
+      const sb = card.subBoardStats;
+      const sbSig = sb ? `|sb:${sb.cardCount},${sb.subBoardCount},${sb.icon},${sb.accent},${sb.coverAttachmentId ?? ""},${sb.coverPreset ?? ""},${sb.coverStyle},${sb.missing ? 1 : 0}` : "";
+      // yj-patch: Canvas:unselectedNoBusyBust
+      const busySig = isSelected || ns.dirty ? `|busy:${w.busy ? 1 : 0}|gw:${w.gestureWritable ? 1 : 0}` : "";
+      const nodeSig = `${card.w}x${card.h}|r${card.sourceRevision}|v${card.resolvedVersionId ?? ""}|${ns.phase}|${ns.dirty ? 1 : 0}|${ns.readonly ? 1 : 0}|${ns.workspaceAttention ? 1 : 0}|sel1:${selectionCount === 1 && w.selected[0] === n.id ? 1 : 0}${busySig}|d:${dim ? 1 : 0}|hl:${hasLeftEdge ? 1 : 0}|hr:${hasRightEdge ? 1 : 0}|mc:${mc}|fl:${fl}|fid:${card.frameId ?? ""}|dg:${dg}|tg:${tg}${sbSig}${selSummarySig}|${pSig}`;
+      const selectableVal = !layerHidden;
+      const draggableVal = !dim && w.gestureWritable;
+      const zIndexVal = card.frame ? n.zIndex : `var(--yj-card-z, ${n.zIndex})`;
+      const opacityVal = `var(--yj-tray-node-opacity, ${dim ? options.ghost : 1})`;
+      const peVal = dim ? ("none" as const) : undefined;
+      return graphCache.resolveNode(
+        n.id,
+        n,
         card,
-        ports: nodePorts,
-        hasLeftEdge,
-        hasRightEdge,
-        w,
-        selectionCount: isSelected ? selectionCount : 0,
-        selectedDirty: isSelected ? selectedDirty : false,
-        selectedFrames: isSelected ? selectedFrames : 0,
-        memberCount: card.frame ? mc : undefined,
-        nodeSig:
-          card.w +
-          "x" +
-          card.h +
-          "|r" +
-          card.sourceRevision +
-          "|v" +
-          (card.resolvedVersionId ?? "") +
-          "|" +
-          ns.phase +
-          "|" +
-          (ns.dirty ? 1 : 0) +
-          "|" +
-          (ns.readonly ? 1 : 0) +
-          "|" +
-          (ns.workspaceAttention ? 1 : 0) +
-          "|sel1:" +
-          (selectionCount === 1 && w.selected[0] === n.id ? 1 : 0) +
-          busySig +
-          "|d:" +
-          (dim ? 1 : 0) +
-          "|hl:" +
-          (hasLeftEdge ? 1 : 0) +
-          "|hr:" +
-          (hasRightEdge ? 1 : 0) +
-          "|mc:" +
-          mc +
-          "|fl:" +
-          fl +
-          "|fid:" +
-          (card.frameId ?? "") +
-          "|dg:" +
-          dg +
-          "|tg:" +
-          tg +
-          sbSig +
-          selSummarySig +
-          "|" +
-          pSig,
-        internals,
-        frameResize,
-      },
-    };
-  });
+        pSig,
+        nodeSig,
+        isSelected,
+        selectableVal,
+        combinedClass,
+        draggableVal,
+        zIndexVal,
+        opacityVal,
+        peVal,
+        () => ({
+          ...n,
+          selected: isSelected,
+          selectable: selectableVal,
+          className: combinedClass,
+          draggable: draggableVal,
+          style: { ...n.style, zIndex: zIndexVal, opacity: opacityVal, pointerEvents: peVal },
+          // yj-patch: Canvas:displayNodeSig
+          data: {
+            card,
+            ports: nodePorts,
+            portsSig: pSig,
+            hasLeftEdge,
+            hasRightEdge,
+            w,
+            selectionCount: isSelected ? selectionCount : 0,
+            selectedDirty: isSelected ? selectedDirty : false,
+            selectedFrames: isSelected ? selectedFrames : 0,
+            memberCount: card.frame ? mc : undefined,
+            nodeSig,
+            internals,
+            frameResize,
+          },
+        }),
+      );
+    }),
+  );
   // yj-patch: Canvas:clearHiddenLayerSelection
   useEffect(() => {
     if (!w.selected.length && !w.selectedRelations.length) return;
-    const cardMap = new Map(w.cards.map((c) => [c.id, c]));
+    const cardMap = new Map(boardCards.map((c) => [c.id, c]));
     const nextSelected = w.selected.filter((id) => {
       const card = cardMap.get(id);
       return !card || options.layers[resolveLayerCategory(card.kind)];
@@ -1098,7 +1092,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     w.active,
     w.selected,
     w.selectedRelations,
-    w.cards,
+    boardCards,
     w.state.relations,
     options.layers,
     options.edges,
@@ -1178,7 +1172,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
     <div
       className="canvas"
       data-yj-node-dragging={nodeDragging || undefined}
-      data-link-geometry-active={!!gesture.current || !!resize.current || !!keyboardPreview}
+      data-link-geometry-active={activeGesture}
       ref={container}
       tabIndex={-1}
       onPointerMove={(e) => { lastPointerRef.current = { x: e.clientX, y: e.clientY }; }}
@@ -1237,7 +1231,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
           keyboard.cancel();
           w.selected = display
             .filter(
-              (n) => n.style.pointerEvents !== "none" && n.selectable !== false,
+              (n) => n.style?.pointerEvents !== "none" && n.selectable !== false,
             )
             .map((n) => n.id);
           w.selectedRelations = [];
@@ -1405,7 +1399,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
       <SubBoardAppearanceContext.Provider value={appearanceCtx}>
         <ReactFlow<FlowNode, Edge>
         onlyRenderVisibleElements={
-          display.length > 32 &&
+          display.length > 180 &&
           !display.some((n) => n.data.card.link?.status === "pending") &&
           !(w.writable && hasPendingLinkAutoSize(w, display))
         }
@@ -1417,15 +1411,20 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         edgeTypes={edgeTypes}
         onInit={(rf) => { instance.current = rf; void rf.setViewport({ x: w.view.x, y: w.view.y, zoom: w.view.zoom }); syncZoomTier(w.view.zoom); }}
         onNodesChange={changes}
-        onEdgesChange={(changes) => {
+        onEdgesChange={(edgeChanges) => {
           const selected = new Set(w.selectedRelations);
-          for (const c of changes)
-            if (c.type === "select") {
+          let changed = false;
+          for (const c of edgeChanges) {
+            if (c.type === "select" && selected.has(c.id) !== c.selected) {
               if (c.selected) selected.add(c.id);
               else selected.delete(c.id);
+              changed = true;
             }
-          w.selectedRelations = [...selected];
-          w.notify();
+          }
+          if (changed) {
+            w.selectedRelations = [...selected];
+            w.notify();
+          }
         }}
         onConnectStart={(_, params) => {
           if (!params.nodeId) return;
@@ -1539,12 +1538,14 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         defaultViewport={{ x: w.view.x, y: w.view.y, zoom: w.view.zoom }}
         onMoveStart={(evt) => {
           const t = evt?.type;
+          if (t === "wheel") clearWheelSettle();
           if (t === "mousedown" || t === "touchstart") {
-            pointerPanRef.current = true;
+            clearWheelSettle();
+            setPointerPan(true);
             evt?.view?.addEventListener(
               t === "mousedown" ? "mouseup" : "touchend",
               () => {
-                pointerPanRef.current = false;
+                setPointerPan(false);
               },
               { capture: true, once: true },
             );
@@ -1557,9 +1558,14 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         }}
         onMoveEnd={(evt, v) => {
           if (evt?.type === "wheel" && pointerPanRef.current) return;
-          pointerPanRef.current = false;
-          setMovingAttr(false);
           syncView(v);
+          if (evt?.type === "wheel") {
+            scheduleWheelSettle();
+            return;
+          }
+          clearWheelSettle();
+          setPointerPan(false);
+          setMovingAttr(false);
           void w.saveView();
         }}
         minZoom={0.2}
@@ -1594,14 +1600,7 @@ function FlowCanvas({ options, minimap, controls, overlay, externalDropCancelRef
         }}
         onSelectionContextMenu={(e) => openMenu(e, "node", w.selected[0])}
       >
-        {options.grid && (
-          <Background
-            gap={20}
-            size={1}
-            color="var(--canvas-dot)"
-            bgColor="var(--canvas)"
-          />
-        )}
+        {options.grid && <GpuDotBackground />}
         {copyPreview && (
           <ViewportPortal>
             {feedback.map((p) => {

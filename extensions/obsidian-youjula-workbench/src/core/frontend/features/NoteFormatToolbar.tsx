@@ -215,18 +215,28 @@ export function NoteFormatToolbar({
     );
     const canvasTarget = portalRoot.querySelector<HTMLElement>(".canvas");
     const view = viewWindow(tb);
-    const ro = new view.ResizeObserver(reposition);
+    // yj-patch: NoteFormatToolbar:rafViewportCoalesce
+    let pendingRaf: number | null = null;
+    const scheduleReposition = () => {
+      if (pendingRaf !== null) return;
+      pendingRaf = view.requestAnimationFrame(() => {
+        pendingRaf = null;
+        reposition();
+      });
+    };
+    const ro = new view.ResizeObserver(scheduleReposition);
     ro.observe(tb);
     if (cardTarget) ro.observe(cardTarget);
     if (canvasTarget) ro.observe(canvasTarget);
-    const unsubHost = subscribeHostResize(reposition);
-    const unsubVp = isViewportHost(w) ? w.subscribeViewport(reposition) : undefined;
-    view.addEventListener("resize", reposition);
+    const unsubHost = subscribeHostResize(scheduleReposition);
+    const unsubVp = isViewportHost(w) ? w.subscribeViewport(scheduleReposition) : undefined;
+    view.addEventListener("resize", scheduleReposition);
     return () => {
+      if (pendingRaf !== null) view.cancelAnimationFrame(pendingRaf);
       ro.disconnect();
       unsubHost();
       unsubVp?.();
-      view.removeEventListener("resize", reposition);
+      view.removeEventListener("resize", scheduleReposition);
     };
   }, [mode, cardId, w]);
 

@@ -1,0 +1,43 @@
+[package]
+name = "youjula-workbench-desktop"
+version = "0.2.0"
+description = "Youjula Workbench Desktop — Local-first infinite canvas and knowledge workspace"
+authors = ["Youjula"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77.2"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+notify = { version = "7", default-features = false }
+rfd = "0.15"
+native-tls = "0.2"
+ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"] }
+url = "2"
+percent-encoding = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security_Cryptography",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -80,7 +80,7 @@ export class VaultStore {
   private ephemeralCommandCache = new Map<string, { fingerprint: string; result: Result }>();
   private inFlightBaseSnapshot: Snapshot | null = null;
   private commandQueue: Promise<unknown> = Promise.resolve();
-  private mutationListeners = new Set<(info: { actionType: string; boardId?: string; sourceId?: string; prevText?: string; revision?: number }) => void>();
+  private mutationListeners = new Set<(info: { actionType: string; boardId?: string; sourceId?: string; prevText?: string; revision?: number; commandId?: string }) => void>();
   private readonly persistence: VaultPersistence;
   private readonly readableSnapshots: LinkReadableSnapshotManager;
 
@@ -154,7 +154,7 @@ export class VaultStore {
   setPathInvalidator(invalidator: (path: string) => void): void { this.pathInvalidator = invalidator; }
   dispose(): void { this.readableSnapshots.dispose(); }
 
-  subscribeMutation(fn: (info: { actionType: string; boardId?: string; sourceId?: string; prevText?: string; revision?: number }) => void): () => void {
+  subscribeMutation(fn: (info: { actionType: string; boardId?: string; sourceId?: string; prevText?: string; revision?: number; commandId?: string }) => void): () => void {
     this.mutationListeners.add(fn);
     return () => { this.mutationListeners.delete(fn); };
   }
@@ -165,6 +165,7 @@ export class VaultStore {
     sourceId?: string;
     prevText?: string;
     revision?: number;
+    commandId?: string;
   }): void {
     this.inFlightBaseSnapshot = null;
     for (const fn of [...this.mutationListeners]) {
@@ -573,12 +574,13 @@ export class VaultStore {
   }
 
   async execute(raw: unknown): Promise<Result> {
+    const cmdObj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+    const rawAction = cmdObj?.action && typeof cmdObj.action === "object" ? (cmdObj.action as Record<string, unknown>) : null;
+    const isViewSet = rawAction?.type === "view.set";
     return this.enqueueStoreMutation(async () => {
-      const cmdObj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+      if (isViewSet) await this.ensureLoaded();
       const cmdId = typeof cmdObj?.commandId === "string" ? cmdObj.commandId : "";
-      const wasAlreadyCached = cmdId
-        ? Boolean(this.data.ledger[cmdId] || this.ephemeralCommandCache.has(cmdId))
-        : false;
+      const wasAlreadyCached = cmdId ? Boolean(this.data.ledger[cmdId] || this.ephemeralCommandCache.has(cmdId)) : false;
 
       let res: Result;
       try {
@@ -603,36 +605,32 @@ export class VaultStore {
         },
         raw,
       );
-      } catch (err) {
-        this.rebuildSourcePathIndex();
-        throw err;
-      }
+      } catch (err) { this.rebuildSourcePathIndex(); throw err; }
 
       if (res.status === "rejected") {
         this.rebuildSourcePathIndex();
       } else if (res.status === "committed" && !wasAlreadyCached && !(cmdId && this.ephemeralCommandCache.has(cmdId))) {
-        const action = cmdObj?.action && typeof cmdObj.action === "object" ? (cmdObj.action as Record<string, unknown>) : null;
-        const actionType = typeof action?.type === "string" ? action.type : "";
+        const actionType = typeof rawAction?.type === "string" ? rawAction.type : "";
         if (actionType && actionType !== "view.set") {
           let boardId: string | undefined;
-          if (typeof action?.boardId === "string") boardId = action.boardId;
-          else if (typeof action?.parentBoardId === "string") boardId = action.parentBoardId;
-          else if ((actionType === "board.create" || actionType === "board.rename" || actionType === "board.update") && typeof action?.id === "string") {
-            boardId = action.id;
-          } else if (actionType === "answer.excerpt" && action?.placement && typeof action.placement === "object" && typeof (action.placement as Record<string, unknown>).boardId === "string") {
-            boardId = (action.placement as Record<string, unknown>).boardId as string;
+          if (typeof rawAction?.boardId === "string") boardId = rawAction.boardId;
+          else if (typeof rawAction?.parentBoardId === "string") boardId = rawAction.parentBoardId;
+          else if ((actionType === "board.create" || actionType === "board.rename" || actionType === "board.update") && typeof rawAction?.id === "string") {
+            boardId = rawAction.id;
+          } else if (actionType === "answer.excerpt" && rawAction?.placement && typeof rawAction.placement === "object" && typeof (rawAction.placement as Record<string, unknown>).boardId === "string") {
+            boardId = (rawAction.placement as Record<string, unknown>).boardId as string;
           } else if (actionType === "source.create" || actionType === "source.update") {
-            const lt = action?.linkTarget as { boardId?: unknown } | undefined;
-            boardId = typeof lt?.boardId === "string" ? lt.boardId : typeof action?.id === "string" ? this.data.sourceBoardIds?.[action.id] : undefined;
+            const lt = rawAction?.linkTarget as { boardId?: unknown } | undefined;
+            boardId = typeof lt?.boardId === "string" ? lt.boardId : typeof rawAction?.id === "string" ? this.data.sourceBoardIds?.[rawAction.id] : undefined;
           } else {
             const revBoardKey = Object.keys(res.revisions).find((k) => k.startsWith("board:"));
             if (revBoardKey) boardId = revBoardKey.slice("board:".length);
           }
-          this.emitMutation({ actionType, ...(boardId ? { boardId } : {}) });
+          this.emitMutation({ actionType, ...(boardId ? { boardId } : {}), ...(cmdId ? { commandId: cmdId } : {}) });
         }
       }
       return res;
-    }, true);
+    }, !isViewSet);
   }
 
   /** Direct in-process session payload matching `GET /api/session`. */

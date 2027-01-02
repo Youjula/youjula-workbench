@@ -23,8 +23,14 @@
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/ci.yml
+!/.github/workflows/desktop.yml
 
 # Active Obsidian Youjula Workbench plugin only; runtime, build, deps and local archive specs stay excluded.
+!/desktop/
+/desktop/.local/
+/desktop/dist/
+/desktop/node_modules/
+/desktop/src-tauri/target/
 !/extensions/
 /extensions/*
 !/extensions/obsidian-youjula-workbench/
@@ -56,6 +62,7 @@
 **/*.pyc
 **/*.zip
 **/*.png
+!/desktop/src-tauri/icons/icon.png
 # Curated product screenshots taken only in a synthetic demo vault.
 !/extensions/obsidian-youjula-workbench/docs/showcase/board.png
 !/extensions/obsidian-youjula-workbench/docs/showcase/board-dark.png

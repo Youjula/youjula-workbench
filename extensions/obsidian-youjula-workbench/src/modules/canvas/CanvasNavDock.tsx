@@ -20,9 +20,10 @@ type ViewportAwareWorkspace = ReturnType<typeof useWorkspace> &
 const ZoomPercentReadout = memo(function ZoomPercentReadout() {
   const w = useWorkspace() as ViewportAwareWorkspace;
   const subscribe = w.subscribeViewport ?? w.subscribe;
-  const getSnapshot = w.viewportVersion ?? w.version;
-  useSyncExternalStore(subscribe, getSnapshot);
-  return <>{Math.round(w.view.zoom * 100)}%</>;
+  const percent = useSyncExternalStore(subscribe, () =>
+    Math.round(w.view.zoom * 100),
+  );
+  return <>{percent}%</>;
 });
 
 export function CanvasNavDock({
