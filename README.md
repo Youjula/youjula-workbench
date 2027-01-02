@@ -5,7 +5,7 @@
 # Youjula Workbench
 
 <a href="https://github.com/Youjula/youjula-workbench/releases/latest"><img alt="Latest Obsidian plugin release" src="https://img.shields.io/github/v/release/Youjula/youjula-workbench?color=5550cf&amp;label=plugin"></a>
-<a href="https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0"><img alt="Standalone Windows desktop app" src="https://img.shields.io/badge/Windows_app-v0.2.0_%C2%B7_1.74_MB-0f6cbd?logo=windows&amp;logoColor=white"></a>
+<a href="https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1"><img alt="Standalone Windows desktop app" src="https://img.shields.io/badge/Windows_app-v0.2.1_%C2%B7_1.74_MB-0f6cbd?logo=windows&amp;logoColor=white"></a>
 <a href="https://community.obsidian.md/plugins/youjula-workbench"><img alt="Total downloads in Obsidian’s published plugin statistics" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2FHEAD%2Fcommunity-plugin-stats.json&amp;query=%24%5B%27youjula-workbench%27%5D.downloads&amp;color=087f78&amp;label=downloads&amp;logo=obsidian&amp;logoColor=white"></a>
 <a href="https://github.com/Youjula/youjula-workbench#start-of-content"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Youjula/youjula-workbench?style=flat&amp;color=986515&amp;label=stars&amp;logo=github&amp;logoColor=white"></a>
 <a href="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml"><img alt="Workbench checks" src="https://img.shields.io/github/actions/workflow/status/Youjula/youjula-workbench/ci.yml?branch=main&amp;label=checks"></a>
@@ -15,7 +15,7 @@
 
 Run it as a **3.85 MB standalone Windows app** or an **Obsidian desktop plugin** over the exact same local Markdown files—or try it right in your browser. No AI required.
 
-**[Try a board](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast)**　·　[Windows app](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)　·　[Obsidian plugin](https://community.obsidian.md/plugins/youjula-workbench)　·　[Feature tour](https://youjula.github.io/youjula-workbench-demo/canvas-en.html)　·　[Read the draft](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md)　·　[简体中文 · Obsidian 画布与高级画板](README.zh-CN.md)
+**[Try a board](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast)**　·　[Windows app](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)　·　[Obsidian plugin](https://community.obsidian.md/plugins/youjula-workbench)　·　[Feature tour](https://youjula.github.io/youjula-workbench-demo/canvas-en.html)　·　[Read the draft](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.en.md)　·　[简体中文 · Obsidian 画布与高级画板](README.zh-CN.md)
 
 <a href="https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast">
   <picture>
@@ -34,7 +34,7 @@ Youjula Workbench separates its canvas, timeline and Markdown drafting engine fr
 
 | Edition | When to choose it | Platform & footprint |
 | --- | --- | --- |
-| **[Standalone Windows app](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)** | Work on a borderless full-window canvas with a collapsible local file tree—no Obsidian installation required | Windows 10/11 x64 (Tauri v2 + Rust; `1.74 MB` installer, `3.85 MB` single `.exe`) |
+| **[Standalone Windows app](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)** | Work on a borderless full-window canvas with a collapsible local file tree—no Obsidian installation required | Windows 10/11 x64 (Tauri v2 + Rust; `1.74 MB` installer, `3.86 MB` single `.exe`) |
 | **[Obsidian community plugin](https://community.obsidian.md/plugins/youjula-workbench)** | Use boards, the timeline and project dashboards directly inside your existing Obsidian vault | Obsidian desktop `1.12.3+` (published in the official directory) |
 | **[Browser live demo](https://youjula.github.io/youjula-workbench-demo/?lang=en#lunar-podcast)** | Explore five editable sample projects, cross-board references and Markdown export with zero setup | Modern desktop browsers (in-memory sandbox) |
 
@@ -102,12 +102,12 @@ Save a thought, image or URL on the timeline. Revisit a day on the calendar heat
 
 ### Option 1: Standalone Windows app (no Obsidian required)
 
-Requires **Windows 10 / 11 x64** with the built-in Microsoft Edge WebView2 runtime. Open the [standalone desktop release (`desktop-v0.2.0`)](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0):
+Requires **Windows 10 / 11 x64** with the built-in Microsoft Edge WebView2 runtime. Open the [standalone desktop release (`desktop-v0.2.1`)](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1):
 
-- **Setup installer:** Download `Youjula-Workbench-Setup-0.2.0-x64.exe` (`1.74 MB`, per-user install with Start Menu shortcut and standard uninstaller).
-- **Portable single-file archive:** Download `Youjula-Workbench-Portable-0.2.0-x64.zip`, extract it and run `Youjula Workbench.exe` (`3.85 MB`).
+- **Setup installer:** Download `Youjula-Workbench-Setup-0.2.1-x64.exe` (`1.74 MB`, per-user install with Start Menu shortcut and standard uninstaller).
+- **Portable single-file archive:** Download `Youjula-Workbench-Portable-0.2.1-x64.zip`, extract it and run `Youjula Workbench.exe` (`3.86 MB`).
 
-On first launch, create a new local folder or open an existing Obsidian vault. The left file tree collapses into a single top-left icon (`Ctrl + B` to toggle), and pushing the cursor to the top edge of the window reveals minimize, restore and close controls.
+On first launch, create a new local folder or open an existing Obsidian vault. The left file tree collapses into a single top-left icon (`Ctrl + B` to toggle); in windowed mode a slim `30px` canvas-tinted top strip provides effortless dragging, and when maximized it collapses to `0px` (push the cursor to the top screen edge to reveal minimize, restore and close controls).
 
 ### Option 2: Obsidian desktop plugin
 

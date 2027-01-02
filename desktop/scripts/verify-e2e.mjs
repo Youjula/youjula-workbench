@@ -172,6 +172,30 @@ try {
   await win1.waitForSelector(".youjula-workbench-root .canvas", { timeout: 15000 });
   assert.equal(await win1.locator(".yj-dt-topbar").count(), 0, "Legacy top bar must be gone");
   assert.equal(await win1.locator('[data-testid="dt-toggle-sidebar"]').count(), 1, "Single floating sidebar toggle must exist");
+  {
+    const winChromeState = await win1.evaluate(async () => {
+      const w = window.__TAURI__.window.getCurrentWindow();
+      if (await w.isMaximized()) await w.toggleMaximize();
+      await new Promise((r) => setTimeout(r, 300));
+      const strip = document.querySelector('[data-testid="dt-window-strip"]');
+      const stage = document.querySelector(".yj-dt-stage");
+      const windowedStripH = strip ? Math.round(strip.getBoundingClientRect().height) : 0;
+      const windowedStageTop = stage ? Math.round(stage.getBoundingClientRect().top) : -1;
+      await w.toggleMaximize();
+      await new Promise((r) => setTimeout(r, 350));
+      const maxStripCount = document.querySelectorAll('[data-testid="dt-window-strip"]').length;
+      const maxEdgeCount = document.querySelectorAll('[data-testid="dt-window-edge"]').length;
+      const maxStageTop = stage ? Math.round(stage.getBoundingClientRect().top) : -1;
+      await w.toggleMaximize();
+      await new Promise((r) => setTimeout(r, 300));
+      return { windowedStripH, windowedStageTop, maxStripCount, maxEdgeCount, maxStageTop };
+    });
+    assert.equal(winChromeState.windowedStripH, 30, "Windowed mode must render dedicated 30px top drag strip");
+    assert.equal(winChromeState.windowedStageTop, 30, "Windowed stage must start below 30px drag strip");
+    assert.equal(winChromeState.maxStripCount, 0, "Maximized mode must collapse top drag strip completely");
+    assert.equal(winChromeState.maxEdgeCount, 1, "Maximized mode must render hover top-edge strip");
+    assert.equal(winChromeState.maxStageTop, 0, "Maximized stage must fill from y=0");
+  }
   await ensureSidebarOpen(win1);
   await win1.waitForSelector('[data-testid="dt-workspace-switcher"]', { timeout: 15000 });
   await win1.click('[data-testid="dt-collapse-sidebar"]');

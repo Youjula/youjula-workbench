@@ -19,8 +19,12 @@
   overflow: hidden;
 }
 
+.yj-dt-body[data-window-state="windowed"] .yj-dt-shell {
+  grid-template-rows: 30px minmax(0, 1fr);
+}
+
 .yj-dt-loading {
-  grid-row: 1 / -1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +32,28 @@
   font-size: 14px;
 }
 
-/* Borderless window chrome: invisible top-edge drag strip + hover-revealed controls */
+/* Adaptive borderless window chrome: 30px seamless strip when windowed, 0px when maximized */
+.yj-dt-window-strip {
+  box-sizing: border-box;
+  height: 30px;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  background: var(--yj-bg-canvas);
+  border-bottom: 1px solid color-mix(in srgb, var(--yj-border-subtle) 55%, transparent);
+  z-index: var(--yj-z-hud);
+}
+
+.yj-dt-window-strip-btns {
+  display: flex;
+  align-items: stretch;
+}
+
+.yj-dt-window-strip .yj-dt-window-btn {
+  width: 42px;
+  height: 100%;
+}
+
 .yj-dt-window-edge {
   position: fixed;
   top: 0;
@@ -684,7 +709,7 @@
 
 /* Welcome view */
 .yj-dt-welcome-stage {
-  grid-row: 1 / -1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;

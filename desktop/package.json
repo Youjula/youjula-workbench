@@ -3,7 +3,7 @@
   "productName": "Youjula Workbench",
   "description": "Local-first infinite canvas and knowledge workspace (Tauri v2 lightweight native shell)",
   "author": "Youjula",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "MIT",
   "scripts": {

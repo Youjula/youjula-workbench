@@ -5,7 +5,7 @@
 # Youjula Workbench
 
 <a href="https://github.com/Youjula/youjula-workbench/releases/latest"><img alt="Obsidian 插件最新正式版" src="https://img.shields.io/github/v/release/Youjula/youjula-workbench?color=5550cf&amp;label=plugin"></a>
-<a href="https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0"><img alt="Windows 独立桌面版" src="https://img.shields.io/badge/Windows_app-v0.2.0_%C2%B7_1.74_MB-0f6cbd?logo=windows&amp;logoColor=white"></a>
+<a href="https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1"><img alt="Windows 独立桌面版" src="https://img.shields.io/badge/Windows_app-v0.2.1_%C2%B7_1.74_MB-0f6cbd?logo=windows&amp;logoColor=white"></a>
 <a href="https://community.obsidian.md/plugins/youjula-workbench"><img alt="Obsidian 公布的插件累计下载量" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2FHEAD%2Fcommunity-plugin-stats.json&amp;query=%24%5B%27youjula-workbench%27%5D.downloads&amp;color=087f78&amp;label=downloads&amp;logo=obsidian&amp;logoColor=white"></a>
 <a href="https://github.com/Youjula/youjula-workbench#start-of-content"><img alt="GitHub 星标数" src="https://img.shields.io/github/stars/Youjula/youjula-workbench?style=flat&amp;color=986515&amp;label=stars&amp;logo=github&amp;logoColor=white"></a>
 <a href="https://github.com/Youjula/youjula-workbench/actions/workflows/ci.yml"><img alt="自动化检查" src="https://img.shields.io/github/actions/workflow/status/Youjula/youjula-workbench/ci.yml?branch=main&amp;label=checks"></a>
@@ -15,7 +15,7 @@
 
 同时提供 **3.85 MB 的 Windows 独立桌面版**与 **Obsidian 桌面插件版**，直接读写同一套本地 Markdown 笔记与附件；也可在浏览器免登录直接试用。
 
-**[在线体验](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)**　·　[Windows 独立桌面版](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)　·　[安装 Obsidian 插件](https://community.obsidian.md/plugins/youjula-workbench)　·　[画板功能演示](https://youjula.github.io/youjula-workbench-demo/canvas.html)　·　[查看导出文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md)　·　[English](README.md)
+**[在线体验](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)**　·　[Windows 独立桌面版](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)　·　[安装 Obsidian 插件](https://community.obsidian.md/plugins/youjula-workbench)　·　[画板功能演示](https://youjula.github.io/youjula-workbench-demo/canvas.html)　·　[查看导出文稿](extensions/obsidian-youjula-workbench/docs/showcase/moon-mail.zh.md)　·　[English](README.md)
 
 <a href="https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast">
   <picture>
@@ -34,7 +34,7 @@ Youjula Workbench 采用「单一平台无关内核 + 薄宿主适配层」架�
 
 | 运行形态 | 适用场景 | 运行环境与体积 |
 | --- | --- | --- |
-| **[Windows 独立桌面版](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)** | 无需安装 Obsidian，无顶栏纯净全画布界面 + 可收起左侧本地目录树 | Windows 10/11 x64（Tauri v2 + Rust，安装包 `1.74 MB`，单文件 `3.85 MB`） |
+| **[Windows 独立桌面版](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)** | 无需安装 Obsidian，最大化无顶栏纯净全画布 + 可收起左侧本地目录树 | Windows 10/11 x64（Tauri v2 + Rust，安装包 `1.74 MB`，单文件 `3.86 MB`） |
 | **[Obsidian 社区插件版](https://community.obsidian.md/plugins/youjula-workbench)** | 在现有 Obsidian 知识库内直接打开画板、时间轴与项目控台 | Obsidian 桌面版 `1.12.3+`（官方社区目录已上架） |
 | **[浏览器在线体验版](https://youjula.github.io/youjula-workbench-demo/?lang=zh#lunar-podcast)** | 免安装直接体验 5 套场景画板、跨板检索引用与 Markdown 导出 | 现代桌面浏览器（页内临时内存沙盒） |
 
@@ -104,12 +104,12 @@ Youjula Workbench 采用「单一平台无关内核 + 薄宿主适配层」架�
 
 ### 方式一：Windows 独立桌面版（无需安装 Obsidian）
 
-适用于 **Windows 10 / 11 x64**（使用系统内置 WebView2 运行时）。打开[独立桌面版发布页（`desktop-v0.2.0`）](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)：
+适用于 **Windows 10 / 11 x64**（使用系统内置 WebView2 运行时）。打开[独立桌面版发布页（`desktop-v0.2.1`）](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)：
 
-- **向导安装包**：下载 `Youjula-Workbench-Setup-0.2.0-x64.exe`（约 `1.74 MB`，当前用户级安装，支持开始菜单快捷方式与标准卸载）。
-- **免安装便携包**：下载 `Youjula-Workbench-Portable-0.2.0-x64.zip`，解压后直接双击 `Youjula Workbench.exe`（单文件约 `3.85 MB`）即可使用。
+- **向导安装包**：下载 `Youjula-Workbench-Setup-0.2.1-x64.exe`（约 `1.74 MB`，当前用户级安装，支持开始菜单快捷方式与标准卸载）。
+- **免安装便携包**：下载 `Youjula-Workbench-Portable-0.2.1-x64.zip`，解压后直接双击 `Youjula Workbench.exe`（单文件约 `3.86 MB`）即可使用。
 
-首次启动可新建本地工作区文件夹，或直接选择现有的 Obsidian 笔记库目录。左侧目录栏默认收起为左上角单个悬浮图标（`Ctrl + B` 展开/收起）；鼠标移至窗口顶边即可呼出最小化、还原与关闭按钮。
+首次启动可新建本地工作区文件夹，或直接选择现有的 Obsidian 笔记库目录。左侧目录栏默认收起为左上角单个悬浮图标（`Ctrl + B` 展开/收起）；窗口化时顶部提供 `30px` 同色极简拖拽带，最大化后自动收起为全屏无顶栏（鼠标移至屏幕顶边即可呼出最小化、还原与关闭按钮）。
 
 ### 方式二：Obsidian 桌面插件
 

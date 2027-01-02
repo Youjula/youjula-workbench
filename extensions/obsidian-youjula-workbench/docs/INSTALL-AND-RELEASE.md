@@ -1,6 +1,6 @@
 # Youjula Workbench Obsidian 插件 · 安装、升级、回滚与双轨使用说明
 
-> **适用版本**：Obsidian 插件 `v1.2.7`（桌面端 Obsidian `>= 1.12.3`） · Windows 独立桌面版 [`desktop-v0.2.0`](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.0)
+> **适用版本**：Obsidian 插件 `v1.2.7`（桌面端 Obsidian `>= 1.12.3`） · Windows 独立桌面版 [`desktop-v0.2.1`](https://github.com/Youjula/youjula-workbench/releases/tag/desktop-v0.2.1)
 > **发布产物目录**：插件可从 [GitHub Releases](https://github.com/Youjula/youjula-workbench/releases/tag/1.2.7) 直接下载，或本地运行 `npm run release-pack` 生成于 `extensions/obsidian-youjula-workbench/dist/release/youjula-workbench-v1.2.7/`；独立桌面版由 [desktop.yml](../../../.github/workflows/desktop.yml) 按 `desktop-v*` 独立标签构建并设为非 `Latest`，保持 Obsidian 插件 `Latest` 严格为三文件发布。
 
 ---
